@@ -177,6 +177,10 @@
     transition: opacity .35s ease;
     background: radial-gradient(ellipse at center, transparent 52%, rgba(139, 92, 246, .42) 100%);
   }
+  #teleportVignette {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(216, 180, 254, .35) 0%, rgba(147, 51, 234, .6) 100%);
+  }
   .floater {
     position: absolute; z-index: 5; pointer-events: none; font-weight: 900; font-size: 17px;
     text-shadow: 0 2px 6px rgba(0,0,0,.9); transform: translate(-50%, -50%); white-space: nowrap; display: none;
@@ -652,6 +656,7 @@
   <div id="dmgVignette"></div>
   <div id="healVignette"></div>
   <div id="invisibleVignette"></div>
+  <div id="teleportVignette"></div>
 
   <header id="topBar">
     <div class="stat plate"><div class="label">ניקוד</div><div class="value" id="scoreVal">0</div></div>
@@ -685,6 +690,7 @@
     <button class="power-opt" id="powerOptShield" aria-label="הפעל מגן כוח">🛡️ מגן כוח ×0</button>
     <button class="power-opt" id="powerOptInvisible" aria-label="הפעל בלתי נראה">👻 בלתי נראה ×0</button>
     <button class="power-opt" id="powerOptPlusLife" aria-label="הפעל פלוס חיים">💙 +חיים ×0</button>
+    <button class="power-opt" id="powerOptTeleport" aria-label="הפעל טלפורטציה">🌀 טלפורטציה ×0</button>
   </div>
   <div id="rapidChip">★ ירי מהיר</div>
   <div id="ammoBox" class="plate">
@@ -739,10 +745,10 @@
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
-      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>רווח — קפיצה</span><span>B — חנות</span><span>G — גלגל מזל</span>
+      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>רווח — קפיצה</span><span>B — חנות</span><span>G — גלגל מזל</span>
     </div>
     <div class="legend" id="legendTouch" hidden>
-      <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים</span><span>לחיצה על המטבעות — גלגל מזל</span>
+      <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה</span><span>לחיצה על המטבעות — גלגל מזל</span>
     </div>
   </div>
 
@@ -866,7 +872,7 @@
       inventory: {
         weapons: Array.isArray(inv.weapons) ? inv.weapons.filter(function (w) { return WEAPONS.indexOf(w) !== -1; }) : [],
         bombs: { small: num(bombs.small, 9999), medium: num(bombs.medium, 9999), big: num(bombs.big, 9999) },
-        powers: { shield: num(powers.shield, 9999), invisible: num(powers.invisible, 9999), plusLife: num(powers.plusLife, 9999) },
+        powers: { shield: num(powers.shield, 9999), invisible: num(powers.invisible, 9999), plusLife: num(powers.plusLife, 9999), teleport: num(powers.teleport, 9999) },
         workers: workers,
         workersUnlocked: inv.workersUnlocked === true
       }
@@ -877,7 +883,7 @@
     inventory: {
       weapons: [],
       bombs: { small: 0, medium: 0, big: 0 },
-      powers: { shield: 0, invisible: 0, plusLife: 0 },
+      powers: { shield: 0, invisible: 0, plusLife: 0, teleport: 0 },
       workers: [],
       workersUnlocked: false
     }
@@ -1078,6 +1084,7 @@
     bomb: function () { noiseBurst(0.95, 0.32, 400); tone(66, 0.9, "sine", 0.22, 28); },
     alarm: function () { tone(494, 0.24, "square", 0.055); tone(370, 0.24, "square", 0.055, null, 0.27); tone(494, 0.24, "square", 0.055, null, 0.54); },
     portal: function () { tone(240, 0.4, "sine", 0.045, 980); },
+    teleport: function () { tone(300, 0.28, "sine", 0.09, 1600); tone(1600, 0.32, "sine", 0.09, 300, 0.24); noiseBurst(0.45, 0.05, 3000); },
     waveClear: function () { tone(523, 0.14, "triangle", 0.07); tone(659, 0.14, "triangle", 0.07, null, 0.12); tone(784, 0.24, "triangle", 0.08, null, 0.24); },
     growl: function (vol) { tone(rand(58, 82), 0.55, "sawtooth", vol || 0.05, 38); noiseBurst(0.4, (vol || 0.05) * 0.7, 320); },
     roar: function () { tone(72, 0.95, "sawtooth", 0.16, 34); tone(108, 0.8, "square", 0.07, 48, 0.06); noiseBurst(0.8, 0.14, 420); },
@@ -2645,16 +2652,18 @@
   };
   var selectedBomb = bombs.small > 0 ? "small" : bombs.medium > 0 ? "medium" : bombs.big > 0 ? "big" : "small";
   // Superpowers bought in the shop, one use each: the shield force field
-  // (nobody can take your health) and invisibility (the monsters can't
-  // see you, so they just stand in place and do nothing).
+  // (nobody can take your health), invisibility (the monsters can't
+  // see you, so they just stand in place and do nothing), +חיים (the
+  // מגן bar gains 50 health) and טלפורטציה (teleport to a room corner).
   var powers = {
     shield: savedInventory && savedInventory.powers ? savedInventory.powers.shield : 0,
     invisible: savedInventory && savedInventory.powers ? savedInventory.powers.invisible : 0,
-    plusLife: savedInventory && savedInventory.powers ? (savedInventory.powers.plusLife || 0) : 0
+    plusLife: savedInventory && savedInventory.powers ? (savedInventory.powers.plusLife || 0) : 0,
+    teleport: savedInventory && savedInventory.powers ? (savedInventory.powers.teleport || 0) : 0
   };
   // 👷 Workers unlock forever once the player reaches wave 10.
   var workersUnlocked = !!(savedInventory && savedInventory.workersUnlocked);
-  var shieldTimer = 0, invisibleTimer = 0, shieldFlash = 0;
+  var shieldTimer = 0, invisibleTimer = 0, shieldFlash = 0, teleportFlash = 0;
   var currentWeapon = 0;
   var weaponAmmo = WEAPONS.map(function (w) { return w.mag; });
   var maxHp = 100; // ❤️ the red bar
@@ -2684,7 +2693,7 @@
   var ammoVal = $("ammoVal"), reloadHint = $("reloadHint"), rapidChip = $("rapidChip");
   var bombCount = $("bombCount");
   var crosshair = $("crosshair"), hitmarker = $("hitmarker");
-  var dmgVignette = $("dmgVignette"), healVignette = $("healVignette");
+  var dmgVignette = $("dmgVignette"), healVignette = $("healVignette"), teleportVignette = $("teleportVignette");
 
   function updateHUD() {
     scoreVal.textContent = score.toLocaleString("en-US");
@@ -2713,7 +2722,7 @@
     $("bombBtn").textContent = selBomb.icon + " ×" + bombs[selectedBomb];
     // One superpower button for both powers: it shows the running timer
     // while a power is on, otherwise how many powers you have in total.
-    var powerTotal = powers.shield + powers.invisible + powers.plusLife;
+    var powerTotal = powers.shield + powers.invisible + powers.plusLife + powers.teleport;
     var activePowers = [];
     if (shieldTimer > 0) activePowers.push("🛡️" + Math.ceil(shieldTimer));
     if (invisibleTimer > 0) activePowers.push("👻" + Math.ceil(invisibleTimer));
@@ -2730,6 +2739,8 @@
     $("powerOptInvisible").disabled = invisibleTimer > 0 || powers.invisible <= 0;
     $("powerOptPlusLife").textContent = "💙 +חיים ×" + powers.plusLife;
     $("powerOptPlusLife").disabled = powers.plusLife <= 0;
+    $("powerOptTeleport").textContent = "🌀 טלפורטציה ×" + powers.teleport;
+    $("powerOptTeleport").disabled = powers.teleport <= 0;
     if (state !== "playing" || powerTotal <= 0) $("powerMenu").classList.remove("show");
     $("invisibleVignette").style.opacity = invisibleTimer > 0 && state === "playing" ? "1" : "0";
     crosshair.style.display = state === "playing" ? "block" : "none";
@@ -2879,7 +2890,7 @@
     playerPos.set(0, tierTopAt(9.8), 9.8);
     playerVel.set(0, 0, 0);
     jumpY = 0; jumpVel = 0; grounded = true;
-    shake = 0; dmgFlash = 0; healFlash = 0; firing = false;
+    shake = 0; dmgFlash = 0; healFlash = 0; teleportFlash = 0; firing = false;
     startWave(1);
     updateHUD();
   }
@@ -3770,14 +3781,18 @@
           and no goo can take your health while it is on.
        👻 בלתי נראה — the monsters can't see you at all: they can't
           chase you or hit you, they just stand in place and do
-          nothing until it wears off. */
+          nothing until it wears off.
+       💙 +חיים — the מגן (light-blue bar) gains 50 more health.
+       🌀 טלפורטציה — teleport straight to a corner of the room. */
   var POWER_TYPES = [
     { id: "shield",    name: "מגן כוח",    icon: "🛡️", price: 250, duration: 15,
       desc: "Force Field! אף מפלצת לא יכולה להוריד לך חיים למשך 15 שניות" },
     { id: "invisible", name: "בלתי נראה",  icon: "👻", price: 300, duration: 15,
       desc: "המפלצות לא רואות אותך — הן עומדות במקום ולא עושות כלום למשך 15 שניות" },
     { id: "plusLife",  name: "+חיים",      icon: "💙", price: 150, duration: 0,
-      desc: "מוסיף למגן (הקו התכלת) עוד 50 חיים" }
+      desc: "מוסיף למגן (הקו התכלת) עוד 50 חיים" },
+    { id: "teleport",  name: "טלפורטציה",  icon: "🌀", price: 200, duration: 0,
+      desc: "משגר אותך מיד לפינה של החדר — בריחה מהירה מהמפלצות!" }
   ];
   function powerDef(id) {
     for (var i = 0; i < POWER_TYPES.length; i++) if (POWER_TYPES[i].id === id) return POWER_TYPES[i];
@@ -3807,13 +3822,34 @@
       shieldTimer = def.duration;
       shieldFlash = 1;
       showWeaponToast("🛡️ מגן כוח פעיל! אף אחד לא יכול להוריד לך חיים");
+    } else if (id === "teleport") {
+      // 🌀 טלפורטציה: vanish from where you stand and reappear in a
+      // back corner of the room — the one on the opposite side, so it
+      // always whisks you somewhere else — facing back into the hall.
+      spawnBurst(camera.position.clone(), 0xc084fc, 42, 3.2, 0.8, 1.2, 0.4);
+      var cornerX = playerPos.x <= 0 ? ROOM.x - 0.65 : -ROOM.x + 0.65;
+      var cornerZ = ROOM.zBack - 0.8;
+      playerPos.set(cornerX, tierTopAt(cornerZ), cornerZ);
+      playerVel.set(0, 0, 0);
+      jumpY = 0; jumpVel = 0; grounded = true;
+      collidePlayer();
+      yaw = Math.atan2(playerPos.x, playerPos.z + 6); // look toward the middle of the hall
+      pitch = -0.02;
+      teleportFlash = 1;
+      spawnBurst(new THREE.Vector3(playerPos.x, playerPos.y + 1.4, playerPos.z),
+        0xc084fc, 42, 3.2, 0.8, 1.2, 0.4);
+      showWeaponToast("🌀 טלפורטציה! שוגרת לפינה של החדר");
     } else {
       invisibleTimer = def.duration;
       showWeaponToast("👻 אתה בלתי נראה! המפלצות לא רואות אותך");
     }
-    sfx.power();
-    var center = camera.position.clone();
-    spawnBurst(center, id === "invisible" ? 0xa78bfa : 0x38bdf8, 42, 3.2, 0.8, 1.2, 0.4);
+    if (id === "teleport") {
+      sfx.teleport();
+    } else {
+      sfx.power();
+      var center = camera.position.clone();
+      spawnBurst(center, id === "invisible" ? 0xa78bfa : 0x38bdf8, 42, 3.2, 0.8, 1.2, 0.4);
+    }
     updateHUD();
   }
   /* The single ⚡ כוח־על button: one tap fires the power you have; when
@@ -3825,6 +3861,7 @@
     if (shieldTimer <= 0 && powers.shield > 0) avail.push("shield");
     if (invisibleTimer <= 0 && powers.invisible > 0) avail.push("invisible");
     if (powers.plusLife > 0) avail.push("plusLife");
+    if (powers.teleport > 0) avail.push("teleport");
     if (avail.length === 1) {
       $("powerMenu").classList.remove("show");
       usePower(avail[0]);
@@ -3851,7 +3888,7 @@
       weapons: WEAPONS.filter(function (w, i) { return i > 0 && owned[i]; })
         .map(function (w) { return w.id; }),
       bombs: { small: bombs.small, medium: bombs.medium, big: bombs.big },
-      powers: { shield: powers.shield, invisible: powers.invisible, plusLife: powers.plusLife },
+      powers: { shield: powers.shield, invisible: powers.invisible, plusLife: powers.plusLife, teleport: powers.teleport },
       workers: workers.map(function (w) { return { type: w.type, hp: Math.ceil(w.hp) }; }),
       workersUnlocked: workersUnlocked
     };
@@ -3863,7 +3900,7 @@
     });
     bombs = { small: inv.bombs.small, medium: inv.bombs.medium, big: inv.bombs.big };
     if (inv.powers) {
-      powers = { shield: inv.powers.shield, invisible: inv.powers.invisible, plusLife: inv.powers.plusLife || 0 };
+      powers = { shield: inv.powers.shield, invisible: inv.powers.invisible, plusLife: inv.powers.plusLife || 0, teleport: inv.powers.teleport || 0 };
     }
     workersUnlocked = !!inv.workersUnlocked;
     syncWorkers(inv.workers || []);
@@ -4579,8 +4616,10 @@
     updateFloaters(dt);
     if (dmgFlash > 0) dmgFlash = Math.max(0, dmgFlash - dt * 1.9);
     if (healFlash > 0) healFlash = Math.max(0, healFlash - dt * 1.6);
+    if (teleportFlash > 0) teleportFlash = Math.max(0, teleportFlash - dt * 2.4);
     dmgVignette.style.opacity = String(clamp(dmgFlash, 0, 1) * 0.95 + (state === "playing" && hp <= maxHp * 0.28 ? 0.32 + Math.sin(time * 5) * 0.1 : 0));
     healVignette.style.opacity = String(clamp(healFlash, 0, 1) * 0.8);
+    teleportVignette.style.opacity = String(clamp(teleportFlash, 0, 1) * 0.9);
 
     var cinematic = state === "menu" || state === "over";
     if (cinematic) {
@@ -4823,6 +4862,7 @@
     if (ev.code === "KeyE" && state === "playing") { ensureAudio(); usePower("shield"); return; }
     if (ev.code === "KeyV" && state === "playing") { ensureAudio(); usePower("invisible"); return; }
     if (ev.code === "KeyH" && state === "playing") { ensureAudio(); usePower("plusLife"); return; }
+    if (ev.code === "KeyT" && state === "playing") { ensureAudio(); usePower("teleport"); return; }
     if (KEYMAP[ev.code]) { keys[KEYMAP[ev.code]] = true; ev.preventDefault(); }
     else if (ev.code === "Space") {
       ev.preventDefault();
@@ -5556,6 +5596,9 @@
   });
   $("powerOptPlusLife").addEventListener("click", function () {
     ensureAudio(); $("powerMenu").classList.remove("show"); usePower("plusLife");
+  });
+  $("powerOptTeleport").addEventListener("click", function () {
+    ensureAudio(); $("powerMenu").classList.remove("show"); usePower("teleport");
   });
   $("shopTabWeapons").addEventListener("click", function () { shopCategory = "weapons"; updateShopUI(); });
   $("shopTabBombs").addEventListener("click", function () { shopCategory = "bombs"; updateShopUI(); });
