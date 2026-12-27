@@ -86,9 +86,13 @@
   #hpBox { position: absolute; left: 14px; bottom: 16px; z-index: 6; padding: 8px 14px 10px; width: 218px; pointer-events: none; }
   #hpBox .row { display: flex; justify-content: space-between; align-items: baseline; }
   #hpBox .label { font-size: 12px; font-weight: 800; color: #e8c37a; letter-spacing: .05em; }
-  #hpVal { font-size: 22px; font-weight: 900; direction: ltr; font-variant-numeric: tabular-nums; color: #fff7e8; }
-  #hpTrack { height: 10px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; margin-top: 3px; }
+  #hpVal, #shieldVal { font-size: 22px; font-weight: 900; direction: ltr; font-variant-numeric: tabular-nums; color: #fff7e8; }
+  #shieldVal { color: #bae6fd; }
+  #hpBox .label.shield-label { color: #7dd3fc; }
+  #hpBox .bar-row { margin-top: 7px; }
+  #hpTrack, #shieldTrack { height: 10px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; margin-top: 3px; }
   #hpFill { height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(90deg, #b91c1c, #ef4444); transition: width .18s ease; }
+  #shieldFill { height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(90deg, #0284c7, #7dd3fc); transition: width .18s ease; }
   #hpBox.low #hpFill { animation: hpPulse .7s ease-in-out infinite alternate; }
   @keyframes hpPulse { from { filter: brightness(.75); } to { filter: brightness(1.45); } }
 
@@ -103,7 +107,7 @@
     border-radius: 99px; display: none; pointer-events: none;
   }
   #bombChip {
-    position: absolute; left: 14px; bottom: 96px; z-index: 6; padding: 5px 13px;
+    position: absolute; left: 14px; bottom: 136px; z-index: 6; padding: 5px 13px;
     font-size: 14px; font-weight: 900; color: #ffedd5; font-family: inherit; cursor: pointer;
   }
   #bombChip .count { direction: ltr; display: inline-block; }
@@ -112,7 +116,7 @@
      thumb button on touch. Tapping it fires the power you have; when you
      have both, the little chooser above it pops up. */
   #powerBtn {
-    position: absolute; left: 14px; bottom: 138px; z-index: 8; padding: 5px 13px;
+    position: absolute; left: 14px; bottom: 178px; z-index: 8; padding: 5px 13px;
     font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer;
     color: #fef3c7; border-color: rgba(253,224,71,.75); touch-action: none;
     text-align: center; line-height: 1.2;
@@ -128,7 +132,7 @@
   body.touch #powerBtn.active-shield { background: rgba(8,145,178,.75); color: #fff7e8; }
   body.touch #powerBtn.active-invisible { background: rgba(109,40,217,.75); color: #fff7e8; }
   #powerMenu {
-    position: absolute; left: 14px; bottom: 182px; z-index: 9;
+    position: absolute; left: 14px; bottom: 222px; z-index: 9;
     display: none; flex-direction: column; gap: 8px;
   }
   #powerMenu.show { display: flex; }
@@ -199,7 +203,7 @@
   #bombBtn { right: 40px; bottom: 230px; width: 62px; height: 62px; font-size: 13px; }
   #reloadBtn { right: 150px; bottom: 182px; width: 56px; height: 56px; font-size: 12px; }
   body.touch #hpBox { bottom: auto; top: 76px; left: 12px; width: 168px; }
-  body.touch #bombChip { bottom: auto; top: 152px; left: 12px; }
+  body.touch #bombChip { bottom: auto; top: 184px; left: 12px; }
   body.touch #ammoBox { bottom: 16px; }
   body.touch #rapidChip { bottom: 226px; right: 118px; }
   body.touch #bossBar { top: 242px; }
@@ -448,6 +452,12 @@
   .shop-buy:active { transform: translateY(2px) scale(.98); }
   .shop-buy:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.35); }
   .shop-buy.owned { color: #bbf7d0; background: linear-gradient(180deg, #166534, #14532d); opacity: 1; filter: none; }
+  .shop-tab.locked { opacity: .72; }
+  .shop-locked-note {
+    grid-column: 1 / -1; text-align: center; font-size: 16px; font-weight: 900;
+    color: #fca5a5; background: rgba(185,28,28,.16);
+    border: 1.5px dashed rgba(248,113,113,.6); border-radius: 14px; padding: 12px 14px;
+  }
   #shopMsg { min-height: 26px; margin-top: 12px; font-size: 17px; font-weight: 900; color: #fff7e8; }
   #shopMsg.pop { animation: resultPop .45s ease; }
   @media (max-width: 620px) {
@@ -597,7 +607,7 @@
     body.touch #powerMenu { left: 168px; bottom: 118px; }
     body.touch #hpBox { top: 54px; left: max(12px, env(safe-area-inset-left, 0px)); width: 152px; padding: 5px 11px 7px; }
     body.touch #hpVal { font-size: 18px; }
-    body.touch #bombChip { top: 118px; left: max(12px, env(safe-area-inset-left, 0px)); font-size: 12.5px; padding: 4px 10px; }
+    body.touch #bombChip { top: 152px; left: max(12px, env(safe-area-inset-left, 0px)); font-size: 12.5px; padding: 4px 10px; }
     body.touch #ammoBox {
       top: 54px; bottom: auto;
       right: max(12px, env(safe-area-inset-right, 0px));
@@ -651,7 +661,9 @@
   <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
 
   <div id="hpBox" class="plate">
-    <div class="row"><span class="label">חיים</span><span id="hpVal">100</span></div>
+    <div class="row"><span class="label shield-label">🛡️ מגן</span><span id="shieldVal">50</span></div>
+    <div id="shieldTrack"><div id="shieldFill"></div></div>
+    <div class="row bar-row"><span class="label">❤️ חיים</span><span id="hpVal">100</span></div>
     <div id="hpTrack"><div id="hpFill"></div></div>
   </div>
   <button id="bombChip" class="plate" aria-label="החלף סוג פצצה"><span id="bombName">🧨 פצצה קטנה</span> <span class="count" id="bombCount">×0</span></button>
@@ -659,6 +671,7 @@
   <div id="powerMenu" role="group" aria-label="בחר כוח־על">
     <button class="power-opt" id="powerOptShield" aria-label="הפעל מגן כוח">🛡️ מגן כוח ×0</button>
     <button class="power-opt" id="powerOptInvisible" aria-label="הפעל בלתי נראה">👻 בלתי נראה ×0</button>
+    <button class="power-opt" id="powerOptPlusLife" aria-label="הפעל פלוס חיים">💙 +חיים ×0</button>
   </div>
   <div id="rapidChip">★ ירי מהיר</div>
   <div id="ammoBox" class="plate">
@@ -679,7 +692,7 @@
   <div class="overlay" id="startOverlay">
     <div class="kicker">🎬 סרט אימה · גוף ראשון · תלת־ממד</div>
     <h1>קובי בקולנוע</h1>
-    <p>אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות וכוחות־על. <b>👑 בגל 5 מחכה הבוס!</b></p>
+    <p>אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. יש לך <b>חיים אדומים (100)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b></p>
     <div class="chip-row">
       <span class="chip">🍿 הנשק שלך: <b id="homeWeapon">פופקורן</b></span>
       <span class="chip">🪙 יש לך <b id="homeCoins">150 ₪</b></span>
@@ -713,10 +726,10 @@
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
-      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן</span><span>V — 👻 בלתי נראה</span><span>רווח — קפיצה</span><span>B — חנות</span><span>G — גלגל מזל</span>
+      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>רווח — קפיצה</span><span>B — חנות</span><span>G — גלגל מזל</span>
     </div>
     <div class="legend" id="legendTouch" hidden>
-      <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן / בלתי נראה</span><span>לחיצה על המטבעות — גלגל מזל</span>
+      <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים</span><span>לחיצה על המטבעות — גלגל מזל</span>
     </div>
   </div>
 
@@ -783,6 +796,7 @@
         <button class="shop-tab active" id="shopTabWeapons" role="tab" aria-selected="true">🔫 נשקים</button>
         <button class="shop-tab" id="shopTabBombs" role="tab" aria-selected="false">💣 פצצות</button>
         <button class="shop-tab" id="shopTabPowers" role="tab" aria-selected="false">⚡ כוחות־על</button>
+        <button class="shop-tab locked" id="shopTabWorkers" role="tab" aria-selected="false">👷 פועלים ❌</button>
       </div>
       <div class="shop-items" id="shopItems"></div>
       <div id="shopMsg" aria-live="polite"></div>
@@ -805,18 +819,27 @@
 </script>
 <script>
 /* קובי בקולנוע — static GitHub Pages copy.
-   Same game, no server: coins / best / leaderboard / daily reward /
-   shop inventory are saved in this browser (localStorage), so progress
-   survives leaving and re-entering on the same device and browser. */
+   No user accounts: no registration, no login, no password. Progress
+   (coins / best / leaderboard / daily reward / shop inventory /
+   workers) is saved in this browser, so it survives leaving and
+   re-entering. If an old account save is still on this device, that
+   player's progress is kept and the stored credentials are deleted. */
 (function () {
   "use strict";
   var KEY = "kobi-cinema-save-v1";
+  var OLD_USERS_KEY = "kobi-cinema-users-v1";
   var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg"];
   function num(v, max) { v = Math.floor(Number(v)); return isFinite(v) ? Math.min(max, Math.max(0, v)) : 0; }
   function clean(s) {
     if (!s || typeof s !== "object") return null;
     var inv = (s.inventory && typeof s.inventory === "object") ? s.inventory : {};
     var bombs = inv.bombs || {}, powers = inv.powers || {};
+    var WORKER_IDS = ["weak", "mahmoud", "super"];
+    var workers = Array.isArray(inv.workers) ? inv.workers.filter(function (w) {
+      return w && WORKER_IDS.indexOf(w.type) !== -1;
+    }).map(function (w) {
+      return { type: w.type, hp: Math.max(1, num(w.hp, 100)) };
+    }).slice(0, 10) : [];
     var board = Array.isArray(s.leaderboard) ? s.leaderboard.filter(function (e) {
       return e && isFinite(Number(e.score));
     }).map(function (e) {
@@ -830,16 +853,47 @@
       inventory: {
         weapons: Array.isArray(inv.weapons) ? inv.weapons.filter(function (w) { return WEAPONS.indexOf(w) !== -1; }) : [],
         bombs: { small: num(bombs.small, 9999), medium: num(bombs.medium, 9999), big: num(bombs.big, 9999) },
-        powers: { shield: num(powers.shield, 9999), invisible: num(powers.invisible, 9999) }
+        powers: { shield: num(powers.shield, 9999), invisible: num(powers.invisible, 9999), plusLife: num(powers.plusLife, 9999) },
+        workers: workers,
+        workersUnlocked: inv.workersUnlocked === true
       }
     };
   }
+  var DEFAULTS = {
+    coins: 150, best: 0, dailyClaimedOn: null, leaderboard: [],
+    inventory: {
+      weapons: [],
+      bombs: { small: 0, medium: 0, big: 0 },
+      powers: { shield: 0, invisible: 0, plusLife: 0 },
+      workers: [],
+      workersUnlocked: false
+    }
+  };
+  function cloneSave(s) { return clean(JSON.parse(JSON.stringify(s))) || clean(DEFAULTS); }
+
   var initial = null;
   try { initial = clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { initial = null; }
-  window.__kobiInitialSave = initial;
+  if (!initial) {
+    // Keep the progress of whoever was logged in under the old account
+    // system, then delete the stored usernames/passwords for good.
+    try {
+      var old = JSON.parse(localStorage.getItem(OLD_USERS_KEY) || "null");
+      if (old && old.users && typeof old.users === "object") {
+        var user = (old.current && old.users[old.current]) || null;
+        if (!user) {
+          var keys = Object.keys(old.users);
+          if (keys.length) user = old.users[keys[0]];
+        }
+        if (user) initial = clean(user.save);
+      }
+    } catch (e) {}
+  }
+  try { localStorage.removeItem(OLD_USERS_KEY); } catch (e) {}
+
+  window.__kobiInitialSave = initial ? cloneSave(initial) : cloneSave(DEFAULTS);
   var pending = null, timer = 0;
   function flush() {
-    timer = 0;
+    if (timer) { clearTimeout(timer); timer = 0; }
     if (!pending) return;
     try { localStorage.setItem(KEY, JSON.stringify(pending)); } catch (e) {}
     pending = null;
@@ -2412,14 +2466,19 @@
   }
 
   var projGeo = new THREE.SphereGeometry(0.14, 12, 10);
-  function enemyShoot(e, spreadAngle, speedMul) {
+  function enemyShoot(e, spreadAngle, speedMul, targetWorker) {
     var from = e.mesh.position.clone();
     from.y += e.def.height * 0.78;
-    var target = camera.position.clone();
-    target.y -= 0.12;
+    var target = targetWorker ? workerCenter(targetWorker) : camera.position.clone();
+    if (!targetWorker) target.y -= 0.12;
     // lead the player a little at higher waves, with inaccuracy so dodging works
-    target.x += playerVel.x * 0.14 + rand(-0.35, 0.35);
-    target.z += playerVel.z * 0.14 + rand(-0.35, 0.35);
+    if (!targetWorker) {
+      target.x += playerVel.x * 0.14 + rand(-0.35, 0.35);
+      target.z += playerVel.z * 0.14 + rand(-0.35, 0.35);
+    } else {
+      target.x += rand(-0.25, 0.25);
+      target.z += rand(-0.25, 0.25);
+    }
     target.y += rand(-0.22, 0.22);
     var dir = target.sub(from).normalize();
     if (spreadAngle) {
@@ -2439,7 +2498,7 @@
     glow.scale.set(0.85, 0.85, 1);
     mesh.add(glow);
     scene.add(mesh);
-    projectiles.push({ mesh: mesh, vel: dir.multiplyScalar(speed), dmg: e.def.dmg, life: 4.5 });
+    projectiles.push({ mesh: mesh, vel: dir.multiplyScalar(speed), dmg: e.def.dmg, life: 4.5, targetWorker: targetWorker || null });
     sfx.enemyShoot();
   }
 
@@ -2558,13 +2617,18 @@
   // see you, so they just stand in place and do nothing).
   var powers = {
     shield: savedInventory && savedInventory.powers ? savedInventory.powers.shield : 0,
-    invisible: savedInventory && savedInventory.powers ? savedInventory.powers.invisible : 0
+    invisible: savedInventory && savedInventory.powers ? savedInventory.powers.invisible : 0,
+    plusLife: savedInventory && savedInventory.powers ? (savedInventory.powers.plusLife || 0) : 0
   };
+  // 👷 Workers unlock forever once the player reaches wave 10.
+  var workersUnlocked = !!(savedInventory && savedInventory.workersUnlocked);
   var shieldTimer = 0, invisibleTimer = 0, shieldFlash = 0;
   var currentWeapon = 0;
   var weaponAmmo = WEAPONS.map(function (w) { return w.mag; });
-  var maxHp = 100;
+  var maxHp = 100; // ❤️ the red bar
   var hp = 100;
+  var shieldBarMax = 50; // 🛡️ מגן — the light-blue bar, absorbs hits first
+  var shieldBarHp = 50;
   // Health regenerates on its own: after 3 seconds without taking a
   // hit, hp climbs back at 5 per second until full. Any hit restarts
   // the wait (see hurtPlayer).
@@ -2584,6 +2648,7 @@
 
   var scoreVal = $("scoreVal"), waveVal = $("waveVal"), comboVal = $("comboVal"), comboStat = $("comboStat");
   var hpBox = $("hpBox"), hpVal = $("hpVal"), hpFill = $("hpFill");
+  var shieldVal = $("shieldVal"), shieldFill = $("shieldFill");
   var ammoVal = $("ammoVal"), reloadHint = $("reloadHint"), rapidChip = $("rapidChip");
   var bombCount = $("bombCount");
   var crosshair = $("crosshair"), hitmarker = $("hitmarker");
@@ -2595,6 +2660,8 @@
     comboVal.textContent = "×" + multiplier;
     hpVal.textContent = Math.max(0, Math.ceil(hp));
     hpFill.style.width = clamp((hp / maxHp) * 100, 0, 100) + "%";
+    shieldVal.textContent = Math.max(0, Math.ceil(shieldBarHp));
+    shieldFill.style.width = clamp((shieldBarHp / shieldBarMax) * 100, 0, 100) + "%";
     hpBox.classList.toggle("low", hp <= maxHp * 0.3 && state === "playing");
     $("weaponName").textContent = (currentWeapon === 0 ? "🍿 " : "") + curWeapon().name;
     $("fireBtn").textContent = currentWeapon === 0 ? "זרוק 🍿" : "ירי";
@@ -2614,7 +2681,7 @@
     $("bombBtn").textContent = selBomb.icon + " ×" + bombs[selectedBomb];
     // One superpower button for both powers: it shows the running timer
     // while a power is on, otherwise how many powers you have in total.
-    var powerTotal = powers.shield + powers.invisible;
+    var powerTotal = powers.shield + powers.invisible + powers.plusLife;
     var activePowers = [];
     if (shieldTimer > 0) activePowers.push("🛡️" + Math.ceil(shieldTimer));
     if (invisibleTimer > 0) activePowers.push("👻" + Math.ceil(invisibleTimer));
@@ -2629,6 +2696,8 @@
     $("powerOptInvisible").textContent = invisibleTimer > 0
       ? "👻 בלתי נראה ⏱" + Math.ceil(invisibleTimer) : "👻 בלתי נראה ×" + powers.invisible;
     $("powerOptInvisible").disabled = invisibleTimer > 0 || powers.invisible <= 0;
+    $("powerOptPlusLife").textContent = "💙 +חיים ×" + powers.plusLife;
+    $("powerOptPlusLife").disabled = powers.plusLife <= 0;
     if (state !== "playing" || powerTotal <= 0) $("powerMenu").classList.remove("show");
     $("invisibleVignette").style.opacity = invisibleTimer > 0 && state === "playing" ? "1" : "0";
     crosshair.style.display = state === "playing" ? "block" : "none";
@@ -2729,6 +2798,11 @@
   }
   function startWave(n) {
     wave = n;
+    if (n >= 10 && !workersUnlocked) {
+      workersUnlocked = true; // 👷 open forever from now on
+      showWeaponToast("👷 קטגוריית הפועלים נפתחה לתמיד!");
+      sfx.fanfare();
+    }
     waveState = "spawning";
     spawnTimer = 0.9;
     if (n % 5 === 0) {
@@ -2753,12 +2827,14 @@
     playerProjectiles = [];
     pickups.forEach(function (p) { scene.remove(p.mesh); });
     pickups = [];
+    workerProjectiles.forEach(function (p) { scene.remove(p.mesh); });
+    workerProjectiles = [];
     bossRef = null;
     $("bossBar").style.display = "none";
   }
   function resetGame() {
     clearEntities();
-    score = 0; kills = 0; hp = maxHp; sinceHurt = 99;
+    score = 0; kills = 0; hp = maxHp; shieldBarMax = 50; shieldBarHp = shieldBarMax; sinceHurt = 99;
     combo = 0; comboTimer = 0; multiplier = 1;
     // bought weapons, bombs and superpowers stay yours; magazines refill
     weaponAmmo = WEAPONS.map(function (w) { return w.mag; });
@@ -2840,7 +2916,7 @@
     spawnBurst(pos, rocket ? 0xfb923c : 0xfde9b8, rocket ? 62 : 46, rocket ? 6.4 : 5.2, 0.95, 6.5, 0.55);
     spawnBurst(pos, rocket ? 0xdc2626 : 0xf6c453, rocket ? 44 : 34, rocket ? 5.2 : 4.2, 0.85, 5.5, 0.45);
     spawnBurst(pos, rocket ? 0x9ca3af : 0xffffff, rocket ? 22 : 14, 3.2, 0.55, 4, 0.4);
-    if (!reducedMotion) shake = Math.max(shake, rocket ? 0.3 : 0.16);
+    if (!reducedMotion && !w.worker) shake = Math.max(shake, rocket ? 0.3 : 0.16);
     var snapshot = enemies.slice();
     snapshot.forEach(function (e) {
       if (e.dead || e.emerge < 0.55) return;
@@ -3269,6 +3345,380 @@
     }
     return false;
   }
+
+  /* ---------------- 👷 Workers (פועלים) ----------------
+     Bought in the shop once the category unlocks forever at wave 10.
+     A worker stands in the cinema and fights beside you — and he
+     lives until the monsters kill him: he stays wave after wave and
+     into the next game with whatever health he has left (saved with
+     the rest of the inventory). Every worker has 100 health.
+       פועל חלש (500₪)   — an Uzi, small fast bullets
+       מחמוד החמוד (1,000₪) — throws chairs, 40 damage a chair
+       פועל־על (2,000₪)  — an RPG, rockets that explode over a group */
+  var WORKER_TYPES = [
+    { id: "weak",    name: "פועל חלש",    icon: "👷", price: 500,
+      desc: "עם עוזי — יורה על המפלצות שעוברות. 100 חיים, חי עד שהורגים אותו",
+      shirt: 0x2563eb, cap: 0xfacc15, dmg: 8, interval: 0.32 },
+    { id: "mahmoud", name: "מחמוד החמוד", icon: "🥰", price: 1000,
+      desc: "זורק כיסאות! כל כיסא מוריד 40 חיים. 100 חיים, חי עד שהורגים אותו",
+      shirt: 0xf97316, cap: 0x16a34a, dmg: 40, interval: 1.45 },
+    { id: "super",   name: "פועל־על",     icon: "🦸", price: 2000,
+      desc: "עם RPG — רקטות שמתפוצצות על קבוצות מפלצות. 100 חיים, חי עד שהורגים אותו",
+      shirt: 0x7c3aed, cap: 0xf59e0b, dmg: 100, interval: 2.4 }
+  ];
+  function workerDef(id) {
+    for (var i = 0; i < WORKER_TYPES.length; i++) if (WORKER_TYPES[i].id === id) return WORKER_TYPES[i];
+    return WORKER_TYPES[0];
+  }
+  var workers = [];
+  var workerProjectiles = [];
+  // standing spots: back walkway first, then the side aisles
+  var WORKER_SLOTS = [
+    [-3.4, 9.7], [3.4, 9.7], [-6.8, 9.7], [6.8, 9.7], [-10.15, 5.2],
+    [10.15, 5.2], [-10.15, 0.6], [10.15, 0.6], [-5.85, 9.7], [5.85, 9.7]
+  ];
+
+  function buildChairMesh(scale) {
+    var grp = new THREE.Group();
+    var seatMat = std(0xb01a2a, 0.8);
+    var legMat = std(0x1c1f26, 0.45, 0.7);
+    var seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 0.58), seatMat);
+    seat.castShadow = true;
+    grp.add(seat);
+    var back = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.09), seatMat);
+    back.position.set(0, 0.4, -0.27);
+    back.castShadow = true;
+    grp.add(back);
+    [[-0.26, -0.23], [0.26, -0.23], [-0.26, 0.23], [0.26, 0.23]].forEach(function (l) {
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.52, 8), legMat);
+      leg.position.set(l[0], -0.3, l[1]);
+      grp.add(leg);
+    });
+    grp.scale.setScalar(scale || 1);
+    return grp;
+  }
+
+  function buildWorkerMesh(def) {
+    var grp = new THREE.Group(); // origin at the feet, front is +Z
+    var skinMat = std(0xf2c49b, 0.75);
+    var shirtMat = std(def.shirt, 0.85);
+    var pantsMat = std(0x27324a, 0.9);
+    var darkMat = std(0x14161c, 0.5, 0.6);
+    function part(parent, geo, mat, x, y, z, rx, ry, rz) {
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+    // legs + shoes
+    [-1, 1].forEach(function (side) {
+      part(grp, new THREE.CylinderGeometry(0.11, 0.09, 0.72, 10), pantsMat, side * 0.15, 0.4, 0);
+      part(grp, new THREE.BoxGeometry(0.17, 0.09, 0.3), darkMat, side * 0.15, 0.045, 0.05);
+    });
+    // torso (a friendly round belly)
+    var torso = part(grp, new THREE.SphereGeometry(0.4, 20, 16), shirtMat, 0, 1.08, 0);
+    torso.scale.set(0.92, 1.08, 0.78);
+    var belt = part(grp, new THREE.CylinderGeometry(0.34, 0.36, 0.12, 16), std(0xfacc15, 0.6), 0, 0.78, 0);
+    belt.scale.z = 0.8;
+    if (def.id === "super") {
+      // a hero cape
+      var cape = part(grp, new THREE.BoxGeometry(0.72, 1.15, 0.05), std(0x991b1b, 0.9), 0, 1.02, -0.34, 0.16);
+      cape.castShadow = false;
+    }
+    // arms (pivot at the shoulder), reaching forward to the weapon
+    function makeArm(side) {
+      var shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.38, 1.34, 0);
+      part(shoulder, new THREE.CylinderGeometry(0.1, 0.085, 0.52, 10), shirtMat, side * 0.04, -0.2, 0.1, 0.85, 0, side * 0.18);
+      part(shoulder, new THREE.SphereGeometry(0.1, 12, 10), skinMat, side * -0.02, -0.34, 0.34);
+      grp.add(shoulder);
+      return shoulder;
+    }
+    var armL = makeArm(-1), armR = makeArm(1);
+    // head: big cute eyes, rosy cheeks, a smile
+    var head = new THREE.Group();
+    head.position.set(0, 1.72, 0);
+    grp.add(head);
+    part(head, new THREE.SphereGeometry(0.3, 22, 18), skinMat, 0, 0, 0);
+    [-1, 1].forEach(function (side) {
+      var white = part(head, new THREE.SphereGeometry(0.075, 14, 12), MAT.white, side * 0.11, 0.05, 0.255);
+      white.scale.set(1, 1.25, 0.55);
+      part(head, new THREE.SphereGeometry(0.04, 12, 10), darkMat, side * 0.11, 0.05, 0.3);
+      var cheek = part(head, new THREE.SphereGeometry(0.065, 12, 10),
+        new THREE.MeshStandardMaterial({ color: 0xfb9aab, roughness: 0.9 }), side * 0.19, -0.07, 0.22);
+      cheek.scale.set(1, 0.8, 0.5);
+    });
+    var smile = part(head, new THREE.TorusGeometry(0.09, 0.02, 8, 18, Math.PI), darkMat, 0, -0.08, 0.27, 0, 0, Math.PI);
+    smile.castShadow = false;
+    if (def.id === "mahmoud") {
+      // Mahmoud's cute moustache
+      part(head, new THREE.BoxGeometry(0.24, 0.055, 0.05), std(0x2a1a12, 0.9), 0, -0.045, 0.285);
+    }
+    // cap (a gold crown for the super worker)
+    if (def.id === "super") {
+      part(head, new THREE.CylinderGeometry(0.24, 0.27, 0.16, 14), MAT.gold, 0, 0.3, 0);
+      for (var ci = 0; ci < 5; ci++) {
+        var ca = (ci / 5) * Math.PI * 2;
+        part(head, new THREE.ConeGeometry(0.055, 0.18, 8), MAT.gold,
+          Math.cos(ca) * 0.22, 0.45, Math.sin(ca) * 0.22);
+      }
+    } else {
+      var capTop = part(head, new THREE.SphereGeometry(0.315, 20, 12), std(def.cap, 0.8), 0, 0.1, 0);
+      capTop.scale.set(1, 0.62, 1);
+      part(head, new THREE.BoxGeometry(0.34, 0.045, 0.3), std(def.cap, 0.8), 0, 0.14, 0.36);
+    }
+    // his weapon, held out front
+    var held = new THREE.Group();
+    held.position.set(0.12, 1.12, 0.48);
+    grp.add(held);
+    if (def.id === "weak") {
+      part(held, new THREE.BoxGeometry(0.11, 0.16, 0.52), darkMat, 0, 0, 0);
+      part(held, new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), darkMat, 0, 0.03, 0.4, Math.PI / 2);
+      part(held, new THREE.BoxGeometry(0.07, 0.3, 0.1), darkMat, 0, -0.2, 0.05, 0.25);
+    } else if (def.id === "mahmoud") {
+      var chair = buildChairMesh(0.95);
+      chair.position.set(-0.12, 0.42, 0.1);
+      chair.rotation.x = -0.5;
+      held.add(chair);
+    } else {
+      var tube = part(held, new THREE.CylinderGeometry(0.11, 0.11, 1.05, 14), std(0x4d5b2f, 0.5, 0.35), 0.1, 0.34, 0, Math.PI / 2);
+      tube.castShadow = true;
+      var warhead = part(held, new THREE.ConeGeometry(0.12, 0.38, 14),
+        new THREE.MeshStandardMaterial({ color: 0x2a0a3a, emissive: 0xa855f7, emissiveIntensity: 1.4, roughness: 0.4 }),
+        0.1, 0.34, 0.68, Math.PI / 2);
+      warhead.material.toneMapped = false;
+    }
+    if (def.id === "super") grp.scale.setScalar(1.14);
+    if (def.id === "mahmoud") grp.scale.setScalar(0.94);
+    return { group: grp, head: head, armL: armL, armR: armR, shirtMat: shirtMat };
+  }
+
+  function workerCenter(w) {
+    var c = w.mesh.position.clone();
+    c.y += 1.15;
+    return c;
+  }
+  function updateWorkerBar(w) {
+    var frac = clamp(w.hp / w.maxHp, 0, 1);
+    w.barFill.scale.x = Math.max(0.001, frac);
+    w.barFill.position.x = -(1 - frac) * 0.44;
+    w.barFill.material.color.setHSL(0.33 * frac, 0.85, 0.5);
+  }
+  function spawnWorker(type, hp) {
+    var def = workerDef(type);
+    var slot = WORKER_SLOTS[Math.min(workers.length, WORKER_SLOTS.length - 1)];
+    var built = buildWorkerMesh(def);
+    built.group.position.set(slot[0], tierTopAt(slot[1]), slot[1]);
+    built.group.rotation.y = Math.PI; // face the screen
+    scene.add(built.group);
+    // a little health bar floating over his head, always facing you
+    var bar = new THREE.Group();
+    var barBg = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.13, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.72, fog: false }));
+    bar.add(barBg);
+    var barFill = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.09, 0.03),
+      new THREE.MeshBasicMaterial({ color: 0x22c55e, fog: false }));
+    barFill.position.z = 0.005;
+    bar.add(barFill);
+    scene.add(bar);
+    var w = {
+      type: type, def: def, mesh: built.group, parts: built,
+      hp: clamp(hp || 100, 1, 100), maxHp: 100,
+      cool: rand(0.3, 0.9), t: rand(0, Math.PI * 2),
+      hitFlash: 0, recoil: 0, dead: false,
+      bar: bar, barFill: barFill
+    };
+    workers.push(w);
+    updateWorkerBar(w);
+    return w;
+  }
+  function removeWorkerMesh(w) {
+    scene.remove(w.mesh);
+    scene.remove(w.bar);
+  }
+  // Push a saved worker list into the scene (account switch / first load).
+  function syncWorkers(list) {
+    workers.forEach(removeWorkerMesh);
+    workers = [];
+    (list || []).slice(0, WORKER_SLOTS.length).forEach(function (saved) {
+      spawnWorker(saved.type, saved.hp);
+    });
+  }
+  function hurtWorker(w, dmg) {
+    if (!w || w.dead) return;
+    w.hp -= dmg;
+    w.hitFlash = 0.14;
+    spawnBurst(workerCenter(w), 0xdc2626, 12, 2.6, 0.5, 4, 0.2);
+    if (w.hp <= 0) {
+      w.dead = true;
+      var idx = workers.indexOf(w);
+      if (idx !== -1) workers.splice(idx, 1);
+      spawnBurst(workerCenter(w), w.def.shirt, 44, 4.2, 0.9, 4, 0.35);
+      spawnBurst(workerCenter(w), 0xffffff, 20, 3, 0.7, 3, 0.4);
+      removeWorkerMesh(w);
+      sfx.boom(false);
+      showWeaponToast("😢 " + w.def.name + " נפל! המפלצות הרגו אותו");
+    } else {
+      updateWorkerBar(w);
+    }
+    updateHUD(); // saves his remaining health (or that he is gone)
+  }
+  function workerFire(w, e) {
+    var def = w.def;
+    var from = w.mesh.position.clone();
+    from.y += def.id === "super" ? 1.62 : 1.2;
+    var fwd = new THREE.Vector3(Math.sin(w.mesh.rotation.y), 0, Math.cos(w.mesh.rotation.y));
+    from.addScaledVector(fwd, 0.65);
+    var target = enemyCenter(e);
+    w.recoil = 1;
+    if (def.id === "weak") {
+      var end = target.clone();
+      end.x += rand(-0.14, 0.14); end.y += rand(-0.14, 0.14); end.z += rand(-0.14, 0.14);
+      spawnTracer(from, end, 0x7dd3fc);
+      spawnBurst(from, 0xffd27a, 3, 1.6, 0.25, 2, 0.2);
+      sfx.shoot("uzi");
+      damageEnemy(e, def.dmg, end, false);
+    } else if (def.id === "mahmoud") {
+      var chair = buildChairMesh(1.05);
+      chair.position.copy(from);
+      chair.position.y += 0.55;
+      scene.add(chair);
+      var dir = target.clone().sub(chair.position).normalize();
+      workerProjectiles.push({
+        mesh: chair, vel: dir.multiplyScalar(13.5), life: 3,
+        kind: "chair", target: e, dmg: def.dmg,
+        spinX: rand(-9, 9), spinZ: rand(-9, 9)
+      });
+      sfx.shoot("popcorn");
+      addFloater(chair.position.clone().add(new THREE.Vector3(0, 0.6, 0)), "🪑", "#fde68a");
+    } else {
+      var grp = new THREE.Group();
+      var warhead = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 14),
+        new THREE.MeshStandardMaterial({ color: 0x2a0a3a, emissive: 0xa855f7, emissiveIntensity: 1.6, roughness: 0.4 }));
+      warhead.material.toneMapped = false;
+      warhead.rotation.x = Math.PI / 2;
+      warhead.position.z = 0.34;
+      grp.add(warhead);
+      var body = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.52, 14), std(0x4d5b2f, 0.5, 0.35));
+      body.rotation.x = Math.PI / 2;
+      grp.add(body);
+      grp.position.copy(from);
+      var rdir = target.clone().sub(from).normalize();
+      grp.lookAt(grp.position.clone().add(rdir));
+      scene.add(grp);
+      workerProjectiles.push({
+        mesh: grp, vel: rdir.multiplyScalar(24), life: 3.2,
+        kind: "rocket", target: e, dmg: def.dmg, spinX: 0, spinZ: 0
+      });
+      sfx.shoot("rpg");
+    }
+  }
+  function updateWorkerProjectiles(dt) {
+    for (var i = workerProjectiles.length - 1; i >= 0; i--) {
+      var p = workerProjectiles[i];
+      p.life -= dt;
+      var pos = p.mesh.position;
+      if (p.kind === "chair") {
+        p.vel.y -= 4.2 * dt; // chairs arc through the air
+        if (p.target && !p.target.dead) {
+          // Mahmoud has good aim: the chair homes in a little
+          var want = enemyCenter(p.target).sub(pos).normalize().multiplyScalar(13.5);
+          p.vel.lerp(want, Math.min(1, dt * 2.6));
+        }
+        p.mesh.rotation.x += p.spinX * dt;
+        p.mesh.rotation.z += p.spinZ * dt;
+      } else {
+        p.mesh.lookAt(pos.clone().add(p.vel));
+        if (Math.random() < 0.8) {
+          spawnBurst(pos, Math.random() < 0.6 ? 0x9ca3af : 0xfb923c, 2, 0.8, 0.5, 1, 0.3);
+        }
+      }
+      pos.addScaledVector(p.vel, dt);
+      var hit = p.life <= 0 || pos.z < ROOM.zFront + 0.4 || pos.z > ROOM.zBack - 0.2 ||
+        Math.abs(pos.x) > ROOM.x - 0.2 || pos.y > ROOM.h - 0.2 ||
+        pos.y < tierTopAt(pos.z) + 0.2;
+      var hitEnemy = null;
+      if (!hit) {
+        for (var j = 0; j < enemies.length; j++) {
+          var e = enemies[j];
+          if (e.dead || e.emerge < 0.55) continue;
+          if (pos.distanceTo(enemyCenter(e)) < e.def.radius + 0.42) { hit = true; hitEnemy = e; break; }
+        }
+      }
+      if (hit) {
+        if (p.kind === "rocket") {
+          explodeSplash(pos.clone(), { id: "rpg", dmg: p.dmg, splash: 3.4, knock: 2.6, worker: true });
+        } else if (hitEnemy) {
+          spawnBurst(pos.clone(), 0xb01a2a, 18, 3, 0.55, 5, 0.3);
+          sfx.boom(false);
+          damageEnemy(hitEnemy, p.dmg, pos.clone(), false); // a chair: 40 damage
+        } else {
+          spawnBurst(pos.clone(), 0xb01a2a, 10, 2, 0.45, 5, 0.2);
+        }
+        scene.remove(p.mesh);
+        workerProjectiles.splice(i, 1);
+      }
+    }
+  }
+  function updateWorkers(dt) {
+    for (var i = 0; i < workers.length; i++) {
+      var w = workers[i];
+      w.t += dt;
+      w.recoil = Math.max(0, w.recoil - dt * 6);
+      if (w.hitFlash > 0) {
+        w.hitFlash -= dt;
+        w.parts.shirtMat.emissive.setHex(0xdc2626);
+        w.parts.shirtMat.emissiveIntensity = clamp(w.hitFlash / 0.14, 0, 1) * 0.75;
+      } else if (w.parts.shirtMat.emissiveIntensity !== 0) {
+        w.parts.shirtMat.emissiveIntensity = 0;
+      }
+      // health bar floats over his head, facing the camera
+      w.bar.position.copy(w.mesh.position);
+      w.bar.position.y += (w.type === "super" ? 2.62 : 2.3);
+      w.bar.quaternion.copy(camera.quaternion);
+      // nearest monster he can see
+      var target = null, targetDist = 32;
+      if (state === "playing") {
+        for (var j = 0; j < enemies.length; j++) {
+          var e = enemies[j];
+          if (e.dead || e.emerge < 0.55) continue;
+          var d = Math.hypot(e.mesh.position.x - w.mesh.position.x,
+                             e.mesh.position.z - w.mesh.position.z);
+          if (d < targetDist) { targetDist = d; target = e; }
+        }
+      }
+      var lookX, lookZ;
+      if (target) {
+        lookX = target.mesh.position.x; lookZ = target.mesh.position.z;
+      } else if (state === "menu" || state === "over") {
+        lookX = camera.position.x; lookZ = camera.position.z;
+      } else {
+        lookX = w.mesh.position.x; lookZ = w.mesh.position.z - 5; // watch the screen
+      }
+      var wantYaw = Math.atan2(lookX - w.mesh.position.x, lookZ - w.mesh.position.z);
+      var yawDiff = wantYaw - w.mesh.rotation.y;
+      while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+      while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+      w.mesh.rotation.y += yawDiff * Math.min(1, dt * 7);
+      // idle bounce + arm recoil when he fires
+      w.mesh.position.y = tierTopAt(w.mesh.position.z) +
+        Math.abs(Math.sin(w.t * 2.4)) * 0.045 + w.recoil * 0.03;
+      w.parts.armL.rotation.x = -w.recoil * 0.5 + Math.sin(w.t * 2.4) * 0.06;
+      w.parts.armR.rotation.x = -w.recoil * 0.5 - Math.sin(w.t * 2.4) * 0.06;
+      w.parts.head.rotation.z = Math.sin(w.t * 1.8) * 0.05;
+      if (target && state === "playing") {
+        w.cool -= dt;
+        if (w.cool <= 0) {
+          w.cool = w.def.interval * rand(0.9, 1.12);
+          workerFire(w, target);
+        }
+      }
+    }
+    if (state === "playing") updateWorkerProjectiles(dt);
+  }
+
   /* ---------------- Shop inventory: bombs + superpowers ----------------
      Monsters never drop weapons. Health regenerates on its own after
      3 seconds without a hit. Weapons, the three bomb sizes and the two
@@ -3293,7 +3743,9 @@
     { id: "shield",    name: "מגן כוח",    icon: "🛡️", price: 250, duration: 15,
       desc: "Force Field! אף מפלצת לא יכולה להוריד לך חיים למשך 15 שניות" },
     { id: "invisible", name: "בלתי נראה",  icon: "👻", price: 300, duration: 15,
-      desc: "המפלצות לא רואות אותך — הן עומדות במקום ולא עושות כלום למשך 15 שניות" }
+      desc: "המפלצות לא רואות אותך — הן עומדות במקום ולא עושות כלום למשך 15 שניות" },
+    { id: "plusLife",  name: "+חיים",      icon: "💙", price: 150, duration: 0,
+      desc: "מוסיף למגן (הקו התכלת) עוד 50 חיים" }
   ];
   function powerDef(id) {
     for (var i = 0; i < POWER_TYPES.length; i++) if (POWER_TYPES[i].id === id) return POWER_TYPES[i];
@@ -3302,7 +3754,7 @@
   function usePower(id) {
     if (state !== "playing") return;
     var def = powerDef(id);
-    var active = id === "shield" ? shieldTimer : invisibleTimer;
+    var active = id === "shield" ? shieldTimer : id === "invisible" ? invisibleTimer : 0;
     if (active > 0) {
       showWeaponToast(def.icon + " " + def.name + " כבר פעיל — עוד " + Math.ceil(active) + " שניות");
       return;
@@ -3313,7 +3765,13 @@
       return;
     }
     powers[id]--;
-    if (id === "shield") {
+    if (id === "plusLife") {
+      // 💙 +חיים: the מגן (light-blue bar) gains 50 more health
+      shieldBarMax += 50;
+      shieldBarHp += 50;
+      healFlash = Math.max(healFlash, 0.6);
+      showWeaponToast("💙 +חיים! המגן קיבל עוד 50 חיים (עכשיו " + Math.ceil(shieldBarHp) + ")");
+    } else if (id === "shield") {
       shieldTimer = def.duration;
       shieldFlash = 1;
       showWeaponToast("🛡️ מגן כוח פעיל! אף אחד לא יכול להוריד לך חיים");
@@ -3323,7 +3781,7 @@
     }
     sfx.power();
     var center = camera.position.clone();
-    spawnBurst(center, id === "shield" ? 0x22d3ee : 0xa78bfa, 42, 3.2, 0.8, 1.2, 0.4);
+    spawnBurst(center, id === "invisible" ? 0xa78bfa : 0x38bdf8, 42, 3.2, 0.8, 1.2, 0.4);
     updateHUD();
   }
   /* The single ⚡ כוח־על button: one tap fires the power you have; when
@@ -3334,12 +3792,13 @@
     var avail = [];
     if (shieldTimer <= 0 && powers.shield > 0) avail.push("shield");
     if (invisibleTimer <= 0 && powers.invisible > 0) avail.push("invisible");
+    if (powers.plusLife > 0) avail.push("plusLife");
     if (avail.length === 1) {
       $("powerMenu").classList.remove("show");
       usePower(avail[0]);
       return;
     }
-    if (avail.length === 2) {
+    if (avail.length > 1) {
       $("powerMenu").classList.toggle("show");
       updateHUD();
       return;
@@ -3360,7 +3819,9 @@
       weapons: WEAPONS.filter(function (w, i) { return i > 0 && owned[i]; })
         .map(function (w) { return w.id; }),
       bombs: { small: bombs.small, medium: bombs.medium, big: bombs.big },
-      powers: { shield: powers.shield, invisible: powers.invisible }
+      powers: { shield: powers.shield, invisible: powers.invisible, plusLife: powers.plusLife },
+      workers: workers.map(function (w) { return { type: w.type, hp: Math.ceil(w.hp) }; }),
+      workersUnlocked: workersUnlocked
     };
   }
   function applyInventory(inv) {
@@ -3370,8 +3831,10 @@
     });
     bombs = { small: inv.bombs.small, medium: inv.bombs.medium, big: inv.bombs.big };
     if (inv.powers) {
-      powers = { shield: inv.powers.shield, invisible: inv.powers.invisible };
+      powers = { shield: inv.powers.shield, invisible: inv.powers.invisible, plusLife: inv.powers.plusLife || 0 };
     }
+    workersUnlocked = !!inv.workersUnlocked;
+    syncWorkers(inv.workers || []);
     if (!owned[currentWeapon]) equipWeapon(0, true);
   }
   function cycleBomb() {
@@ -3445,7 +3908,11 @@
       return;
     }
     if (invisibleTimer > 0) return; // they can't see you, they can't hit you
-    hp -= dmg;
+    // 🛡️ the מגן (light-blue bar) soaks up the hit first; only what
+    // gets through it reaches the red health bar
+    var absorbed = Math.min(shieldBarHp, dmg);
+    shieldBarHp -= absorbed;
+    hp -= (dmg - absorbed);
     sinceHurt = 0; // a hit pauses the health regeneration for 3 seconds
     combo = 0; multiplier = 1; comboTimer = 0;
     dmgFlash = Math.min(1, dmgFlash + 0.75);
@@ -3828,33 +4295,50 @@
         continue;
       }
 
-      _v1.copy(camera.position).sub(pos);
-      _v1.y = 0;
+      // 👷 A monster goes for a worker who is closer than you (or nearly
+      // as close) — that is how workers can be killed.
+      var targetWorker = null;
+      var targetX = playerPos.x, targetZ = playerPos.z;
+      var playerDistXZ = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
+      var bestWorkerDist = Infinity;
+      for (var wi = 0; wi < workers.length; wi++) {
+        var wd = Math.hypot(workers[wi].mesh.position.x - pos.x,
+                            workers[wi].mesh.position.z - pos.z);
+        if (wd < bestWorkerDist) { bestWorkerDist = wd; targetWorker = workers[wi]; }
+      }
+      if (targetWorker && bestWorkerDist < playerDistXZ + 2) {
+        targetX = targetWorker.mesh.position.x;
+        targetZ = targetWorker.mesh.position.z;
+      } else {
+        targetWorker = null;
+      }
+      _v1.set(targetX - pos.x, 0, targetZ - pos.z);
       var distXZ = _v1.length();
       var dirX = distXZ > 0.001 ? _v1.x / distXZ : 0;
       var dirZ = distXZ > 0.001 ? _v1.z / distXZ : 0;
       // A melee monster also keeps coming when a seat row is between it
-      // and the player, even inside its range — it has to walk around.
+      // and its target, even inside its range — it has to walk around.
       var clearToPlayer = e.type === "spitter" ? true
-        : segmentClear(pos.x, pos.z, playerPos.x, playerPos.z, 0.02);
+        : segmentClear(pos.x, pos.z, targetX, targetZ, 0.02);
       var approach;
       if (e.type === "spitter") {
         approach = distXZ > e.def.range ? 1 : (distXZ < e.def.range * 0.66 ? -0.6 : 0);
       } else {
         approach = (distXZ > e.def.range || !clearToPlayer) ? 1 : 0;
       }
-      var speedNow = e.def.speed * (1 + Math.min(0.35, (wave - 1) * 0.03));
+      // monsters walk slower than before (×0.8)
+      var speedNow = e.def.speed * 0.8 * (1 + Math.min(0.35, (wave - 1) * 0.03));
 
       /* route through the aisles / legroom strips, never through seats */
       var moveX = 0, moveZ = 0;
       if (approach > 0) {
         e.repathT -= dt;
         var playerMoved = !e.pathFor ||
-          Math.hypot(playerPos.x - e.pathFor.x, playerPos.z - e.pathFor.z) > 1.4;
+          Math.hypot(targetX - e.pathFor.x, targetZ - e.pathFor.z) > 1.4;
         if (!e.path || e.repathT <= 0 || playerMoved) {
-          var target = navTarget(playerPos.x, playerPos.z, e.navR);
+          var target = navTarget(targetX, targetZ, e.navR);
           e.path = findPath(e, target.x, target.z);
-          e.pathFor = { x: playerPos.x, z: playerPos.z };
+          e.pathFor = { x: targetX, z: targetZ };
           e.repathT = 0.4 + Math.random() * 0.25;
         }
         while (e.path.length &&
@@ -3902,7 +4386,7 @@
       // climb the tiered rows toward the player
       var floorY = tierTopAt(pos.z);
       pos.y += (floorY - pos.y) * Math.min(1, dt * 6.5);
-      e.mesh.rotation.y = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z);
+      e.mesh.rotation.y = Math.atan2(targetX - pos.x, targetZ - pos.z);
 
       /* walk cycle + attack lunge (legs move only when it really moves) */
       var actualSpeed = dt > 0
@@ -3948,19 +4432,20 @@
         if (e.fireTimer <= 0 && distXZ < 21) {
           // the spitter's fire flies a little slower (×0.85) — easier to dodge;
           // the boss's shots keep their speed
-          enemyShoot(e, 0, 0.85);
+          enemyShoot(e, 0, 0.85, targetWorker);
           e.fireTimer = Math.max(1.5, rand(2.1, 3.0) - wave * 0.06);
         }
       } else if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && clearToPlayer) {
         e.attackTimer = e.type === "boss" ? 1.15 : 0.95;
         e.lunge = 1;
         sfx.growl(0.11);
-        hurtPlayer(e.def.dmg);
+        if (targetWorker) hurtWorker(targetWorker, e.def.dmg);
+        else hurtPlayer(e.def.dmg);
       }
       if (e.type === "boss") {
         e.burstTimer -= dt;
         if (e.burstTimer <= 0 && distXZ > 4.5) {
-          for (var b = -2; b <= 2; b++) enemyShoot(e, b * 0.15, 0.95);
+          for (var b = -2; b <= 2; b++) enemyShoot(e, b * 0.15, 0.95, targetWorker);
           e.burstTimer = e.hp < e.maxHp * 0.4 ? 3.4 : 4.6;
         }
         // The boss fights alone — it no longer summons other monsters.
@@ -3977,6 +4462,17 @@
       var hitWall = pos.z < ROOM.zFront + 0.35 || pos.z > ROOM.zBack - 0.15 ||
         Math.abs(pos.x) > ROOM.x - 0.15 || pos.y > ROOM.h - 0.15 || pos.y < 0.08;
       var hitPlayer = pos.distanceTo(camera.position) < 0.62;
+      var hitWorker = null;
+      for (var wi2 = 0; wi2 < workers.length; wi2++) {
+        if (pos.distanceTo(workerCenter(workers[wi2])) < 0.78) { hitWorker = workers[wi2]; break; }
+      }
+      if (hitWorker && !hitPlayer) {
+        spawnBurst(pos, 0xf43f5e, 16, 2.6, 0.5, 3, 0);
+        scene.remove(p.mesh);
+        projectiles.splice(i, 1);
+        hurtWorker(hitWorker, p.dmg);
+        continue;
+      }
       if (hitPlayer) {
         // goo splats cyan against the force field, violet past the ghost
         spawnBurst(pos, shieldTimer > 0 ? 0x22d3ee : invisibleTimer > 0 ? 0xa78bfa : 0xf43f5e, 18, 2.6, 0.5, 3, 0);
@@ -4071,18 +4567,23 @@
         e.parts.body.position.y = 0.82 + Math.sin(e.t * 2.1) * 0.03;
         e.parts.eyeMat.emissiveIntensity = 2.5 + Math.sin(time * 4 + e.t * 3) * 0.8;
       });
+      updateWorkers(dt); // your workers stand with you behind the title
       return;
     }
     gun.visible = true;
     if (state !== "playing") return;
 
     // health regenerates on its own once you've gone 3 seconds
-    // without being hit: +5 per second until full
+    // without being hit: +5 per second until full — the red bar and
+    // the מגן (light-blue bar) both refill
     sinceHurt += dt;
-    if (hp > 0 && hp < maxHp && sinceHurt >= 3) {
-      var hpWas = hp;
+    if (hp > 0 && sinceHurt >= 3 && (hp < maxHp || shieldBarHp < shieldBarMax)) {
+      var hpWas = hp, shieldWas2 = shieldBarHp;
       hp = Math.min(maxHp, hp + 5 * dt);
-      if (Math.ceil(hp) !== Math.ceil(hpWas) || hp === maxHp) updateHUD();
+      shieldBarHp = Math.min(shieldBarMax, shieldBarHp + 5 * dt);
+      if (Math.ceil(hp) !== Math.ceil(hpWas) ||
+          Math.ceil(shieldBarHp) !== Math.ceil(shieldWas2) ||
+          (hp === maxHp && shieldBarHp === shieldBarMax)) updateHUD();
     }
 
     // superpower clocks (frozen while paused / in the shop, like the monsters)
@@ -4166,6 +4667,7 @@
     }
 
     updateEnemies(dt);
+    updateWorkers(dt);
     updateProjectiles(dt);
     updatePlayerProjectiles(dt);
     updatePickups(dt);
@@ -4288,6 +4790,7 @@
     if (ev.code === "KeyC" && state === "playing") { ensureAudio(); cycleBomb(); return; }
     if (ev.code === "KeyE" && state === "playing") { ensureAudio(); usePower("shield"); return; }
     if (ev.code === "KeyV" && state === "playing") { ensureAudio(); usePower("invisible"); return; }
+    if (ev.code === "KeyH" && state === "playing") { ensureAudio(); usePower("plusLife"); return; }
     if (KEYMAP[ev.code]) { keys[KEYMAP[ev.code]] = true; ev.preventDefault(); }
     else if (ev.code === "Space") {
       ev.preventDefault();
@@ -4449,6 +4952,7 @@
     $("startOverlay").hidden = false;
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
     hp = maxHp;
+    shieldBarMax = 50; shieldBarHp = shieldBarMax;
     shieldTimer = 0; invisibleTimer = 0; shieldFlash = 0;
     forceField.visible = false;
     spawnAttract();
@@ -4724,7 +5228,7 @@
     }, duration * 1000 + 90);
   }
 
-  /* ---------------- Shop: weapons, bombs, superpowers ----------------
+  /* ---------------- Shop: weapons, bombs, superpowers, workers ----------------
      Everything is bought with the coins monsters drop. Weapons are owned
      for good; bombs and superpowers are counts. Purchases save on the
      server with the rest of the profile, like the coins. */
@@ -4771,7 +5275,9 @@
   function updateShopUI() {
     if ($("shopOverlay").hidden) return;
     $("shopBalance").textContent = coins + " ₪";
-    var tabs = { weapons: $("shopTabWeapons"), bombs: $("shopTabBombs"), powers: $("shopTabPowers") };
+    var tabs = { weapons: $("shopTabWeapons"), bombs: $("shopTabBombs"), powers: $("shopTabPowers"), workers: $("shopTabWorkers") };
+    tabs.workers.textContent = workersUnlocked ? "👷 פועלים" : "👷 פועלים ❌";
+    tabs.workers.classList.toggle("locked", !workersUnlocked);
     Object.keys(tabs).forEach(function (cat) {
       tabs[cat].classList.toggle("active", shopCategory === cat);
       tabs[cat].setAttribute("aria-selected", shopCategory === cat ? "true" : "false");
@@ -4819,7 +5325,55 @@
         card.appendChild(btn);
         wrap.appendChild(card);
       });
+    } else if (shopCategory === "workers") {
+      if (!workersUnlocked) {
+        var note = document.createElement("div");
+        note.className = "shop-locked-note";
+        note.textContent = "❌ הפועלים נעולים — תגיע לשלב 10 והם ייפתחו לתמיד!";
+        wrap.appendChild(note);
+      }
+      WORKER_TYPES.forEach(function (def) {
+        var have = workers.filter(function (w) { return w.type === def.id; }).length;
+        var card = shopItem(def.icon, def.name, def.desc,
+          have ? "יש לך ×" + have + " — חיים עד שהורגים אותם" : "");
+        var btn = document.createElement("button");
+        btn.className = "shop-buy";
+        btn.textContent = !workersUnlocked ? "❌ נעול — שלב 10"
+          : workers.length >= WORKER_SLOTS.length ? "האולם מלא בפועלים!"
+          : "קנה ב־" + def.price + " ₪";
+        btn.disabled = !workersUnlocked || coins < def.price ||
+          workers.length >= WORKER_SLOTS.length;
+        btn.setAttribute("aria-label", "קנה " + def.name);
+        btn.addEventListener("click", function () { buyWorker(def); });
+        card.appendChild(btn);
+        wrap.appendChild(card);
+      });
     }
+  }
+  function buyWorker(def) {
+    ensureAudio();
+    if (!workersUnlocked) {
+      sfx.deny();
+      shopSay("❌ הפועלים נעולים — תגיע לשלב 10 והם ייפתחו לתמיד!");
+      return;
+    }
+    if (workers.length >= WORKER_SLOTS.length) {
+      sfx.deny();
+      shopSay("האולם מלא בפועלים! 👷");
+      return;
+    }
+    if (coins < def.price) {
+      sfx.deny();
+      shopSay("חסרים לך " + (def.price - coins) + " ₪ ל" + def.name + " 😢");
+      return;
+    }
+    coins -= def.price;
+    var w = spawnWorker(def.id, 100);
+    spawnBurst(workerCenter(w), 0xfacc15, 36, 3.4, 0.8, 3, 0.5);
+    sfx.fanfare();
+    coinBurst(false, $("shopItems"));
+    shopSay("🎉 " + def.name + " הצטרף! הוא עוזר לך עד שהמפלצות יהרגו אותו");
+    updateHUD();
   }
   function buyWeapon(item) {
     ensureAudio();
@@ -4968,9 +5522,13 @@
   $("powerOptInvisible").addEventListener("click", function () {
     ensureAudio(); $("powerMenu").classList.remove("show"); usePower("invisible");
   });
+  $("powerOptPlusLife").addEventListener("click", function () {
+    ensureAudio(); $("powerMenu").classList.remove("show"); usePower("plusLife");
+  });
   $("shopTabWeapons").addEventListener("click", function () { shopCategory = "weapons"; updateShopUI(); });
   $("shopTabBombs").addEventListener("click", function () { shopCategory = "bombs"; updateShopUI(); });
   $("shopTabPowers").addEventListener("click", function () { shopCategory = "powers"; updateShopUI(); });
+  $("shopTabWorkers").addEventListener("click", function () { shopCategory = "workers"; updateShopUI(); });
   $("soundBtn").addEventListener("click", toggleSound);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && state === "playing") togglePause(true);
@@ -4993,6 +5551,9 @@
   buildWheel();
   updateBoardUI();
   drawMovie(0.016);
+  // your saved workers are already standing in the cinema, with the
+  // health they had left — they live until the monsters kill them
+  if (savedInventory) syncWorkers(savedInventory.workers || []);
   // attract-mode monsters standing on the stage behind the title
   spawnAttract();
   updateHUD();
