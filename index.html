@@ -735,6 +735,62 @@
     80% { opacity: 1; }
     100% { transform: scale(.92); opacity: .25; }
   }
+  /* ---------- 👤 משתמשים: התחברות / רישום + 👑 פאנל יוצר ---------- */
+  #authOverlay {
+    z-index: 20;
+    background: radial-gradient(ellipse at 50% 36%, rgba(69,10,10,.55), rgba(5,3,8,.88) 80%);
+  }
+  #creatorOverlay {
+    z-index: 13;
+    background: radial-gradient(ellipse at 50% 40%, rgba(120, 53, 15, .32), rgba(5, 3, 8, .78) 80%);
+  }
+  .auth-panel { width: min(440px, 100%); text-align: center; }
+  .auth-sub { margin: 6px auto 0 !important; font-size: 15px !important; }
+  .auth-field { display: block; text-align: start; margin-top: 12px; }
+  .auth-field[hidden] { display: none; }
+  .auth-field > span {
+    display: block; font-size: 14px; font-weight: 900; color: #e8c37a; margin-bottom: 5px;
+  }
+  .auth-field input, .auth-field select {
+    width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 12px;
+    font-family: inherit; font-size: 18px; font-weight: 800; text-align: center;
+    color: #fff7e8; background: rgba(255,255,255,.07);
+    border: 1.5px solid rgba(216,164,65,.55); outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  .auth-field select { text-align: start; }
+  .auth-field select option { background: #1a0f1c; color: #fff7e8; }
+  .auth-field input:focus, .auth-field select:focus {
+    border-color: #fde047; box-shadow: 0 0 0 3px rgba(253,224,71,.25);
+  }
+  .auth-hint { font-size: 13px; font-weight: 700; color: #c9b18a; margin-top: 6px; }
+  .auth-error {
+    min-height: 26px; margin-top: 10px; font-size: 16px; font-weight: 900; color: #fca5a5;
+  }
+  .auth-error.ok { color: #86efac; }
+  .auth-submit { width: 100%; margin-top: 4px; }
+  #homeUserChip, .user-chip-btn { padding: 5px 12px; font-size: 14px; }
+  .user-chip-btn { font-family: inherit; cursor: pointer; color: #fde68a; }
+  .user-chip-btn:active { transform: scale(.95); }
+  #creatorBtn {
+    color: #2a0a0a; border-color: #fde68a;
+    background: linear-gradient(180deg, #fde68a, #f59e0b 58%, #d97706);
+  }
+  .creator-quick-row {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px;
+  }
+  .creator-quick {
+    min-height: 42px; padding: 6px 16px; font-size: 15px; font-weight: 900; font-family: inherit;
+    color: #f5ead9; border-radius: 99px; cursor: pointer; direction: ltr;
+    background: rgba(255,255,255,.06); border: 1.5px solid rgba(216,164,65,.45);
+  }
+  .creator-quick:active { transform: scale(.95); }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .auth-field { margin-top: 8px; }
+    .auth-field input, .auth-field select { min-height: 44px; font-size: 16px; }
+    .auth-error { min-height: 22px; margin-top: 6px; font-size: 15px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #waveBanner.show { animation-duration: .01s; }
     #comboStat.hot { animation: none; }
@@ -823,6 +879,9 @@
     <h1>קובי בקולנוע</h1>
     <p>אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b></p>
     <div class="chip-row">
+      <span class="chip" id="homeUserChip">👤 <b id="homeUserName"></b></span>
+      <button class="chip user-chip-btn" id="creatorBtn" hidden>👑 פאנל יוצר</button>
+      <button class="chip user-chip-btn" id="logoutBtn">🚪 התנתק</button>
       <span class="chip">🍿 הנשק שלך: <b id="homeWeapon">פופקורן</b></span>
       <span class="chip">🪙 יש לך <b id="homeCoins">150 ₪</b></span>
       <span class="chip">👑 בוס בגל 5</span>
@@ -959,6 +1018,54 @@
     </div>
   </div>
 
+  <div class="overlay" id="creatorOverlay" hidden>
+    <div class="shop-panel auth-panel" role="dialog" aria-label="פאנל יוצר">
+      <button class="wheel-close" id="creatorClose" aria-label="סגור את פאנל היוצר">✕</button>
+      <h2>👑 פאנל יוצר</h2>
+      <p class="auth-sub">אתה היוצר של המשחק! בחר משתמש וסכום, ותן לו כסף 💰</p>
+      <label class="auth-field"><span>משתמש</span>
+        <select id="creatorUser"></select>
+      </label>
+      <label class="auth-field"><span>כמה כסף? (₪)</span>
+        <input id="creatorAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="לדוגמה 1000" />
+      </label>
+      <div class="creator-quick-row">
+        <button class="creator-quick" data-amount="100">100 ₪</button>
+        <button class="creator-quick" data-amount="500">500 ₪</button>
+        <button class="creator-quick" data-amount="1000">1,000 ₪</button>
+        <button class="creator-quick" data-amount="5000">5,000 ₪</button>
+        <button class="creator-quick" data-amount="10000">10,000 ₪</button>
+      </div>
+      <div class="auth-error" id="creatorMsg" aria-live="polite"></div>
+      <button class="big-btn auth-submit" id="creatorGive">💰 תן כסף</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="authOverlay">
+    <div class="shop-panel auth-panel" role="dialog" aria-label="משתמש">
+      <h2 id="authTitle">👤 התחברות</h2>
+      <p class="auth-sub" id="authSub">התחבר עם השם והסיסמה שלך</p>
+      <div class="shop-tabs" role="tablist" aria-label="התחברות או משתמש חדש">
+        <button type="button" class="shop-tab" id="authTabLogin" role="tab" aria-selected="false">התחברות</button>
+        <button type="button" class="shop-tab" id="authTabRegister" role="tab" aria-selected="false">משתמש חדש</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label class="auth-field"><span>שם משתמש</span>
+          <input id="authName" type="text" autocomplete="username" maxlength="20" dir="auto" placeholder="לדוגמה king" />
+        </label>
+        <div class="auth-hint">בלי רווחים בשם · king ו־King נחשבים אותו שם</div>
+        <label class="auth-field"><span>סיסמה</span>
+          <input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••" />
+        </label>
+        <label class="auth-field" id="authPass2Field" hidden><span>סיסמה שוב (לאימות)</span>
+          <input id="authPass2" type="password" autocomplete="new-password" placeholder="אותה סיסמה עוד פעם" />
+        </label>
+        <div class="auth-error" id="authError" aria-live="polite"></div>
+        <button class="big-btn auth-submit" id="authSubmit" type="submit">התחבר ▶</button>
+      </form>
+    </div>
+  </div>
+
   <div id="errBox"></div>
 </div>
 
@@ -975,11 +1082,16 @@
 </script>
 <script>
 /* קובי בקולנוע — static GitHub Pages copy.
-   No user accounts: no registration, no login, no password. Progress
-   (coins / best / leaderboard / daily reward / shop inventory /
-   workers / permanent upgrades) is saved in this browser, so it survives leaving and
-   re-entering. If an old account save is still on this device, that
-   player's progress is kept and the stored credentials are deleted. */
+   👤 User accounts, saved in this browser: the first time you enter
+   you register (username with no spaces, unique ignoring upper/lower
+   case — "king" blocks "King" — and the password typed twice to be
+   sure), and from then on that user exists on this device. Each user
+   keeps their own progress (coins / best / leaderboard / daily
+   reward / shop inventory / workers / permanent upgrades /
+   achievements); you can log in and log out. The first user
+   registered on the device is the creator 👑 and gets a creator
+   panel to give money to any user. Progress saved before accounts
+   existed goes to that first user, so nothing is lost. */
 (function () {
   "use strict";
   var KEY = "kobi-cinema-save-v1";
@@ -1075,41 +1187,328 @@
   };
   function cloneSave(s) { return clean(JSON.parse(JSON.stringify(s))) || clean(DEFAULTS); }
 
-  var initial = null;
-  try { initial = clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { initial = null; }
-  if (!initial) {
-    // Keep the progress of whoever was logged in under the old account
-    // system, then delete the stored usernames/passwords for good.
-    try {
-      var old = JSON.parse(localStorage.getItem(OLD_USERS_KEY) || "null");
-      if (old && old.users && typeof old.users === "object") {
-        var user = (old.current && old.users[old.current]) || null;
-        if (!user) {
-          var keys = Object.keys(old.users);
-          if (keys.length) user = old.users[keys[0]];
+/* ---------------- 👤 משתמשים ----------------
+     Users live in this browser (localStorage), each with their own
+     save. The username has no spaces and is unique ignoring
+     upper/lower case: if "king" exists, "King" cannot register.
+     The password is typed twice at registration and stored only as
+     a salted hash. The first user registered on this device is the
+     creator 👑. */
+  var USERS_KEY = "kobi-cinema-users-v2";
+  function loadStore() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(USERS_KEY) || "null"); } catch (e) { raw = null; }
+    var users = [];
+    if (raw && Array.isArray(raw.users)) {
+      raw.users.forEach(function (u) {
+        if (!u || typeof u.name !== "string" || typeof u.salt !== "string" || typeof u.hash !== "string") return;
+        var name = u.name.trim();
+        if (!name || /\s/.test(name) || name.length > 20) return;
+        var key = name.toLowerCase();
+        if (users.some(function (x) { return x.key === key; })) return;
+        users.push({
+          name: name, key: key, salt: u.salt, hash: u.hash,
+          creator: users.length === 0, // 👑 the first registered user
+          save: clean(u.save) || cloneSave(DEFAULTS),
+          createdAt: num(u.createdAt, 1e15)
+        });
+      });
+    }
+    var current = (raw && typeof raw.current === "string" &&
+      users.some(function (x) { return x.key === raw.current; })) ? raw.current : null;
+    return { users: users, current: current };
+  }
+  var store = loadStore();
+
+  // Progress from before accounts existed (the single save, or an even
+  // older account save) is kept aside for the first user who registers
+  // on this device, so the creator does not lose anything.
+  var legacySave = null;
+  if (!store.users.length) {
+    try { legacySave = clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { legacySave = null; }
+    if (!legacySave) {
+      try {
+        var old = JSON.parse(localStorage.getItem(OLD_USERS_KEY) || "null");
+        if (old && old.users && typeof old.users === "object") {
+          var oldUser = (old.current && old.users[old.current]) || null;
+          if (!oldUser) {
+            var oldKeys = Object.keys(old.users);
+            if (oldKeys.length) oldUser = old.users[oldKeys[0]];
+          }
+          if (oldUser) legacySave = clean(oldUser.save);
         }
-        if (user) initial = clean(user.save);
+      } catch (e) {}
+      if (legacySave) {
+        try { localStorage.setItem(KEY, JSON.stringify(legacySave)); } catch (e) {}
       }
-    } catch (e) {}
+    }
   }
   try { localStorage.removeItem(OLD_USERS_KEY); } catch (e) {}
+  if (store.users.length) {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  }
 
-  window.__kobiInitialSave = initial ? cloneSave(initial) : cloneSave(DEFAULTS);
+  function persist() {
+    try { localStorage.setItem(USERS_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  function findUser(key) {
+    for (var i = 0; i < store.users.length; i++) {
+      if (store.users[i].key === key) return store.users[i];
+    }
+    return null;
+  }
+  function currentUser() {
+    return store.current ? findUser(store.current) : null;
+  }
+
+  var initialUser = currentUser();
+  window.__kobiInitialSave = initialUser ? cloneSave(initialUser.save) : cloneSave(DEFAULTS);
+
+  // Saves go to whoever is logged in. The pending snapshot remembers
+  // its owner, so a flush after switching users can never write one
+  // user's progress over another's. Logged out, nothing is saved.
   var pending = null, timer = 0;
   function flush() {
     if (timer) { clearTimeout(timer); timer = 0; }
     if (!pending) return;
-    try { localStorage.setItem(KEY, JSON.stringify(pending)); } catch (e) {}
+    var owner = findUser(pending.key);
+    if (owner) {
+      owner.save = pending.snapshot;
+      persist();
+    }
     pending = null;
   }
   window.__kobiQueueSave = function (snapshot) {
-    pending = clean(snapshot);
+    var user = currentUser();
+    if (!user) return;
+    var cleaned = clean(snapshot);
+    if (!cleaned) return;
+    pending = { key: user.key, snapshot: cleaned };
     if (!timer) timer = setTimeout(flush, 250);
   };
   window.__kobiRecordRun = function () {}; // the run is already in the snapshot's leaderboard
   window.__kobiSaveReady = function () {};
   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
   window.addEventListener("pagehide", flush);
+
+  /* Passwords are stored only as a salted hash (SHA-256 where the
+     browser offers it, an iterated hash otherwise). */
+  function makeSalt() {
+    var bytes = new Uint8Array(16), i, out = "";
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for (i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    for (i = 0; i < bytes.length; i++) out += ("0" + bytes[i].toString(16)).slice(-2);
+    return out;
+  }
+  function fallbackHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var r = 0; r < 2000; r++) {
+      for (var i = 0; i < str.length; i++) {
+        var ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    }
+    return ("0000000" + (h2 >>> 0).toString(16)).slice(-8) +
+           ("0000000" + (h1 >>> 0).toString(16)).slice(-8);
+  }
+  function hashPassword(password, salt, algo) {
+    var text = salt + ":" + password;
+    if (algo !== "fb" && window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+        var hex = "";
+        new Uint8Array(buf).forEach(function (b) { hex += ("0" + b.toString(16)).slice(-2); });
+        return "s256:" + hex;
+      }).catch(function () {
+        return algo === "s256" ? null : "fb:" + fallbackHash(text);
+      });
+    }
+    if (algo === "s256") return Promise.resolve(null);
+    return Promise.resolve("fb:" + fallbackHash(text));
+  }
+
+  /* ---------------- Auth + creator panel UI ---------------- */
+  function el(id) { return document.getElementById(id); }
+  var authOverlay = el("authOverlay"), creatorOverlay = el("creatorOverlay");
+  var authMode = store.users.length ? "login" : "register";
+  var authBusy = false;
+
+  function setAuthError(msg) { el("authError").textContent = msg || ""; }
+  function setAuthMode(mode) {
+    authMode = mode;
+    var register = mode === "register";
+    el("authTabLogin").classList.toggle("active", !register);
+    el("authTabRegister").classList.toggle("active", register);
+    el("authTabLogin").setAttribute("aria-selected", String(!register));
+    el("authTabRegister").setAttribute("aria-selected", String(register));
+    el("authTitle").textContent = register ? "👤 משתמש חדש" : "👤 התחברות";
+    el("authSub").textContent = register
+      ? (store.users.length
+          ? "צור משתמש חדש — המטבעות, הנשקים וההישגים שלך נשמרים רק אצלך"
+          : "ברוך הבא! צור משתמש כדי לשחק — המשתמש הראשון במכשיר הזה הוא היוצר 👑")
+      : (store.users.length
+          ? "התחבר עם השם והסיסמה שלך — ההתקדמות שלך מחכה לך"
+          : "עוד אין משתמשים במכשיר הזה — צור משתמש חדש");
+    el("authPass2Field").hidden = !register;
+    el("authPass").setAttribute("autocomplete", register ? "new-password" : "current-password");
+    el("authSubmit").textContent = register ? "צור משתמש ▶" : "התחבר ▶";
+    setAuthError("");
+  }
+  function updateHomeUser() {
+    var user = currentUser();
+    el("homeUserName").textContent = user ? user.name + (user.creator ? " 👑" : "") : "";
+    el("homeUserChip").hidden = !user;
+    el("logoutBtn").hidden = !user;
+    el("creatorBtn").hidden = !(user && user.creator);
+  }
+  function enterGame(user) {
+    flush(); // any pending save still belongs to its owner
+    store.current = user.key;
+    persist();
+    authOverlay.hidden = true;
+    el("authPass").value = "";
+    el("authPass2").value = "";
+    setAuthError("");
+    updateHomeUser();
+    if (window.__kobiApplySave) window.__kobiApplySave(cloneSave(user.save));
+  }
+
+  el("authTabLogin").addEventListener("click", function () { setAuthMode("login"); });
+  el("authTabRegister").addEventListener("click", function () { setAuthMode("register"); });
+  el("authForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (authBusy) return;
+    var name = el("authName").value.trim();
+    var password = el("authPass").value;
+    if (!name) { setAuthError("צריך לכתוב שם משתמש"); return; }
+    if (/\s/.test(name)) { setAuthError("אסור רווחים בשם המשתמש"); return; }
+    if (name.length < 2) { setAuthError("השם קצר מדי — לפחות 2 תווים"); return; }
+    if (name.length > 20) { setAuthError("השם ארוך מדי — עד 20 תווים"); return; }
+    var key = name.toLowerCase(); // king and King are the same name
+    if (authMode === "register") {
+      if (findUser(key)) { setAuthError("השם הזה כבר תפוס — בחר שם אחר"); return; }
+      if (password.length < 4) { setAuthError("הסיסמה קצרה מדי — לפחות 4 תווים"); return; }
+      if (password !== el("authPass2").value) {
+        setAuthError("הסיסמאות לא זהות — כתוב את אותה סיסמה פעמיים");
+        return;
+      }
+      authBusy = true;
+      el("authSubmit").disabled = true;
+      var salt = makeSalt();
+      hashPassword(password, salt).then(function (hash) {
+        authBusy = false;
+        el("authSubmit").disabled = false;
+        var isFirst = store.users.length === 0;
+        var user = {
+          name: name, key: key, salt: salt, hash: hash,
+          creator: isFirst,
+          save: (isFirst && legacySave) ? cloneSave(legacySave) : cloneSave(DEFAULTS),
+          createdAt: Date.now()
+        };
+        store.users.push(user);
+        if (isFirst) {
+          legacySave = null;
+          try { localStorage.removeItem(KEY); } catch (e) {}
+        }
+        persist();
+        enterGame(user);
+      });
+    } else {
+      var user = findUser(key);
+      if (!user) { setAuthError("אין משתמש כזה — בדוק את השם או צור משתמש חדש"); return; }
+      if (!password) { setAuthError("צריך לכתוב סיסמה"); return; }
+      authBusy = true;
+      el("authSubmit").disabled = true;
+      hashPassword(password, user.salt, user.hash.split(":")[0]).then(function (hash) {
+        authBusy = false;
+        el("authSubmit").disabled = false;
+        if (hash !== null && hash === user.hash) enterGame(user);
+        else setAuthError("סיסמה לא נכונה — נסה שוב");
+      });
+    }
+  });
+  el("logoutBtn").addEventListener("click", function () {
+    flush(); // the progress stays with the user who earned it
+    store.current = null;
+    persist();
+    creatorOverlay.hidden = true;
+    el("authName").value = "";
+    el("authPass").value = "";
+    el("authPass2").value = "";
+    setAuthMode("login");
+    authOverlay.hidden = false;
+    updateHomeUser();
+  });
+
+  /* 👑 Creator panel: only the first registered user sees it. Pick a
+     user, pick an amount, give them the money. */
+  function populateCreator(keepKey) {
+    var select = el("creatorUser");
+    select.innerHTML = "";
+    store.users.forEach(function (u) {
+      var opt = document.createElement("option");
+      opt.value = u.key;
+      opt.textContent = u.name + (u.creator ? " 👑" : "") +
+        " — 🪙 " + u.save.coins.toLocaleString("en-US") + " ₪";
+      select.appendChild(opt);
+    });
+    if (keepKey && findUser(keepKey)) select.value = keepKey;
+  }
+  function setCreatorMsg(msg, ok) {
+    var box = el("creatorMsg");
+    box.textContent = msg || "";
+    box.classList.toggle("ok", !!ok);
+  }
+  el("creatorBtn").addEventListener("click", function () {
+    var me = currentUser();
+    if (!me || !me.creator) return;
+    flush();
+    populateCreator(me.key);
+    el("creatorAmount").value = "";
+    setCreatorMsg("");
+    creatorOverlay.hidden = false;
+  });
+  el("creatorClose").addEventListener("click", function () { creatorOverlay.hidden = true; });
+  document.querySelectorAll(".creator-quick").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      el("creatorAmount").value = btn.getAttribute("data-amount");
+      setCreatorMsg("");
+    });
+  });
+  el("creatorGive").addEventListener("click", function () {
+    var me = currentUser();
+    if (!me || !me.creator) return;
+    flush();
+    var target = findUser(el("creatorUser").value);
+    var amount = Math.floor(Number(el("creatorAmount").value));
+    if (!target) { setCreatorMsg("בחר משתמש"); return; }
+    if (!isFinite(amount) || amount <= 0) { setCreatorMsg("צריך לכתוב סכום גדול מ־0"); return; }
+    target.save.coins = num(target.save.coins + amount, 1e9);
+    persist();
+    populateCreator(target.key);
+    el("creatorAmount").value = "";
+    setCreatorMsg("💰 נתת " + amount.toLocaleString("en-US") + " ₪ ל־" + target.name +
+      "! עכשיו יש לו " + target.save.coins.toLocaleString("en-US") + " ₪", true);
+    if (target.key === store.current && window.__kobiApplySave) {
+      window.__kobiApplySave(cloneSave(target.save));
+    }
+  });
+
+  // Typing in these overlays must never reach the game's keys
+  // (Space/Enter would start the game, B would open the shop…).
+  [authOverlay, creatorOverlay].forEach(function (overlay) {
+    overlay.addEventListener("keydown", function (ev) {
+      ev.stopPropagation();
+      if (overlay === creatorOverlay && ev.code === "Escape") creatorOverlay.hidden = true;
+    });
+    overlay.addEventListener("keyup", function (ev) { ev.stopPropagation(); });
+  });
+
+  setAuthMode(authMode);
+  updateHomeUser();
+  authOverlay.hidden = !!initialUser;
 })();
 </script>
 <script>
