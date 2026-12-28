@@ -2160,23 +2160,42 @@
     flameGun.position.set(0, 0, 0.1);
     weaponGroups.push(flameGun);
 
-    /* 10 — RPG (bought in the shop for 5,000 ₪): a fat olive launch tube
-       with flared ends and the rocket's warhead peeking out front */
+    /* 10 — RPG (bought in the shop for 5,000 ₪): a real RPG-7 like the
+       photo — a long olive cone warhead out front, a black launch tube,
+       a brown wooden heat shield at the back and a wide black exhaust
+       bell, with two dark grips and sights on top */
     var rpgGun = new THREE.Group();
-    var oliveMat = std(0x4d5b2f, 0.55, 0.35);
-    var oliveDark = std(0x39451f, 0.6, 0.3);
-    part(rpgGun, new THREE.CylinderGeometry(0.075, 0.075, 0.95, 18), oliveMat, 0, 0.05, -0.22, Math.PI / 2); // launch tube
-    part(rpgGun, new THREE.CylinderGeometry(0.105, 0.078, 0.17, 18), oliveDark, 0, 0.05, -0.74, Math.PI / 2); // front flare
-    part(rpgGun, new THREE.CylinderGeometry(0.078, 0.105, 0.17, 18), oliveDark, 0, 0.05, 0.3, Math.PI / 2);   // rear flare
-    part(rpgGun, new THREE.ConeGeometry(0.052, 0.2, 14), accent(0xa855f7), 0, 0.05, -0.86, -Math.PI / 2);    // warhead
-    part(rpgGun, new THREE.TorusGeometry(0.078, 0.013, 8, 20), accent(0xa855f7), 0, 0.05, -0.45);
-    part(rpgGun, new THREE.TorusGeometry(0.078, 0.013, 8, 20), darkMat, 0, 0.05, 0.02);
-    part(rpgGun, new THREE.BoxGeometry(0.05, 0.09, 0.16), darkMat, 0, 0.16, -0.18);                            // sight block
-    part(rpgGun, new THREE.SphereGeometry(0.02, 10, 8), accent(0xa855f7), 0, 0.215, -0.24);
-    part(rpgGun, new THREE.BoxGeometry(0.06, 0.17, 0.085), gripMat, 0, -0.13, 0.08, 0.3);                      // grip
-    part(rpgGun, new THREE.BoxGeometry(0.05, 0.14, 0.07), gripMat, 0, -0.11, -0.42, 0.15);                     // front grip
-    hand(rpgGun, 0, -0.14, 0.09);
-    hand(rpgGun, 0, -0.12, -0.42);
+    var oliveMat = std(0x5c6242, 0.55, 0.3);   // olive-drab warhead
+    var oliveDark = std(0x454b2e, 0.6, 0.3);
+    var tubeMat = std(0x1a1c1e, 0.42, 0.65);   // black steel tube
+    var shieldMat = std(0x8a5a2b, 0.5, 0.08);  // brown wooden heat shield
+    // the grenade: long olive cone, wide base, small fuze nose
+    part(rpgGun, new THREE.CylinderGeometry(0.086, 0.027, 0.36, 18), oliveMat, 0, 0.05, -0.69, Math.PI / 2); // warhead cone
+    part(rpgGun, new THREE.CylinderGeometry(0.027, 0.02, 0.055, 12), oliveDark, 0, 0.05, -0.895, Math.PI / 2); // fuze nose
+    part(rpgGun, new THREE.TorusGeometry(0.086, 0.014, 8, 22), oliveDark, 0, 0.05, -0.515);                    // warhead base ring
+    part(rpgGun, new THREE.CylinderGeometry(0.046, 0.046, 0.09, 14), oliveMat, 0, 0.05, -0.47, Math.PI / 2);   // grenade neck
+    // black launch tube + receiver
+    part(rpgGun, new THREE.CylinderGeometry(0.054, 0.054, 0.36, 18), tubeMat, 0, 0.05, -0.27, Math.PI / 2);    // front tube
+    part(rpgGun, new THREE.TorusGeometry(0.056, 0.011, 8, 20), darkMat, 0, 0.05, -0.43);                        // muzzle ring
+    part(rpgGun, new THREE.CylinderGeometry(0.062, 0.062, 0.22, 18), tubeMat, 0, 0.05, 0.0, Math.PI / 2);       // receiver
+    part(rpgGun, new THREE.BoxGeometry(0.055, 0.085, 0.17), darkMat, 0, -0.035, -0.03);                         // trigger housing
+    part(rpgGun, new THREE.TorusGeometry(0.04, 0.008, 8, 18, Math.PI), darkMat, 0, -0.085, -0.09, 0, 0, Math.PI); // trigger guard
+    // brown wooden heat shield over the rear tube, banded at both ends
+    part(rpgGun, new THREE.CylinderGeometry(0.07, 0.07, 0.24, 18), shieldMat, 0, 0.05, 0.22, Math.PI / 2);     // wood shield
+    part(rpgGun, new THREE.TorusGeometry(0.071, 0.01, 8, 20), darkMat, 0, 0.05, 0.11);
+    part(rpgGun, new THREE.TorusGeometry(0.071, 0.01, 8, 20), darkMat, 0, 0.05, 0.33);
+    // wide black exhaust bell at the very back
+    part(rpgGun, new THREE.CylinderGeometry(0.112, 0.064, 0.13, 20), tubeMat, 0, 0.05, 0.4, Math.PI / 2);      // venturi bell
+    part(rpgGun, new THREE.CylinderGeometry(0.1, 0.1, 0.012, 20), std(0x050505, 0.9), 0, 0.05, 0.458, Math.PI / 2); // dark bell mouth
+    // sights on top: front post + rear optic
+    part(rpgGun, new THREE.BoxGeometry(0.018, 0.07, 0.03), darkMat, 0, 0.135, -0.38);                           // front sight
+    part(rpgGun, new THREE.BoxGeometry(0.045, 0.05, 0.09), darkMat, 0, 0.13, -0.06);                            // optic mount
+    part(rpgGun, new THREE.CylinderGeometry(0.027, 0.027, 0.15, 14), darkMat, 0, 0.175, -0.06, Math.PI / 2);   // optic
+    // two dark grips underneath, like the photo
+    part(rpgGun, new THREE.BoxGeometry(0.058, 0.18, 0.085), gripMat, 0, -0.14, 0.0, 0.28);                      // trigger grip
+    part(rpgGun, new THREE.BoxGeometry(0.055, 0.17, 0.08), gripMat, 0, -0.13, 0.19, 0.22);                      // rear grip
+    hand(rpgGun, 0, -0.15, 0.01);
+    hand(rpgGun, 0, -0.14, 0.2);
     rpgGun.position.set(0, 0, 0.12);
     weaponGroups.push(rpgGun);
 
@@ -3183,18 +3202,20 @@
     });
     spawnBurst(_muzzleWorld.clone(), 0xfde9b8, 8, 2.4, 0.5, 5.5, 0.6);
   }
-  /* 🚀 RPG: a rocket with a purple warhead and fins, flying straight
+  /* 🚀 RPG: the olive cone grenade from the photo, flying straight
      with a smoke trail until it hits something and explodes. */
   function launchRocket(dir, w) {
     var grp = new THREE.Group();
-    var bodyMatR = std(0x4d5b2f, 0.5, 0.35);
+    var bodyMatR = std(0x5c6242, 0.55, 0.3);
     var darkMatR = std(0x14161c, 0.45, 0.75);
-    var warhead = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 14),
-      new THREE.MeshStandardMaterial({ color: 0x2a0a3a, emissive: 0xa855f7, emissiveIntensity: 1.6, roughness: 0.4 }));
-    warhead.material.toneMapped = false;
+    var warhead = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.13, 0.46, 14), bodyMatR);
     warhead.rotation.x = Math.PI / 2; // nose toward +Z (the flight direction)
     warhead.position.z = 0.34;
     grp.add(warhead);
+    var fuze = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.08, 10), std(0x454b2e, 0.6, 0.3));
+    fuze.rotation.x = Math.PI / 2;
+    fuze.position.z = 0.6;
+    grp.add(fuze);
     var body = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.52, 14), bodyMatR);
     body.rotation.x = Math.PI / 2;
     grp.add(body);
@@ -3906,12 +3927,37 @@
       chair.rotation.x = -0.5;
       held.add(chair);
     } else {
-      var tube = part(held, new THREE.CylinderGeometry(0.11, 0.11, 1.05, 14), std(0x4d5b2f, 0.5, 0.35), 0.1, 0.34, 0, Math.PI / 2);
+      // a real RPG-7 like the photo: olive cone warhead, black tube,
+      // brown wooden heat shield, wide black exhaust bell, two grips
+      var oliveMat = std(0x5c6242, 0.55, 0.3);
+      var oliveDark = std(0x454b2e, 0.6, 0.3);
+      var tubeMat = std(0x1a1c1e, 0.42, 0.65);
+      var shieldMat = std(0x8a5a2b, 0.5, 0.08);
+      var gripMatW = std(0x2e1d16, 0.8, 0.1);
+      // the grenade: long olive cone, wide base, small fuze nose
+      part(held, new THREE.CylinderGeometry(0.034, 0.11, 0.44, 16), oliveMat, 0.1, 0.34, 0.63, Math.PI / 2);   // warhead cone
+      part(held, new THREE.CylinderGeometry(0.025, 0.034, 0.07, 12), oliveDark, 0.1, 0.34, 0.88, Math.PI / 2);  // fuze nose
+      part(held, new THREE.TorusGeometry(0.11, 0.018, 8, 20), oliveDark, 0.1, 0.34, 0.415);                     // warhead base ring
+      part(held, new THREE.CylinderGeometry(0.058, 0.058, 0.11, 14), oliveMat, 0.1, 0.34, 0.36, Math.PI / 2);   // grenade neck
+      // black launch tube + receiver
+      var tube = part(held, new THREE.CylinderGeometry(0.066, 0.066, 0.42, 16), tubeMat, 0.1, 0.34, 0.12, Math.PI / 2);
       tube.castShadow = true;
-      var warhead = part(held, new THREE.ConeGeometry(0.12, 0.38, 14),
-        new THREE.MeshStandardMaterial({ color: 0x2a0a3a, emissive: 0xa855f7, emissiveIntensity: 1.4, roughness: 0.4 }),
-        0.1, 0.34, 0.68, Math.PI / 2);
-      warhead.material.toneMapped = false;
+      part(held, new THREE.TorusGeometry(0.068, 0.013, 8, 18), darkMat, 0.1, 0.34, 0.31);                        // muzzle ring
+      part(held, new THREE.CylinderGeometry(0.076, 0.076, 0.26, 16), tubeMat, 0.1, 0.34, -0.17, Math.PI / 2);   // receiver
+      part(held, new THREE.BoxGeometry(0.07, 0.1, 0.2), darkMat, 0.1, 0.23, -0.13);                              // trigger housing
+      // brown wooden heat shield + wide black exhaust bell
+      part(held, new THREE.CylinderGeometry(0.086, 0.086, 0.28, 16), shieldMat, 0.1, 0.34, -0.43, Math.PI / 2); // wood shield
+      part(held, new THREE.TorusGeometry(0.087, 0.012, 8, 18), darkMat, 0.1, 0.34, -0.3);
+      part(held, new THREE.TorusGeometry(0.087, 0.012, 8, 18), darkMat, 0.1, 0.34, -0.56);
+      part(held, new THREE.CylinderGeometry(0.078, 0.14, 0.17, 18), tubeMat, 0.1, 0.34, -0.65, Math.PI / 2);    // venturi bell
+      part(held, new THREE.CylinderGeometry(0.125, 0.125, 0.014, 18), std(0x050505, 0.9), 0.1, 0.34, -0.73, Math.PI / 2); // dark bell mouth
+      // sights on top: front post + rear optic
+      part(held, new THREE.BoxGeometry(0.022, 0.085, 0.035), darkMat, 0.1, 0.445, 0.24);                         // front sight
+      part(held, new THREE.BoxGeometry(0.055, 0.06, 0.11), darkMat, 0.1, 0.44, -0.14);                           // optic mount
+      part(held, new THREE.CylinderGeometry(0.033, 0.033, 0.18, 14), darkMat, 0.1, 0.495, -0.14, Math.PI / 2);  // optic
+      // two dark grips underneath, like the photo
+      part(held, new THREE.BoxGeometry(0.07, 0.22, 0.1), gripMatW, 0.1, 0.13, -0.1, -0.28);                     // trigger grip
+      part(held, new THREE.BoxGeometry(0.068, 0.21, 0.095), gripMatW, 0.1, 0.14, -0.36, -0.22);                  // rear grip
     }
     if (def.id === "super") grp.scale.setScalar(1.14);
     if (def.id === "mahmoud") grp.scale.setScalar(0.94);
@@ -4077,13 +4123,15 @@
       addFloater(chair.position.clone().add(new THREE.Vector3(0, 0.6, 0)), "🪑", "#fde68a");
     } else {
       var grp = new THREE.Group();
-      var warhead = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 14),
-        new THREE.MeshStandardMaterial({ color: 0x2a0a3a, emissive: 0xa855f7, emissiveIntensity: 1.6, roughness: 0.4 }));
-      warhead.material.toneMapped = false;
+      var warhead = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.13, 0.46, 14), std(0x5c6242, 0.55, 0.3));
       warhead.rotation.x = Math.PI / 2;
       warhead.position.z = 0.34;
       grp.add(warhead);
-      var body = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.52, 14), std(0x4d5b2f, 0.5, 0.35));
+      var fuze = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.08, 10), std(0x454b2e, 0.6, 0.3));
+      fuze.rotation.x = Math.PI / 2;
+      fuze.position.z = 0.6;
+      grp.add(fuze);
+      var body = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.52, 14), std(0x5c6242, 0.55, 0.3));
       body.rotation.x = Math.PI / 2;
       grp.add(body);
       grp.position.copy(from);
