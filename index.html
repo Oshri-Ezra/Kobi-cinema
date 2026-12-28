@@ -282,6 +282,20 @@
 
   /* ---------- Home ---------- */
   .home-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  /* ⚙️ הגדרות sits in the top corner of the home screen (the same
+     corner the pause/sound buttons use in game), not in the row of
+     home buttons. It lives outside #startOverlay so it stays pinned
+     to the screen corner even when the home content scrolls; the
+     overlays after it in the DOM (shop, wheel, …) cover it, and
+     updateHUD only shows it in the menu state. */
+  #homeSettingsBtn {
+    position: absolute; z-index: 10;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    width: 54px; height: 54px; min-height: 54px; padding: 0;
+    border-radius: 50%; font-size: 26px; line-height: 1;
+    display: grid; place-items: center;
+  }
   .chip-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .chip {
     font-size: 15px; font-weight: 800; color: #fde68a;
@@ -568,6 +582,20 @@
     .board-meta { font-size: 11px; }
   }
 
+  /* ---------- Portrait phone: home buttons two per row ----------
+     התחל משחק / חנות / שידרוגים / גלגל מזל / הישגים two side by side
+     per row instead of stacked one under another — same labels and
+     colors; the fifth button takes the last row on its own. Only the
+     home screen (#startOverlay); pause / game-over rows stay as
+     they were. */
+  @media (orientation: portrait) and (max-width: 560px) {
+    #startOverlay .home-actions { width: 100%; gap: 10px; }
+    #startOverlay .home-actions .big-btn {
+      flex: 1 1 calc(50% - 5px); min-width: 0; min-height: 56px;
+      padding: 10px 8px; font-size: 17px; line-height: 1.25;
+    }
+  }
+
   /* ---------- Landscape: phone lying down ---------- */
   @media (orientation: landscape) and (max-height: 540px) {
     #topBar { top: 6px; gap: 6px; }
@@ -765,7 +793,8 @@
      health/ammo plates and the crosshair are up, every thumb button is
      shown in its real design (even פצצה / כוח־על / פועל with ×0), and
      the home/settings panels and the top bar step aside. */
-  body.editing-controls #startOverlay, body.editing-controls #settingsOverlay { display: none !important; }
+  body.editing-controls #startOverlay, body.editing-controls #settingsOverlay,
+  body.editing-controls #homeSettingsBtn { display: none !important; }
   body.editing-controls #topBar { visibility: hidden; }
   body.editing-controls #touchUI { display: block; }
   body.editing-controls #joyBase { display: block !important; }
@@ -952,7 +981,6 @@
       <button class="big-btn ghost" id="homeUpgradesBtn">⬆️ שידרוגים</button>
       <button class="big-btn ghost" id="homeWheelBtn">🎡 גלגל מזל · 250 ₪</button>
       <button class="big-btn ghost" id="homeAchBtn">🏆 הישגים</button>
-      <button class="big-btn ghost" id="homeSettingsBtn">⚙️ הגדרות</button>
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
@@ -962,6 +990,11 @@
       <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה / תותח רוח</span><span>👷 פועל — לזמן פועל שמחכה</span><span>לחיצה על המטבעות — גלגל מזל</span>
     </div>
   </div>
+
+  <!-- ⚙️ הגדרות pinned to the corner of the home screen; after
+       #startOverlay so it floats over it, before the other overlays
+       so they cover it when they open. -->
+  <button class="big-btn ghost" id="homeSettingsBtn" aria-label="הגדרות" title="הגדרות">⚙️</button>
 
   <div class="overlay" id="overOverlay" hidden>
     <h2>המפלצות תפסו אותך!</h2>
@@ -3237,8 +3270,11 @@
     for (var si = 0; si < stats.length; si++) stats[si].style.display = hudDisplay;
     // 🏠 No pause / sound button on the home screen — instead there are
     // ⚙️ הגדרות (the sound toggle lives inside) and 🏆 הישגים there.
+    // The ⚙️ button is pinned to the screen corner and only shows on
+    // the home screen.
     $("soundBtn").style.display = hudDisplay;
     $("pauseBtn").style.display = hudDisplay;
+    $("homeSettingsBtn").style.display = hideHud ? "" : "none";
     updateAchButton();
     if (typeof applyControlPositions === "function") applyControlPositions();
     document.body.classList.toggle("playing", state === "playing");
