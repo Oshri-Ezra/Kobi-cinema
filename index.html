@@ -414,8 +414,8 @@
   .big-btn:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.35); }
   .wheel-hint { font-size: 13.5px; color: #c9b18a; line-height: 1.45; }
 
-  /* ---------- Shop ---------- */
-  #shopOverlay {
+  /* ---------- Shop + upgrades (שידרוגים, home screen only) ---------- */
+  #shopOverlay, #upgradesOverlay {
     z-index: 12;
     background: radial-gradient(ellipse at 50% 40%, rgba(120, 53, 15, .32), rgba(5, 3, 8, .78) 80%);
   }
@@ -466,8 +466,18 @@
     color: #fca5a5; background: rgba(185,28,28,.16);
     border: 1.5px dashed rgba(248,113,113,.6); border-radius: 14px; padding: 12px 14px;
   }
-  #shopMsg { min-height: 26px; margin-top: 12px; font-size: 17px; font-weight: 900; color: #fff7e8; }
-  #shopMsg.pop { animation: resultPop .45s ease; }
+  #shopMsg, #upgradeMsg { min-height: 26px; margin-top: 12px; font-size: 17px; font-weight: 900; color: #fff7e8; }
+  #shopMsg.pop, #upgradeMsg.pop { animation: resultPop .45s ease; }
+  .shop-item.wide { grid-column: 1 / -1; }
+  .up-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .up-label { flex: 0 0 auto; font-size: 14px; font-weight: 900; color: #fff7e8; white-space: nowrap; }
+  .up-pips { color: #f59e0b; letter-spacing: 2px; font-size: 13px; }
+  .up-buy { flex: 1; min-width: 0; margin-top: 0; min-height: 44px; padding: 6px 8px; font-size: 15px; }
+  @media (max-width: 620px) {
+    /* two cards side by side on a phone: label over a full-width button */
+    .up-row { flex-direction: column; align-items: stretch; gap: 4px; }
+    .up-label { text-align: center; }
+  }
   @media (max-width: 620px) {
     .shop-panel { padding: 16px 14px 18px; }
     .shop-tab { padding: 8px 18px; font-size: 16px; }
@@ -484,6 +494,8 @@
     .shop-tabs { margin: 9px 0; }
     .shop-tab { min-height: 42px; }
     .shop-buy { min-height: 40px; }
+    .up-row { flex-direction: column; align-items: stretch; gap: 4px; }
+    .up-label { text-align: center; font-size: 13px; }
   }
   .coin-particle {
     position: absolute; left: 50%; top: 50%; z-index: 5; pointer-events: none;
@@ -712,7 +724,7 @@
   <div class="overlay" id="startOverlay">
     <div class="kicker">🎬 סרט אימה · גוף ראשון · תלת־ממד</div>
     <h1>קובי בקולנוע</h1>
-    <p>אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. יש לך <b>חיים אדומים (100)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b></p>
+    <p>אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b></p>
     <div class="chip-row">
       <span class="chip">🍿 הנשק שלך: <b id="homeWeapon">פופקורן</b></span>
       <span class="chip">🪙 יש לך <b id="homeCoins">150 ₪</b></span>
@@ -742,11 +754,12 @@
     <div class="home-actions">
       <button class="big-btn" id="startBtn">▶ התחל משחק</button>
       <button class="big-btn ghost" id="homeShopBtn">🛒 חנות</button>
+      <button class="big-btn ghost" id="homeUpgradesBtn">⬆️ שידרוגים</button>
       <button class="big-btn ghost" id="homeWheelBtn">🎡 גלגל מזל · 250 ₪</button>
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
-      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>X — 💨 תותח רוח</span><span>רווח — קפיצה</span><span>B — חנות</span><span>G — גלגל מזל</span>
+      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>X — 💨 תותח רוח</span><span>רווח — קפיצה</span><span>B — חנות</span><span>U — שידרוגים</span><span>G — גלגל מזל</span>
     </div>
     <div class="legend" id="legendTouch" hidden>
       <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה / תותח רוח</span><span>לחיצה על המטבעות — גלגל מזל</span>
@@ -823,6 +836,21 @@
     </div>
   </div>
 
+  <div class="overlay" id="upgradesOverlay" hidden>
+    <div class="shop-panel" role="dialog" aria-label="שידרוגים">
+      <button class="wheel-close" id="upgradesClose" aria-label="סגור את השידרוגים">✕</button>
+      <h2>⬆️ שידרוגים</h2>
+      <div class="shop-balance">🪙 היתרה שלך: <b id="upgradesBalance">150 ₪</b></div>
+      <div class="shop-tabs" role="tablist" aria-label="קטגוריות שידרוגים">
+        <button class="shop-tab active" id="upTabLife" role="tab" aria-selected="true">❤️ חיים</button>
+        <button class="shop-tab" id="upTabWeapons" role="tab" aria-selected="false">🔫 נשקים</button>
+        <button class="shop-tab" id="upTabWorkers" role="tab" aria-selected="false">👷 פועלים</button>
+      </div>
+      <div class="shop-items" id="upgradeItems"></div>
+      <div id="upgradeMsg" aria-live="polite"></div>
+    </div>
+  </div>
+
   <div id="errBox"></div>
 </div>
 
@@ -841,7 +869,7 @@
 /* קובי בקולנוע — static GitHub Pages copy.
    No user accounts: no registration, no login, no password. Progress
    (coins / best / leaderboard / daily reward / shop inventory /
-   workers) is saved in this browser, so it survives leaving and
+   workers / permanent upgrades) is saved in this browser, so it survives leaving and
    re-entering. If an old account save is still on this device, that
    player's progress is kept and the stored credentials are deleted. */
 (function () {
@@ -858,8 +886,17 @@
     var workers = Array.isArray(inv.workers) ? inv.workers.filter(function (w) {
       return w && WORKER_IDS.indexOf(w.type) !== -1;
     }).map(function (w) {
-      return { type: w.type, hp: Math.max(1, num(w.hp, 100)) };
+      return { type: w.type, hp: Math.max(1, num(w.hp, 175)) };
     }).slice(0, 10) : [];
+    // ⬆️ Permanent upgrades (שידרוגים): life levels, per-weapon damage /
+    // fire-rate levels and per-worker health levels, each 0–3.
+    var up = (inv.upgrades && typeof inv.upgrades === "object") ? inv.upgrades : {};
+    var upWeapons = {};
+    ["popcorn"].concat(WEAPONS).forEach(function (id) {
+      var u = (up.weapons && up.weapons[id]) || {};
+      upWeapons[id] = { dmg: num(u.dmg, 3), rate: num(u.rate, 3) };
+    });
+    var upWorkers = up.workers || {};
     var board = Array.isArray(s.leaderboard) ? s.leaderboard.filter(function (e) {
       return e && isFinite(Number(e.score));
     }).map(function (e) {
@@ -879,7 +916,12 @@
         bombs: { small: num(bombs.small, 9999), medium: num(bombs.medium, 9999), big: num(bombs.big, 9999) },
         powers: { shield: num(powers.shield, 9999), invisible: num(powers.invisible, 9999), plusLife: num(powers.plusLife, 9999), teleport: num(powers.teleport, 9999), wind: Math.min(9999, num(powers.wind, 9999) + (hadWindCannon ? 1 : 0)) },
         workers: workers,
-        workersUnlocked: inv.workersUnlocked === true
+        workersUnlocked: inv.workersUnlocked === true,
+        upgrades: {
+          life: num(up.life, 3),
+          weapons: upWeapons,
+          workers: { weak: num(upWorkers.weak, 3), mahmoud: num(upWorkers.mahmoud, 3), super: num(upWorkers.super, 3) }
+        }
       }
     };
   }
@@ -2457,11 +2499,18 @@
   var projectiles = [];
   var pickups = [];
   var bossRef = null;
+  // 👑 The flying boss (wave 10+) hovers this high above the floor and
+  // NEVER goes down — not to the floor, and not even back down after
+  // darting up: it stays at whatever height it reached (up to the
+  // ceiling cap), and side darts keep the same height.
+  var BOSS_HOVER_Y = 1.5;
+  var BOSS_MAX_Y = 3.2;
 
   function spawnEnemy(type, atPos) {
     var def = ENEMY_TYPES[type];
     // 👑 From wave 10 the boss is a bit SMALLER — and it flies: every
-    // few seconds it darts up, down, left or right (see bossFlyDart).
+    // few seconds it darts up, left or right (see bossFlyDart), and it
+    // never comes down to the floor.
     var flyingBoss = type === "boss" && wave >= 10;
     var defUsed = flyingBoss
       ? Object.assign({}, def, { scale: def.scale * 0.85, height: def.height * 0.85, radius: def.radius * 0.85 })
@@ -2479,7 +2528,7 @@
       growlTimer: rand(1, 4),
       burstTimer: 3.6, minionTimer: 6.5,
       hitFlash: 0, lunge: 0, dead: false,
-      knockX: 0, knockZ: 0, knockY: 0, airY: 0, slamming: false,
+      knockX: 0, knockZ: 0, knockY: 0, airY: flyingBoss ? BOSS_HOVER_Y : 0, slamming: false,
       flyingBoss: flyingBoss, flyTimer: rand(2.4, 3.4),
       // freeze rifle / flamethrower status (see updateEnemyStatus)
       freezeTimer: 0, shatterDmg: 0, iceShell: null,
@@ -2500,7 +2549,8 @@
       var sx = type === "boss" ? 0 : rand(-6.2, 6.2);
       e.emerge = 0;
       e.emergeFrom = new THREE.Vector3(sx, type === "boss" ? 4.6 : rand(3.1, 4.6), ROOM.zFront + 0.55);
-      e.emergeTo = new THREE.Vector3(sx, tierTopAt(-15.5), -15.5);
+      // the flying boss comes out of the screen and stays up in the air
+      e.emergeTo = new THREE.Vector3(sx, tierTopAt(-15.5) + (flyingBoss ? BOSS_HOVER_Y : 0), -15.5);
       built.group.position.copy(e.emergeFrom);
       built.group.scale.setScalar(defUsed.scale * 0.22);
       spawnPortal(e.emergeFrom.clone(), 0xef4444, type === "boss" || type === "brute");
@@ -2629,6 +2679,10 @@
     { id: "flamethrower", name: "להביור", dmg: 12, interval: 0.14, mag: 90, reload: 2.2, pellets: 1, spread: 0,     kick: 0.08, recoil: 0.001, tracer: 0xfb923c, range: 7.5 },
     { id: "rpg",     name: "RPG",    dmg: 130, interval: 1.6, mag: 3,  reload: 2.6, pellets: 1, spread: 0.003, kick: 1.3,  recoil: 0.03,  tracer: 0xa855f7, knock: 3.2, splash: 3.8 }
   ];
+  // Base stats, so permanent weapon upgrades (שידרוגים) can be applied
+  // on top: damage +2/+3/+5 and fire rate +2/+3/+3 bullets a second,
+  // three levels each, for every weapon.
+  WEAPONS.forEach(function (w) { w.baseDmg = w.dmg; w.baseInterval = w.interval; });
   function curWeapon() { return WEAPONS[currentWeapon]; }
   // "נזק 8 לכל כדור · 25 יריות בשנייה" — shown in the shop and on equip,
   // so each weapon's strength and fire rate are right there to compare.
@@ -2683,11 +2737,63 @@
   };
   // 👷 Workers unlock forever once the player reaches wave 10.
   var workersUnlocked = !!(savedInventory && savedInventory.workersUnlocked);
+  /* ⬆️ שידרוגים — permanent upgrades, bought only from the home screen
+     and kept forever (saved with the inventory):
+       ❤️ חיים   — 3 levels: +5, then +10, then +10 red health
+                   (600 / 1,200 / 2,400 ₪), so you start every game
+                   with up to 125 health.
+       🔫 נשקים  — every weapon: damage +2/+3/+5 and fire rate
+                   +2/+3/+3 bullets a second, 3 levels each; the
+                   price grows with how strong the weapon is.
+       👷 פועלים — every worker type: +25 health a level, 3 levels;
+                   the price grows with the worker's price. */
+  var LIFE_UPGRADE_BONUS = [5, 10, 10];
+  var LIFE_UPGRADE_PRICES = [600, 1200, 2400];
+  var DMG_UPGRADE_BONUS = [2, 3, 5];
+  var RATE_UPGRADE_BONUS = [2, 3, 3];
+  function emptyUpgrades() {
+    var weapons = {};
+    WEAPONS.forEach(function (w) { weapons[w.id] = { dmg: 0, rate: 0 }; });
+    return { life: 0, weapons: weapons, workers: { weak: 0, mahmoud: 0, super: 0 } };
+  }
+  function normalizeUpgrades(u) {
+    var out = emptyUpgrades();
+    if (!u || typeof u !== "object") return out;
+    function lvl(v) { v = Math.floor(Number(v)); return isFinite(v) ? clamp(v, 0, 3) : 0; }
+    out.life = lvl(u.life);
+    WEAPONS.forEach(function (w) {
+      var s = (u.weapons && u.weapons[w.id]) || {};
+      out.weapons[w.id] = { dmg: lvl(s.dmg), rate: lvl(s.rate) };
+    });
+    ["weak", "mahmoud", "super"].forEach(function (id) {
+      out.workers[id] = lvl(u.workers && u.workers[id]);
+    });
+    return out;
+  }
+  var upgrades = normalizeUpgrades(savedInventory && savedInventory.upgrades);
+  function upgradeBonusTotal(bonuses, level) {
+    var sum = 0;
+    for (var i = 0; i < level; i++) sum += bonuses[i];
+    return sum;
+  }
+  function workerMaxHp(id) { return 100 + 25 * (upgrades.workers[id] || 0); }
+  // Push the bought upgrade levels into the live stats.
+  function applyUpgrades() {
+    maxHp = 100 + upgradeBonusTotal(LIFE_UPGRADE_BONUS, upgrades.life);
+    if (hp > maxHp) hp = maxHp;
+    WEAPONS.forEach(function (w) {
+      var u = upgrades.weapons[w.id] || { dmg: 0, rate: 0 };
+      w.dmg = w.baseDmg + upgradeBonusTotal(DMG_UPGRADE_BONUS, u.dmg);
+      w.interval = 1 / (1 / w.baseInterval + upgradeBonusTotal(RATE_UPGRADE_BONUS, u.rate));
+    });
+  }
   var shieldTimer = 0, invisibleTimer = 0, shieldFlash = 0, teleportFlash = 0;
   var currentWeapon = 0;
   var weaponAmmo = WEAPONS.map(function (w) { return w.mag; });
-  var maxHp = 100; // ❤️ the red bar
+  var maxHp = 100; // ❤️ the red bar (100 + the ❤️ חיים upgrades, up to 125)
   var hp = 100;
+  applyUpgrades(); // bought שידרוגים are on from the first moment
+  hp = maxHp;
   var shieldBarMax = 50; // 🛡️ מגן — the light-blue bar, absorbs hits first
   var shieldBarHp = 50;
   var plusLifeUsed = false; // 💙 +חיים works only once per game (מגן up to 100)
@@ -2784,11 +2890,13 @@
     for (var si = 0; si < stats.length; si++) stats[si].style.display = hudDisplay;
     document.body.classList.toggle("playing", state === "playing");
     $("homeWeapon").textContent = curWeapon().name;
+    $("homeMaxHp").textContent = maxHp;
     $("coinVal").textContent = "🪙" + coins;
     $("homeCoins").textContent = coins + " ₪";
     updateDailyUI();
     updateWheelUI();
     updateShopUI();
+    updateUpgradesUI();
     // save: persist coins/best/leaderboard/daily whenever they change
     // (held during a wheel spin so a half-finished spin is never saved).
     if (!window.__kobiSaveHold && window.__kobiQueueSave) {
@@ -2878,7 +2986,7 @@
       // time. The boss comes ALONE: no other monsters in a boss wave.
       spawnQueue = 0;
       spawnEnemy("boss");
-      showBanner(n === 5 ? "👑 בוס בגל 5! 👑" : n === 10 ? "👑 הבוס חזר — קטן יותר ועף לכל הכיוונים!" : "👑 הבוס חזר — גל " + n + "!");
+      showBanner(n === 5 ? "👑 בוס בגל 5! 👑" : n === 10 ? "👑 הבוס חזר — קטן יותר, עף ולא יורד למטה!" : "👑 הבוס חזר — גל " + n + "!");
       sfx.alarm();
     } else {
       spawnQueue = 5 + Math.ceil(n * 1.5); // fewer monsters per wave
@@ -3168,7 +3276,7 @@
      way — away from you, up into the air and over the seats. The
      brute and the wave-5 boss are heavier, so they fly less far. The
      wave-10+ boss is smaller and flies by itself: the gust sends it
-     darting up, down, left or right (see bossFlyDart). */
+     darting up, left or right — never down (see bossFlyDart). */
   function blastWind() {
     // the visible gust: a ring of pale streaks bursting out around you
     for (var i = 0; i < 42; i++) {
@@ -3184,7 +3292,7 @@
       e.fireTimer = Math.max(e.fireTimer, 1.0);
       e.burstTimer = Math.max(e.burstTimer, 1.2);
       if (e.flyingBoss) {
-        bossFlyDart(e, true); // the flying boss darts up/down/left/right
+        bossFlyDart(e, true); // the flying boss darts up/left/right, never down
         return;
       }
       // straight back, away from you — a LONG way
@@ -3200,31 +3308,28 @@
       e.slamming = false;
     });
   }
-  /* 👑 The wave-10+ boss flies: it darts UP, DOWN, LEFT or RIGHT —
-     on its own every few seconds, and extra hard when the wind
-     superpower catches it. Left/right are from where you are looking. */
+  /* 👑 The wave-10+ boss flies: it darts UP, LEFT or RIGHT — never
+     DOWN, it can't go down to the floor. On its own every few
+     seconds, and extra hard when the wind superpower catches it.
+     Left/right are from where you are looking. */
   function bossFlyDart(e, fromWind) {
-    var dirs = ["up", "down", "left", "right"];
+    var dirs = ["up", "left", "right"];
     var dir = dirs[Math.floor(Math.random() * dirs.length)];
     var rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
     if (dir === "up") {
-      e.knockY = fromWind ? 13.5 : 11.5;
+      // rises — and stays up there, it never comes back down
+      e.knockY = fromWind ? 10 : 8;
       e.slamming = false;
-    } else if (dir === "down") {
-      // already in the air: slam straight down; on the ground: hop up
-      // and come crashing down
-      e.knockY = e.airY > 0.4 ? (fromWind ? -19 : -16) : 8.5;
-      e.slamming = true;
     } else {
       var side = dir === "right" ? 1 : -1;
       var push = fromWind ? 38 : 26;
       e.knockX += rightX * side * push;
       e.knockZ += rightZ * side * push;
-      e.knockY = Math.max(e.knockY, fromWind ? 8 : 6);
+      // sideways at the same height — no rising, and never any falling
       e.slamming = false;
     }
     e.airY = Math.max(e.airY, 0.02);
-    var arrow = dir === "up" ? "⬆️" : dir === "down" ? "⬇️" : dir === "left" ? "⬅️" : "➡️";
+    var arrow = dir === "up" ? "⬆️" : dir === "left" ? "⬅️" : "➡️";
     addFloater(enemyCenter(e).add(new THREE.Vector3(0, 0.9, 0)), arrow, "#fca5a5");
     spawnBurst(enemyCenter(e), 0xc084fc, 22, 3, 0.5, 1, 0.3);
     sfx.wind(false);
@@ -3240,9 +3345,19 @@
     pos.x = clamp(pos.x + e.knockX * dt, -ROOM.x + 1.0, ROOM.x - 1.0);
     pos.z = clamp(pos.z + e.knockZ * dt, ROOM.zFront + 1.2, ROOM.zBack - 0.9);
     if (e.airY > 0 || e.knockY !== 0) {
-      e.knockY -= (e.slamming ? 52 : 22) * dt;
-      e.airY += e.knockY * dt;
-      if (e.airY <= 0) { e.airY = 0; e.knockY = 0; e.slamming = false; }
+      if (e.flyingBoss) {
+        // 👑 the flying boss NEVER goes down: it rises, slows to a
+        // stop, and stays at that height (up to the ceiling cap)
+        e.airY += e.knockY * dt;
+        e.knockY = Math.max(0, e.knockY - 22 * dt);
+        if (e.airY > BOSS_MAX_Y) { e.airY = BOSS_MAX_Y; e.knockY = 0; }
+        if (e.airY < BOSS_HOVER_Y) e.airY = BOSS_HOVER_Y;
+        e.slamming = false;
+      } else {
+        e.knockY -= (e.slamming ? 52 : 22) * dt;
+        e.airY += e.knockY * dt;
+        if (e.airY <= 0) { e.airY = 0; e.knockY = 0; e.slamming = false; }
+      }
     }
     pos.y = tierTopAt(pos.z) + e.airY +
       (e.airY <= 0 && knockSpeed > 6 ? Math.min(1.2, knockSpeed * 0.04) : 0);
@@ -3504,7 +3619,8 @@
      A worker stands in the cinema and fights beside you — and he
      lives until the monsters kill him: he stays wave after wave and
      into the next game with whatever health he has left (saved with
-     the rest of the inventory). Every worker has 100 health.
+     the rest of the inventory). Every worker has 100 health, plus
+     25 a level from the 👷 פועלים upgrades (up to 175).
        פועל חלש (500₪)   — an Uzi, small fast bullets
        חמוד מחמוד (1,000₪) — throws chairs, 40 damage a chair
        פועל־על (2,000₪)  — an RPG, rockets that explode over a group */
@@ -3678,7 +3794,7 @@
     scene.add(bar);
     var w = {
       type: type, def: def, mesh: built.group, parts: built,
-      hp: clamp(hp || 100, 1, 100), maxHp: 100,
+      hp: clamp(hp || workerMaxHp(type), 1, workerMaxHp(type)), maxHp: workerMaxHp(type),
       cool: rand(0.3, 0.9), t: rand(0, Math.PI * 2),
       hitFlash: 0, recoil: 0, dead: false,
       bar: bar, barFill: barFill
@@ -4030,7 +4146,8 @@
       bombs: { small: bombs.small, medium: bombs.medium, big: bombs.big },
       powers: { shield: powers.shield, invisible: powers.invisible, plusLife: powers.plusLife, teleport: powers.teleport, wind: powers.wind },
       workers: workers.map(function (w) { return { type: w.type, hp: Math.ceil(w.hp) }; }),
-      workersUnlocked: workersUnlocked
+      workersUnlocked: workersUnlocked,
+      upgrades: JSON.parse(JSON.stringify(upgrades))
     };
   }
   function applyInventory(inv) {
@@ -4043,6 +4160,9 @@
       powers = { shield: inv.powers.shield, invisible: inv.powers.invisible, plusLife: inv.powers.plusLife || 0, teleport: inv.powers.teleport || 0, wind: inv.powers.wind || 0 };
     }
     workersUnlocked = !!inv.workersUnlocked;
+    upgrades = normalizeUpgrades(inv.upgrades);
+    applyUpgrades();
+    if (state === "menu") hp = maxHp;
     syncWorkers(inv.workers || []);
     if (!owned[currentWeapon]) equipWeapon(0, true);
   }
@@ -4541,7 +4661,7 @@
       var speedNow = e.def.speed * 0.7 * (1 + Math.min(0.25, (wave - 1) * 0.02));
 
       // 👑 the wave-10+ boss FLIES: every few seconds it darts up,
-      // down, left or right
+      // left or right — never down, it can't go down to the floor
       if (e.flyingBoss) {
         e.flyTimer -= dt;
         if (e.flyTimer <= 0) bossFlyDart(e, false);
@@ -4595,7 +4715,8 @@
       // 💨 A monster blown hard by the wind cannon flies OVER the seats
       // instead — that's the whole point of the weapon.
       var knockSpeed = Math.hypot(e.knockX, e.knockZ);
-      var blown = knockSpeed > 6;
+      // the flying boss hovers over the seats, so seats never block it
+      var blown = knockSpeed > 6 || e.flyingBoss;
       var prevX = pos.x, prevZ = pos.z;
       pos.x += vx * dt;
       if (!blown) resolveSeats(pos, e.navR);
@@ -4609,19 +4730,29 @@
       // a monster launched into the air flies an arc and lands again
       var baseFloorY = tierTopAt(pos.z);
       if (e.airY > 0 || e.knockY !== 0) {
-        e.knockY -= (e.slamming ? 52 : 22) * dt;
-        e.airY += e.knockY * dt;
-        if (e.airY <= 0) {
-          e.airY = 0;
-          if (e.slamming) {
-            // 💥 the boss crashes down
-            var dustPos = pos.clone(); dustPos.y = baseFloorY + 0.3;
-            spawnBurst(dustPos, e.def.color, 30, 3.4, 0.7, 3.5, 0.3);
-            if (!reducedMotion) shake = Math.max(shake, 0.35);
-            sfx.boom(false);
-          }
-          e.knockY = 0;
+        if (e.flyingBoss) {
+          // 👑 the flying boss NEVER goes down: after darting up it
+          // slows to a stop and stays at that height (up to the
+          // ceiling cap) — it does not sink back, let alone land
+          e.airY += e.knockY * dt;
+          e.knockY = Math.max(0, e.knockY - 22 * dt);
+          if (e.airY > BOSS_MAX_Y) { e.airY = BOSS_MAX_Y; e.knockY = 0; }
+          if (e.airY < BOSS_HOVER_Y) e.airY = BOSS_HOVER_Y;
           e.slamming = false;
+        } else {
+          e.knockY -= (e.slamming ? 52 : 22) * dt;
+          e.airY += e.knockY * dt;
+          if (e.airY <= 0) {
+            e.airY = 0;
+            if (e.slamming) {
+              var dustPos = pos.clone(); dustPos.y = baseFloorY + 0.3;
+              spawnBurst(dustPos, e.def.color, 30, 3.4, 0.7, 3.5, 0.3);
+              if (!reducedMotion) shake = Math.max(shake, 0.35);
+              sfx.boom(false);
+            }
+            e.knockY = 0;
+            e.slamming = false;
+          }
         }
         pos.y = baseFloorY + e.airY;
       } else {
@@ -4677,8 +4808,9 @@
           enemyShoot(e, 0, 0.85, targetWorker);
           e.fireTimer = Math.max(1.5, rand(2.1, 3.0) - wave * 0.06);
         }
-      } else if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && clearToPlayer && knockSpeed <= 6 && e.airY < 0.6) {
-        // (a monster flying backward from the wind cannon can't hit you)
+      } else if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && clearToPlayer && knockSpeed <= 6 && (e.airY < 0.6 || e.flyingBoss)) {
+        // (a monster flying backward from the wind cannon can't hit you;
+        // the flying boss strikes from its hover, since it never lands)
         e.attackTimer = e.type === "boss" ? 1.15 : 0.95;
         e.lunge = 1;
         sfx.growl(0.11);
@@ -5030,8 +5162,13 @@
       else if ((ev.code === "Space" || ev.code === "Enter") && !ev.repeat) { ev.preventDefault(); spinWheel(); }
       return;
     }
+    if (!$("upgradesOverlay").hidden) {
+      if (ev.code === "Escape" || ev.code === "KeyU") closeUpgrades();
+      return;
+    }
     if (ev.code === "KeyG") { openWheel(); return; }
     if (ev.code === "KeyB") { openShop(); return; }
+    if (ev.code === "KeyU") { openUpgrades(); return; }
     if (ev.code === "KeyC" && state === "playing") { ensureAudio(); cycleBomb(); return; }
     if (ev.code === "KeyE" && state === "playing") { ensureAudio(); usePower("shield"); return; }
     if (ev.code === "KeyV" && state === "playing") { ensureAudio(); usePower("invisible"); return; }
@@ -5196,6 +5333,7 @@
     wheelReturn = null;
     $("shopOverlay").hidden = true;
     shopReturn = null;
+    $("upgradesOverlay").hidden = true;
     $("startOverlay").hidden = false;
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
     hp = maxHp;
@@ -5359,7 +5497,7 @@
       : "מרוויחים מטבעות על כל מפלצת שמחסלים — הבוס בגל 5 שווה 300 ₪!";
   }
   function openWheel() {
-    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden) return;
+    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden) return;
     ensureAudio();
     if (state === "playing") {
       // freeze the monsters while the wheel is open
@@ -5483,7 +5621,7 @@
     { idx: 1, icon: "🔫", price: 150, desc: "כל כדור חזק ומדויק, אבל יורה לאט" },
     { idx: 2, icon: "⚡", price: 300, desc: "כדורים בינוניים בקצב מהיר" },
     { idx: 3, icon: "💥", price: 450, desc: "הכי חזק מקרוב, ירייה איטית" },
-    { idx: 4, icon: "🌪️", price: 700, desc: "כל כדור חלש, אבל קצב אש מטורף ומחסנית ענקית!" },
+    { idx: 4, icon: "🌪️", price: 2300, desc: "כל כדור חלש, אבל קצב אש מטורף ומחסנית ענקית!" },
     { idx: 5, icon: "🔥", price: 950, desc: "הכדור הכי חזק, מהיר וחודר מפלצות" },
     { idx: 6, icon: "🍿", price: 1100, desc: "יורה פופקורן ענק שמתפוצץ ופוגע בכמה מפלצות ביחד" },
     { idx: 7, icon: "❄️", price: 1250, desc: "מקפיא מפלצת לכמה שניות — ואז היא נשברת" },
@@ -5581,7 +5719,8 @@
       }
       WORKER_TYPES.forEach(function (def) {
         var have = workers.filter(function (w) { return w.type === def.id; }).length;
-        var card = shopItem(def.icon, def.name, def.desc,
+        var card = shopItem(def.icon, def.name,
+          def.desc.replace("100 חיים", workerMaxHp(def.id) + " חיים"),
           have ? "יש לך ×" + have + " — חיים עד שהורגים אותם" : "");
         var btn = document.createElement("button");
         btn.className = "shop-buy";
@@ -5615,7 +5754,7 @@
       return;
     }
     coins -= def.price;
-    var w = spawnWorker(def.id, 100);
+    var w = spawnWorker(def.id, workerMaxHp(def.id));
     spawnBurst(workerCenter(w), 0xfacc15, 36, 3.4, 0.8, 3, 0.5);
     sfx.fanfare();
     coinBurst(false, $("shopItems"));
@@ -5677,7 +5816,7 @@
   function openShop() {
     // No shop in the middle of a game — only from home, pause or game over.
     if (state === "playing") return;
-    if (!$("shopOverlay").hidden || !$("wheelOverlay").hidden) return;
+    if (!$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden) return;
     ensureAudio();
     if (state === "paused") {
       shopReturn = "paused";
@@ -5702,6 +5841,205 @@
     updateHUD();
   }
 
+  /* ---------------- ⬆️ שידרוגים: permanent upgrades, home screen only ----------------
+     A second shop, opened only from the home screen, with three
+     categories: ❤️ חיים, 🔫 נשקים and 👷 פועלים. Everything bought
+     here stays forever (see `upgrades`). Weapon and worker upgrade
+     prices grow with how strong / expensive the weapon or worker is. */
+  var upgradesCategory = "life";
+  function upgradeSay(text) {
+    var msg = $("upgradeMsg");
+    msg.textContent = text;
+    msg.classList.remove("pop");
+    void msg.offsetWidth;
+    msg.classList.add("pop");
+  }
+  function upgradePips(level) {
+    var s = "";
+    for (var i = 0; i < 3; i++) s += i < level ? "●" : "○";
+    return s;
+  }
+  // Price of the next level: a share of the weapon's / worker's price,
+  // bigger every level, rounded to whole tens of shekels.
+  function upgradePrice(basePrice, level, shares) {
+    return Math.max(10, Math.round(basePrice * shares[level] / 10) * 10);
+  }
+  var DMG_UPGRADE_SHARES = [0.4, 0.8, 1.6];
+  var RATE_UPGRADE_SHARES = [0.35, 0.7, 1.4];
+  var WORKER_UPGRADE_SHARES = [0.4, 0.8, 1.6];
+  function weaponBasePrice(idx) {
+    for (var i = 0; i < SHOP_WEAPONS.length; i++)
+      if (SHOP_WEAPONS[i].idx === idx) return SHOP_WEAPONS[i].price;
+    // popcorn is the starting weapon; the flamethrower only comes
+    // from the lucky wheel, so it is priced like a strong weapon
+    return WEAPONS[idx].id === "flamethrower" ? 1600 : 100;
+  }
+  function weaponIcon(idx) {
+    for (var i = 0; i < SHOP_WEAPONS.length; i++)
+      if (SHOP_WEAPONS[i].idx === idx) return SHOP_WEAPONS[i].icon;
+    return WEAPONS[idx].id === "flamethrower" ? "🔥" : "🍿";
+  }
+  function upgradeRow(label, level, nextText, price, locked, onBuy) {
+    var row = document.createElement("div");
+    row.className = "up-row";
+    var labelEl = document.createElement("span");
+    labelEl.className = "up-label";
+    labelEl.textContent = label + " ";
+    var pips = document.createElement("span");
+    pips.className = "up-pips";
+    pips.textContent = upgradePips(level);
+    labelEl.appendChild(pips);
+    var btn = document.createElement("button");
+    btn.className = "shop-buy up-buy" + (level >= 3 ? " owned" : "");
+    btn.textContent = level >= 3 ? "✓ מקסימום" : nextText + " · " + price + " ₪";
+    btn.disabled = level >= 3 || locked || coins < price;
+    btn.setAttribute("aria-label", label + " — " + btn.textContent);
+    btn.addEventListener("click", onBuy);
+    row.appendChild(labelEl);
+    row.appendChild(btn);
+    return row;
+  }
+  function updateUpgradesUI() {
+    if ($("upgradesOverlay").hidden) return;
+    $("upgradesBalance").textContent = coins + " ₪";
+    var tabs = { life: $("upTabLife"), weapons: $("upTabWeapons"), workers: $("upTabWorkers") };
+    tabs.workers.textContent = workersUnlocked ? "👷 פועלים" : "👷 פועלים ❌";
+    tabs.workers.classList.toggle("locked", !workersUnlocked);
+    Object.keys(tabs).forEach(function (cat) {
+      tabs[cat].classList.toggle("active", upgradesCategory === cat);
+      tabs[cat].setAttribute("aria-selected", upgradesCategory === cat ? "true" : "false");
+    });
+    var wrap = $("upgradeItems");
+    wrap.innerHTML = "";
+    if (upgradesCategory === "life") {
+      var level = upgrades.life;
+      var card = shopItem("❤️", "שידרוג חיים",
+        "עוד חיים אדומים לתמיד — בכל משחק תתחיל עם יותר חיים",
+        "עכשיו יש לך " + maxHp + " חיים");
+      card.classList.add("wide");
+      card.appendChild(upgradeRow("❤️ חיים", level,
+        level < 3 ? "+" + LIFE_UPGRADE_BONUS[level] + " חיים לתמיד" : "",
+        level < 3 ? LIFE_UPGRADE_PRICES[level] : 0, false, buyLifeUpgrade));
+      wrap.appendChild(card);
+    } else if (upgradesCategory === "weapons") {
+      WEAPONS.forEach(function (w, idx) {
+        var u = upgrades.weapons[w.id];
+        var card = shopItem(weaponIcon(idx), w.name, weaponStatsText(w),
+          owned[idx] ? "✓ יש לך את הנשק הזה" : "🔒 אין לך עדיין — קנה אותו בחנות");
+        card.appendChild(upgradeRow("💥 נזק", u.dmg,
+          u.dmg < 3 ? "+" + DMG_UPGRADE_BONUS[u.dmg] + " נזק" : "",
+          u.dmg < 3 ? upgradePrice(weaponBasePrice(idx), u.dmg, DMG_UPGRADE_SHARES) : 0,
+          !owned[idx], function () { buyWeaponUpgrade(idx, "dmg"); }));
+        card.appendChild(upgradeRow("⚡ מהירות ירי", u.rate,
+          u.rate < 3 ? "+" + RATE_UPGRADE_BONUS[u.rate] + " כדורים בשנייה" : "",
+          u.rate < 3 ? upgradePrice(weaponBasePrice(idx), u.rate, RATE_UPGRADE_SHARES) : 0,
+          !owned[idx], function () { buyWeaponUpgrade(idx, "rate"); }));
+        wrap.appendChild(card);
+      });
+    } else if (upgradesCategory === "workers") {
+      if (!workersUnlocked) {
+        var note = document.createElement("div");
+        note.className = "shop-locked-note";
+        note.textContent = "❌ הפועלים נעולים — תגיע לשלב 10 והם ייפתחו לתמיד!";
+        wrap.appendChild(note);
+      }
+      WORKER_TYPES.forEach(function (def) {
+        var level = upgrades.workers[def.id];
+        var card = shopItem(def.icon, def.name,
+          "עוד 25 חיים ל" + def.name + " — לתמיד, גם לפועלים חדשים שתקנה",
+          "עכשיו יש לו " + workerMaxHp(def.id) + " חיים");
+        card.appendChild(upgradeRow("❤️ חיים", level, "+25 חיים",
+          level < 3 ? upgradePrice(def.price, level, WORKER_UPGRADE_SHARES) : 0,
+          !workersUnlocked, function () { buyWorkerUpgrade(def); }));
+        wrap.appendChild(card);
+      });
+    }
+  }
+  function buyLifeUpgrade() {
+    ensureAudio();
+    var level = upgrades.life;
+    if (level >= 3) return;
+    var price = LIFE_UPGRADE_PRICES[level];
+    if (coins < price) {
+      sfx.deny();
+      upgradeSay("חסרים לך " + (price - coins) + " ₪ לשידרוג חיים 😢");
+      return;
+    }
+    coins -= price;
+    upgrades.life++;
+    applyUpgrades();
+    hp = maxHp; // bought on the home screen: start the next game full
+    sfx.fanfare();
+    coinBurst(false, $("upgradeItems"));
+    upgradeSay("❤️ שידרגת חיים! עכשיו יש לך " + maxHp + " חיים לתמיד");
+    updateHUD();
+  }
+  function buyWeaponUpgrade(idx, kind) {
+    ensureAudio();
+    var w = WEAPONS[idx];
+    var u = upgrades.weapons[w.id];
+    if (!owned[idx] || u[kind] >= 3) return;
+    var price = upgradePrice(weaponBasePrice(idx), u[kind],
+      kind === "dmg" ? DMG_UPGRADE_SHARES : RATE_UPGRADE_SHARES);
+    if (coins < price) {
+      sfx.deny();
+      upgradeSay("חסרים לך " + (price - coins) + " ₪ לשידרוג " + w.name + " 😢");
+      return;
+    }
+    coins -= price;
+    u[kind]++;
+    applyUpgrades();
+    sfx.fanfare();
+    coinBurst(false, $("upgradeItems"));
+    upgradeSay(kind === "dmg"
+      ? "💥 הנזק של " + w.name + " עלה! " + weaponStatsText(w)
+      : "⚡ מהירות הירי של " + w.name + " עלתה! " + weaponStatsText(w));
+    updateHUD();
+  }
+  function buyWorkerUpgrade(def) {
+    ensureAudio();
+    if (!workersUnlocked) {
+      sfx.deny();
+      upgradeSay("❌ הפועלים נעולים — תגיע לשלב 10 והם ייפתחו לתמיד!");
+      return;
+    }
+    var level = upgrades.workers[def.id];
+    if (level >= 3) return;
+    var price = upgradePrice(def.price, level, WORKER_UPGRADE_SHARES);
+    if (coins < price) {
+      sfx.deny();
+      upgradeSay("חסרים לך " + (price - coins) + " ₪ לשידרוג " + def.name + " 😢");
+      return;
+    }
+    coins -= price;
+    upgrades.workers[def.id]++;
+    // workers already standing in the cinema gain the health too
+    workers.forEach(function (w) {
+      if (w.type !== def.id) return;
+      w.maxHp = workerMaxHp(def.id);
+      w.hp = Math.min(w.maxHp, w.hp + 25);
+      updateWorkerBar(w);
+    });
+    sfx.fanfare();
+    coinBurst(false, $("upgradeItems"));
+    upgradeSay("👷 ל" + def.name + " יש עכשיו " + workerMaxHp(def.id) + " חיים לתמיד");
+    updateHUD();
+  }
+  function openUpgrades() {
+    // ⬆️ שידרוגים lives on the home screen only — not in pause/game over.
+    if (state !== "menu") return;
+    if (!$("upgradesOverlay").hidden || !$("shopOverlay").hidden || !$("wheelOverlay").hidden) return;
+    ensureAudio();
+    $("upgradeMsg").textContent = "";
+    $("upgradesOverlay").hidden = false;
+    updateUpgradesUI();
+    updateHUD();
+  }
+  function closeUpgrades() {
+    $("upgradesOverlay").hidden = true;
+    updateHUD();
+  }
+
   /* ---------------- Flow buttons ---------------- */
   function startGame() {
     ensureAudio();
@@ -5712,6 +6050,7 @@
     wheelReturn = null;
     $("shopOverlay").hidden = true;
     shopReturn = null;
+    $("upgradesOverlay").hidden = true;
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
     state = "playing";
     resetGame(); // bought weapons, bombs and superpowers stay yours
@@ -5721,7 +6060,7 @@
     showWeaponToast(currentWeapon === 0 ? "🍿 זורקים פופקורן על המפלצות!" : "🔫 " + curWeapon().name + " — בהצלחה!");
   }
   function togglePause(fromLockLoss) {
-    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden) return;
+    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden) return;
     if (state === "playing") {
       state = "paused";
       firing = false;
@@ -5782,6 +6121,11 @@
   $("shopTabBombs").addEventListener("click", function () { shopCategory = "bombs"; updateShopUI(); });
   $("shopTabPowers").addEventListener("click", function () { shopCategory = "powers"; updateShopUI(); });
   $("shopTabWorkers").addEventListener("click", function () { shopCategory = "workers"; updateShopUI(); });
+  $("homeUpgradesBtn").addEventListener("click", openUpgrades);
+  $("upgradesClose").addEventListener("click", closeUpgrades);
+  $("upTabLife").addEventListener("click", function () { upgradesCategory = "life"; updateUpgradesUI(); });
+  $("upTabWeapons").addEventListener("click", function () { upgradesCategory = "weapons"; updateUpgradesUI(); });
+  $("upTabWorkers").addEventListener("click", function () { upgradesCategory = "workers"; updateUpgradesUI(); });
   $("soundBtn").addEventListener("click", toggleSound);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && state === "playing") togglePause(true);
