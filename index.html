@@ -709,27 +709,82 @@
   .settings-btn:active { transform: translateY(2px) scale(.98); }
   #editControlsBtn { background: linear-gradient(180deg, #fde68a, #f59e0b 58%, #d97706); box-shadow: 0 8px 24px rgba(245,158,11,.4), inset 0 1px 0 rgba(255,255,255,.75); }
   .controls-note { font-size: 13.5px; font-weight: 700; color: #c9b18a; margin-top: 13px; line-height: 1.5; }
-  .ctl-row {
-    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.12);
-    border-radius: 14px; padding: 10px 14px 12px; margin-top: 9px; text-align: start;
+  .ach-note { font-size: 14px; font-weight: 800; color: #fde68a; margin-top: 5px; }
+  .ach-level { font-size: 13px; font-weight: 900; color: #fde68a; white-space: nowrap; }
+
+  /* ✏️ עריכת מקשים, Brawl-Stars style: no panel and no new pictures —
+     the real game screen with the real buttons on it, exactly as they
+     look in a game. Drag any button wherever you want it; the one you
+     touched gets arrows around it and the גודל slider up top, with
+     איפוס / שמור above that, like in the picture. */
+  #ctlEditor { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
+  #ctlEditor[hidden] { display: none; }
+  .ctl-editor-top {
+    position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); left: 50%;
+    transform: translateX(-50%); display: flex; gap: 12px; pointer-events: auto;
   }
-  .ctl-head { display: flex; align-items: center; gap: 11px; min-height: 54px; }
-  .ctl-preview {
-    border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto;
-    background: rgba(12,7,12,.6); border: 1.5px solid rgba(232,195,122,.65);
-    transition: width .12s ease, height .12s ease;
+  .ctl-editor-top button {
+    min-width: 128px; min-height: 52px; padding: 8px 26px;
+    font-size: 19px; font-weight: 900; font-family: inherit; color: #fff7e8;
+    border: 1.5px solid rgba(232,195,122,.75); border-radius: 12px; cursor: pointer;
+    background: rgba(12,7,12,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 8px 22px rgba(0,0,0,.45);
   }
-  .ctl-name { font-size: 17px; font-weight: 900; color: #fff7e8; }
-  .ctl-pct { margin-inline-start: auto; font-size: 17px; font-weight: 900; color: #fde68a; direction: ltr; font-variant-numeric: tabular-nums; }
-  .ctl-slider-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-  .ctl-step {
-    width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; cursor: pointer;
-    font-size: 24px; font-weight: 900; font-family: inherit; line-height: 1;
-    color: #fde68a; background: rgba(12,7,12,.65); border: 1.5px solid rgba(216,164,65,.6);
+  .ctl-editor-top button:active { transform: translateY(2px) scale(.98); }
+  #ctlEditorSave {
+    color: #2a0a0a; border-color: rgba(253,230,138,.9);
+    background: linear-gradient(180deg, #fde68a, #f59e0b 58%, #d97706);
   }
-  .ctl-step:active { transform: scale(.92); }
+  .ctl-editor-size {
+    position: absolute; top: calc(max(12px, env(safe-area-inset-top, 0px)) + 66px); left: 50%;
+    transform: translateX(-50%); width: min(340px, calc(100vw - 32px));
+    text-align: center; pointer-events: auto;
+    padding: 8px 16px 10px; border-radius: 16px;
+    background: rgba(12,7,12,.55); border: 1px solid rgba(232,195,122,.4);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  #ctlEditorName { font-size: 17px; font-weight: 900; color: #fff7e8; text-shadow: 0 2px 8px #000; }
+  .ctl-editor-size-label { font-size: 14px; font-weight: 900; color: #fde68a; letter-spacing: .04em; }
+  .ctl-editor-size-label span { direction: ltr; display: inline-block; font-variant-numeric: tabular-nums; }
+  .ctl-editor-hint { font-size: 13px; font-weight: 700; color: #eadfc8; line-height: 1.45; text-shadow: 0 2px 8px #000; }
+  #ctlSelection {
+    position: absolute; z-index: 14; pointer-events: none;
+    border: 2px dashed rgba(253,224,71,.95); border-radius: 50%;
+    box-shadow: 0 0 18px rgba(245,158,11,.55);
+  }
+  #ctlSelection[hidden] { display: none; }
+  #ctlSelection i {
+    position: absolute; font-style: normal; font-size: 17px; line-height: 1;
+    color: #fde047; text-shadow: 0 2px 6px #000;
+  }
+  #ctlSelection .sel-n { left: 50%; top: -22px; transform: translateX(-50%); }
+  #ctlSelection .sel-s { left: 50%; bottom: -22px; transform: translateX(-50%); }
+  #ctlSelection .sel-w { left: -24px; top: 50%; transform: translateY(-50%); }
+  #ctlSelection .sel-e { right: -24px; top: 50%; transform: translateY(-50%); }
+  /* While editing it looks like being inside a game: the cinema, the
+     health/ammo plates and the crosshair are up, every thumb button is
+     shown in its real design (even פצצה / כוח־על / פועל with ×0), and
+     the home/settings panels and the top bar step aside. */
+  body.editing-controls #startOverlay, body.editing-controls #settingsOverlay { display: none !important; }
+  body.editing-controls #topBar { visibility: hidden; }
+  body.editing-controls #touchUI { display: block; }
+  body.editing-controls #joyBase { display: block !important; }
+  body.editing-controls .touch-btn { display: grid !important; }
+  body.editing-controls #powerBtn, body.editing-controls #workerBtn { display: block !important; }
+  body.editing-controls #hpBox, body.editing-controls #ammoBox { display: block !important; }
+  body.editing-controls #crosshair { display: block !important; }
+  body.editing-controls #powerMenu, body.editing-controls #workerMenu { display: none !important; }
+  body.editing-controls #joyBase, body.editing-controls .touch-btn,
+  body.editing-controls #powerBtn, body.editing-controls #workerBtn { cursor: grab; }
+  body.editing-controls #joyBase:active, body.editing-controls .touch-btn:active,
+  body.editing-controls #powerBtn:active, body.editing-controls #workerBtn:active { cursor: grabbing; }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .ctl-editor-top button { min-width: 112px; min-height: 44px; font-size: 17px; }
+    .ctl-editor-size { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 56px); padding: 5px 16px 6px; }
+    .ctl-editor-hint { display: none; }
+  }
   input[type="range"].ctl-slider {
-    flex: 1; min-width: 0; height: 36px; margin: 0;
+    width: 100%; height: 36px; margin: 0;
     -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer;
   }
   .ctl-slider::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,.18); }
@@ -998,6 +1053,7 @@
       <button class="wheel-close" id="achClose" aria-label="סגור את ההישגים">✕</button>
       <h2>🏆 הישגים</h2>
       <div class="ach-summary" id="achSummary"></div>
+      <div class="ach-note">משימות החיסול משתדרגות כל 50 מפלצות — 50, 100, 150… עד 1,000! ⬆️</div>
       <div class="ach-list" id="achList"></div>
     </div>
   </div>
@@ -1010,13 +1066,27 @@
         <button class="settings-btn" id="soundToggleBtn">🔊 צליל: מופעל</button>
       </div>
       <div class="settings-row">
-        <button class="settings-btn" id="editControlsBtn" aria-expanded="false">✏️ עריכת מקשים</button>
+        <button class="settings-btn" id="editControlsBtn">✏️ עריכת מקשים</button>
         <button class="settings-btn" id="resetControlsBtn">↩️ איפוס מקשים</button>
       </div>
-      <div id="controlsEditor" hidden>
-        <div class="controls-note">אפשר להגדיל או להקטין כל כפתור שמשחקים איתו — עד 30% לכל כיוון, לא יותר מדי 🙂</div>
-        <div id="controlsList"></div>
-      </div>
+      <div class="controls-note">בעריכת מקשים רואים את מסך המשחק עצמו: גוררים כל כפתור לאיפה שרוצים על המסך, ולוחצים על כפתור כדי להגדיל או להקטין אותו עם הסליידר — עד 30% לכל כיוון, לא יותר מדי 🙂</div>
+    </div>
+  </div>
+
+  <!-- ✏️ עריכת מקשים like Brawl Stars: איפוס / שמור on top, the גודל
+       slider under them, and the real buttons dragged on the game
+       screen itself (same design, nothing redrawn). -->
+  <div id="ctlSelection" hidden><i class="sel-n">▲</i><i class="sel-s">▼</i><i class="sel-w">◀</i><i class="sel-e">▶</i></div>
+  <div id="ctlEditor" hidden>
+    <div class="ctl-editor-top">
+      <button id="ctlEditorReset">↩️ איפוס</button>
+      <button id="ctlEditorSave">💾 שמור</button>
+    </div>
+    <div class="ctl-editor-size">
+      <div id="ctlEditorName">🕹️ ג׳ויסטיק</div>
+      <div class="ctl-editor-size-label">גודל · <span id="ctlEditorPct">100%</span></div>
+      <input type="range" class="ctl-slider" id="ctlEditorSlider" min="70" max="130" step="5" value="100" aria-label="גודל הכפתור הנבחר" />
+      <div class="ctl-editor-hint">גרור כל כפתור לאיפה שאתה רוצה על המסך · לחץ על כפתור כדי לשנות את הגודל שלו</div>
     </div>
   </div>
 
@@ -1075,20 +1145,52 @@
     // superpower bought per use. Whoever already bought the cannon
     // gets one wind superpower in exchange, so the purchase isn't lost.
     // 🏆 Lifetime achievement stats (kills per monster kind, headshots,
-    // best wave/combo, unlocked achievement ids) and ⚙️ control sizes
-    // (percent, 70–130) — both kept forever.
+    // best wave/combo, unlocked achievement ids, and how many 50-kill
+    // mission tiers of each kind were already celebrated — the kill
+    // missions upgrade 50 → 100 → 150 … up to 1,000) and ⚙️ control
+    // sizes (percent, 70–130) + dragged positions (screen fractions,
+    // null = the normal spot) — all kept forever.
     var st = (s.stats && typeof s.stats === "object") ? s.stats : {};
     var stKills = (st.kills && typeof st.kills === "object") ? st.kills : {};
     var ctl = (s.controls && typeof s.controls === "object") ? s.controls : {};
     function ctlSize(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? Math.min(130, Math.max(70, v)) : 100; }
+    var kills = { monster: num(stKills.monster, 1e7), speeder: num(stKills.speeder, 1e7), spitter: num(stKills.spitter, 1e7), brute: num(stKills.brute, 1e7), boss: num(stKills.boss, 1e7) };
+    // A save from before the tiered missions has no tiers yet: derive
+    // them from the kill counts so old progress is already on its
+    // upgraded mission, without a burst of "new achievement" toasts.
+    var stTiers = (st.tiers && typeof st.tiers === "object") ? st.tiers : null;
+    function tierOf(v, count) {
+      if (stTiers && isFinite(Number(v))) return num(v, 20);
+      return Math.min(20, Math.floor(count / 50));
+    }
     var stats = {
-      kills: { monster: num(stKills.monster, 1e7), speeder: num(stKills.speeder, 1e7), spitter: num(stKills.spitter, 1e7), brute: num(stKills.brute, 1e7), boss: num(stKills.boss, 1e7) },
+      kills: kills,
       headshots: num(st.headshots, 1e7),
       bestWave: num(st.bestWave, 1e5),
       bestCombo: num(st.bestCombo, 99),
-      unlocked: Array.isArray(st.unlocked) ? st.unlocked.filter(function (id) { return typeof id === "string" && id.length <= 32; }).slice(0, 64) : []
+      unlocked: Array.isArray(st.unlocked) ? st.unlocked.filter(function (id) { return typeof id === "string" && id.length <= 32; }).slice(0, 64) : [],
+      tiers: {
+        total: tierOf(stTiers && stTiers.total, kills.monster + kills.speeder + kills.spitter + kills.brute + kills.boss),
+        green: tierOf(stTiers && stTiers.green, kills.monster),
+        purple: tierOf(stTiers && stTiers.purple, kills.speeder),
+        fire: tierOf(stTiers && stTiers.fire, kills.spitter),
+        brute: tierOf(stTiers && stTiers.brute, kills.brute)
+      }
     };
     var controls = { joy: ctlSize(ctl.joy), fire: ctlSize(ctl.fire), jump: ctlSize(ctl.jump), bomb: ctlSize(ctl.bomb), reload: ctlSize(ctl.reload), swap: ctlSize(ctl.swap), power: ctlSize(ctl.power), worker: ctlSize(ctl.worker) };
+    var ctlPos = (s.controlPositions && typeof s.controlPositions === "object") ? s.controlPositions : {};
+    function ctlPosition(v) {
+      if (!v || typeof v !== "object") return null;
+      var x = Number(v.x), y = Number(v.y);
+      if (!isFinite(x) || !isFinite(y)) return null;
+      return { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
+    }
+    var controlPositions = {
+      joy: ctlPosition(ctlPos.joy), fire: ctlPosition(ctlPos.fire),
+      jump: ctlPosition(ctlPos.jump), bomb: ctlPosition(ctlPos.bomb),
+      reload: ctlPosition(ctlPos.reload), swap: ctlPosition(ctlPos.swap),
+      power: ctlPosition(ctlPos.power), worker: ctlPosition(ctlPos.worker)
+    };
     var hadWindCannon = Array.isArray(inv.weapons) && inv.weapons.indexOf("windCannon") !== -1;
     return {
       coins: num(s.coins, 1e9),
@@ -1097,6 +1199,7 @@
       leaderboard: board,
       stats: stats,
       controls: controls,
+      controlPositions: controlPositions,
       inventory: {
         weapons: Array.isArray(inv.weapons) ? inv.weapons.filter(function (w) { return WEAPONS.indexOf(w) !== -1; }) : [],
         bombs: { small: num(bombs.small, 9999), medium: num(bombs.medium, 9999), big: num(bombs.big, 9999) },
@@ -1374,6 +1477,10 @@
       GUN_BASE.x = camera.aspect < 0.85 ? 0.175 : camera.aspect < 1.25 ? 0.21 : 0.27;
       GUN_BASE.y = camera.aspect < 0.85 ? -0.24 : camera.aspect > 1.9 ? -0.22 : -0.26;
     }
+    // ✏️ Dragged buttons sit at a fraction of the screen, so turning
+    // the phone sideways (or back) keeps them where they were put.
+    if (typeof applyControlPositions === "function") applyControlPositions();
+    if (typeof updateCtlSelection === "function") updateCtlSelection();
   }
   window.addEventListener("resize", resize);
   // phone turned sideways (or back): re-fit once the browser settles
@@ -2915,12 +3022,19 @@
   var DAILY_REWARD = 100; // ₪, claimable once per calendar day from the home screen
   var dailyClaimedOn = savedProfile ? savedProfile.dailyClaimedOn : null; // local date key of the last claim, saved on the server
   var leaderboard = savedProfile ? savedProfile.leaderboard.slice() : []; // top finished runs {score, wave, kills}, best first, max 5
-  // 🏆 Lifetime achievement stats + ⚙️ thumb-control sizes (percent),
-  // both saved forever (see the achievements/settings block below).
+  // 🏆 Lifetime achievement stats + ⚙️ thumb-control sizes (percent)
+  // and dragged positions (screen fractions; null = the normal spot),
+  // all saved forever (see the achievements/settings block below).
   var achStats = (savedProfile && savedProfile.stats) ||
-    { kills: { monster: 0, speeder: 0, spitter: 0, brute: 0, boss: 0 }, headshots: 0, bestWave: 0, bestCombo: 0, unlocked: [] };
+    { kills: { monster: 0, speeder: 0, spitter: 0, brute: 0, boss: 0 }, headshots: 0, bestWave: 0, bestCombo: 0, unlocked: [],
+      tiers: { total: 0, green: 0, purple: 0, fire: 0, brute: 0 } };
   var controlSizes = (savedProfile && savedProfile.controls) ||
     { joy: 100, fire: 100, jump: 100, bomb: 100, reload: 100, swap: 100, power: 100, worker: 100 };
+  var controlPositions = (savedProfile && savedProfile.controlPositions) ||
+    { joy: null, fire: null, jump: null, bomb: null, reload: null, swap: null, power: null, worker: null };
+  // While ✏️ עריכת מקשים is open the buttons move live, but nothing is
+  // saved until 💾 שמור: queueSave keeps writing this pre-edit snapshot.
+  var ctlEditing = false, ctlDraftSnapshot = null;
   // Shop inventory, saved on the server: bought weapons are owned for
   // good; bombs are counts you spend in the game.
   var savedInventory = (savedProfile && savedProfile.inventory) || null;
@@ -3126,6 +3240,7 @@
     $("soundBtn").style.display = hudDisplay;
     $("pauseBtn").style.display = hudDisplay;
     updateAchButton();
+    if (typeof applyControlPositions === "function") applyControlPositions();
     document.body.classList.toggle("playing", state === "playing");
     $("homeWeapon").textContent = curWeapon().name;
     $("homeMaxHp").textContent = maxHp;
@@ -4266,6 +4381,7 @@
     if (avail.length > 1) {
       $("powerMenu").classList.remove("show");
       $("workerMenu").classList.toggle("show");
+      if ($("workerMenu").classList.contains("show")) positionControlMenu("workerMenu", "workerBtn");
       updateHUD();
       return;
     }
@@ -4585,6 +4701,7 @@
     }
     if (avail.length > 1) {
       $("powerMenu").classList.toggle("show");
+      if ($("powerMenu").classList.contains("show")) positionControlMenu("powerMenu", "powerBtn");
       updateHUD();
       return;
     }
@@ -5644,6 +5761,10 @@
     ShiftLeft: "sprint", ShiftRight: "sprint"
   };
   window.addEventListener("keydown", function (ev) {
+    if (ctlEditing) {
+      if (ev.code === "Escape") closeControlsEditor(true);
+      return;
+    }
     if (!$("shopOverlay").hidden) {
       if (ev.code === "Escape" || ev.code === "KeyB") closeShop();
       return;
@@ -5824,6 +5945,7 @@
   }
   function goHome() {
     ensureAudio();
+    if (ctlEditing) closeControlsEditor(true);
     returnWorkersToWaiting(); // 👷 back to waiting until you summon them
     clearEntities();
     state = "menu";
@@ -6557,67 +6679,104 @@
   }
 
   /* ---------------- 🏆 הישגים + ⚙️ הגדרות ----------------
-     Achievements count lifetime stats (saved forever): kills of each
-     monster kind — e.g. 25 fire-spitting monsters, 50 purple ones —
-     headshots, best wave and best combo. Unlocking one pops a toast.
-     הגדרות holds the sound toggle and ✏️ עריכת מקשים: every thumb
-     control (joystick included) can grow or shrink between 70% and
-     130% — bigger or smaller, but not too much — and ↩️ איפוס מקשים
-     next to it puts them all back to their normal size. */
+     Achievements count lifetime stats (saved forever). The kill
+     missions upgrade the way the user asked: kill 50 monsters of a
+     kind and the mission becomes 100, then 150 — up by 50 every
+     time, all the way to 1,000 (20 levels per kind: all monsters
+     together, green, purple, fire-spitting and brutes). The first
+     monster, the boss, headshots, best wave and best combo stay
+     one-off achievements. Unlocking anything pops a toast.
+     הגדרות holds the sound toggle and ✏️ עריכת מקשים, which works
+     like Brawl Stars: the real game screen with the real buttons on
+     it, in their exact design — drag each button wherever you want
+     on the screen, tap one and size it with the גודל slider up top
+     (70%–130%, bigger or smaller but not too much), then 💾 שמור.
+     ↩️ איפוס (in the editor or next to עריכת מקשים) puts every
+     button back to its normal spot and size. */
   function queueSave() {
     if (!window.__kobiSaveHold && window.__kobiQueueSave) {
       window.__kobiQueueSave({
         coins: coins, best: best, dailyClaimedOn: dailyClaimedOn,
         leaderboard: leaderboard.slice(), inventory: inventorySnapshot(),
         stats: JSON.parse(JSON.stringify(achStats)),
-        controls: Object.assign({}, controlSizes)
+        // Mid-edit the buttons move live, but the save keeps writing
+        // the pre-edit layout until 💾 שמור is pressed.
+        controls: Object.assign({}, ctlDraftSnapshot ? ctlDraftSnapshot.sizes : controlSizes),
+        controlPositions: JSON.parse(JSON.stringify(ctlDraftSnapshot ? ctlDraftSnapshot.positions : controlPositions))
       });
     }
   }
   function totalKills(st) {
     return st.kills.monster + st.kills.speeder + st.kills.spitter + st.kills.brute + st.kills.boss;
   }
+  var ACH_TIER_STEP = 50, ACH_TIER_MAX = 1000, ACH_TIER_LEVELS = 20;
   var ACHIEVEMENTS = [
-    { id: "first",     icon: "🍿", name: "המפלצת הראשונה", desc: "חסל מפלצת אחת",                 target: 1,    get: totalKills },
-    { id: "kills50",   icon: "👾", name: "צייד מפלצות",     desc: "חסל 50 מפלצות",                  target: 50,   get: totalKills },
-    { id: "kills250",  icon: "💀", name: "מחסל־על",         desc: "חסל 250 מפלצות",                 target: 250,  get: totalKills },
-    { id: "kills1000", icon: "🏆", name: "אגדת הקולנוע",    desc: "חסל 1,000 מפלצות",               target: 1000, get: totalKills },
-    { id: "green50",   icon: "💚", name: "צייד הירוקות",    desc: "חסל 50 מפלצות ירוקות",           target: 50,   get: function (st) { return st.kills.monster; } },
-    { id: "purple50",  icon: "💜", name: "צייד הסגולות",    desc: "חסל 50 מפלצות סגולות",           target: 50,   get: function (st) { return st.kills.speeder; } },
-    { id: "fire25",    icon: "🔥", name: "מכבה שריפות",     desc: "חסל 25 מפלצות שיורקות אש",       target: 25,   get: function (st) { return st.kills.spitter; } },
-    { id: "brute10",   icon: "🦍", name: "מפיל הענקים",     desc: "חסל 10 בריונים ענקיים",          target: 10,   get: function (st) { return st.kills.brute; } },
-    { id: "boss1",     icon: "👑", name: "הורג הבוס",       desc: "הבס את הבוס",                    target: 1,    get: function (st) { return st.kills.boss; } },
-    { id: "boss3",     icon: "👑", name: "מלך הבוסים",      desc: "הבס את הבוס 3 פעמים",            target: 3,    get: function (st) { return st.kills.boss; } },
-    { id: "wave5",     icon: "🌊", name: "שורד אמיתי",      desc: "הגע לגל 5",                      target: 5,    get: function (st) { return st.bestWave; } },
-    { id: "wave10",    icon: "🌊", name: "לא עוצר",         desc: "הגע לגל 10",                     target: 10,   get: function (st) { return st.bestWave; } },
-    { id: "wave15",    icon: "🔱", name: "אגדה חיה",        desc: "הגע לגל 15",                     target: 15,   get: function (st) { return st.bestWave; } },
-    { id: "head100",   icon: "🎯", name: "צלף־על",          desc: "פגע 100 פעמים בראש של מפלצת",    target: 100,  get: function (st) { return st.headshots; } },
-    { id: "combo5",    icon: "⚡", name: "קומבו מטורף",     desc: "הגע לקומבו ×5",                  target: 5,    get: function (st) { return st.bestCombo; } }
+    { id: "first",   icon: "🍿", name: "המפלצת הראשונה", desc: "חסל מפלצת אחת",           target: 1, get: totalKills },
+    { id: "total",   icon: "👾", name: "צייד מפלצות",     noun: "מפלצות",               tiered: true, get: totalKills },
+    { id: "green",   icon: "💚", name: "צייד הירוקות",    noun: "מפלצות ירוקות",        tiered: true, get: function (st) { return st.kills.monster; } },
+    { id: "purple",  icon: "💜", name: "צייד הסגולות",    noun: "מפלצות סגולות",        tiered: true, get: function (st) { return st.kills.speeder; } },
+    { id: "fire",    icon: "🔥", name: "מכבה שריפות",     noun: "מפלצות שיורקות אש",    tiered: true, get: function (st) { return st.kills.spitter; } },
+    { id: "brute",   icon: "🦍", name: "מפיל הענקים",     noun: "בריונים ענקיים",       tiered: true, get: function (st) { return st.kills.brute; } },
+    { id: "boss1",   icon: "👑", name: "הורג הבוס",       desc: "הבס את הבוס",             target: 1,  get: function (st) { return st.kills.boss; } },
+    { id: "boss3",   icon: "👑", name: "מלך הבוסים",      desc: "הבס את הבוס 3 פעמים",     target: 3,  get: function (st) { return st.kills.boss; } },
+    { id: "wave5",   icon: "🌊", name: "שורד אמיתי",      desc: "הגע לגל 5",               target: 5,  get: function (st) { return st.bestWave; } },
+    { id: "wave10",  icon: "🌊", name: "לא עוצר",         desc: "הגע לגל 10",              target: 10, get: function (st) { return st.bestWave; } },
+    { id: "wave15",  icon: "🔱", name: "אגדה חיה",        desc: "הגע לגל 15",              target: 15, get: function (st) { return st.bestWave; } },
+    { id: "head100", icon: "🎯", name: "צלף־על",          desc: "פגע 100 פעמים בראש של מפלצת", target: 100, get: function (st) { return st.headshots; } },
+    { id: "combo5",  icon: "⚡", name: "קומבו מטורף",     desc: "הגע לקומבו ×5",           target: 5,  get: function (st) { return st.bestCombo; } }
   ];
+  // How many 50-kill levels of a tiered mission are already done.
+  function achTierDone(def) {
+    return Math.min(ACH_TIER_LEVELS, Math.floor(def.get(achStats) / ACH_TIER_STEP));
+  }
+  function achTotalCount() {
+    return ACHIEVEMENTS.reduce(function (sum, def) {
+      return sum + (def.tiered ? ACH_TIER_LEVELS : 1);
+    }, 0);
+  }
+  function achDoneCount() {
+    if (!ACHIEVEMENTS) return 0;
+    return ACHIEVEMENTS.reduce(function (sum, def) {
+      if (def.tiered) return sum + achTierDone(def);
+      return sum + (achStats.unlocked.indexOf(def.id) !== -1 ? 1 : 0);
+    }, 0);
+  }
   var achToastQueue = [], achToastBusy = false;
   function processAchToasts() {
     if (achToastBusy || !achToastQueue.length) return;
     achToastBusy = true;
     // a short delay first, so a boss/worker toast isn't covered up
     setTimeout(function showNext() {
-      var def = achToastQueue.shift();
-      if (!def) { achToastBusy = false; return; }
-      showWeaponToast("🏆 הישג חדש: " + def.icon + " " + def.name + "!");
+      var text = achToastQueue.shift();
+      if (!text) { achToastBusy = false; return; }
+      showWeaponToast(text);
       sfx.fanfare();
       setTimeout(showNext, 1750);
     }, 1200);
   }
   function checkAchievements() {
     if (!ACHIEVEMENTS) return;
-    var newly = [];
+    if (!achStats.tiers) achStats.tiers = { total: 0, green: 0, purple: 0, fire: 0, brute: 0 };
+    var changed = false;
     ACHIEVEMENTS.forEach(function (def) {
-      if (achStats.unlocked.indexOf(def.id) === -1 && def.get(achStats) >= def.target) {
+      if (def.tiered) {
+        var done = achTierDone(def);
+        if (done > (achStats.tiers[def.id] || 0)) {
+          achStats.tiers[def.id] = done;
+          changed = true;
+          var reached = (done * ACH_TIER_STEP).toLocaleString("en-US");
+          achToastQueue.push(done >= ACH_TIER_LEVELS
+            ? "🏆 הישג חדש: " + def.icon + " " + def.name + " — חסלת " + reached + " " + def.noun + ", סיימת את המשימה! 👑"
+            : "🏆 הישג חדש: " + def.icon + " " + def.name + " — חסלת " + reached + " " + def.noun + "! המשימה השתדרגה ל־" +
+              ((done + 1) * ACH_TIER_STEP).toLocaleString("en-US") + " ⬆️");
+        }
+      } else if (achStats.unlocked.indexOf(def.id) === -1 && def.get(achStats) >= def.target) {
         achStats.unlocked.push(def.id);
-        newly.push(def);
+        changed = true;
+        achToastQueue.push("🏆 הישג חדש: " + def.icon + " " + def.name + "!");
       }
     });
-    if (newly.length) {
-      newly.forEach(function (def) { achToastQueue.push(def); });
+    if (changed) {
       processAchToasts();
       updateAchButton();
       if (!$("achievementsOverlay").hidden) renderAchievements();
@@ -6626,18 +6785,25 @@
   }
   function updateAchButton() {
     if (!ACHIEVEMENTS) return;
-    $("homeAchBtn").textContent = "🏆 הישגים · " + achStats.unlocked.length + "/" + ACHIEVEMENTS.length;
+    $("homeAchBtn").textContent = "🏆 הישגים · " + achDoneCount() + "/" + achTotalCount();
   }
   function renderAchievements() {
-    var done = achStats.unlocked.length;
-    $("achSummary").textContent = done === ACHIEVEMENTS.length
+    var done = achDoneCount(), total = achTotalCount();
+    $("achSummary").textContent = done === total
       ? "השלמת את כל ההישגים — כל הכבוד, אגדה! 👑"
-      : "השלמת " + done + "/" + ACHIEVEMENTS.length + " הישגים";
+      : "השלמת " + done + "/" + total + " הישגים";
     var list = $("achList");
     list.innerHTML = "";
     ACHIEVEMENTS.forEach(function (def) {
-      var isDone = achStats.unlocked.indexOf(def.id) !== -1;
-      var value = Math.min(def.get(achStats), def.target);
+      var tiersDone = def.tiered ? achTierDone(def) : 0;
+      var isDone = def.tiered ? tiersDone >= ACH_TIER_LEVELS
+        : achStats.unlocked.indexOf(def.id) !== -1;
+      // A tiered mission always shows its current, upgraded target:
+      // 50, then 100, then 150 … up to 1,000.
+      var target = def.tiered
+        ? (isDone ? ACH_TIER_MAX : (tiersDone + 1) * ACH_TIER_STEP)
+        : def.target;
+      var value = Math.min(def.get(achStats), target);
       var item = document.createElement("div");
       item.className = "ach-item" + (isDone ? " done" : "");
       var icon = document.createElement("div");
@@ -6648,21 +6814,29 @@
       var name = document.createElement("div");
       name.className = "ach-name";
       name.textContent = def.name;
+      if (def.tiered) {
+        var level = document.createElement("span");
+        level.className = "ach-level";
+        level.textContent = " · שלב " + Math.min(tiersDone + 1, ACH_TIER_LEVELS) + "/" + ACH_TIER_LEVELS;
+        name.appendChild(level);
+      }
       var desc = document.createElement("div");
       desc.className = "ach-desc";
-      desc.textContent = def.desc;
+      desc.textContent = def.tiered
+        ? "חסל " + target.toLocaleString("en-US") + " " + def.noun
+        : def.desc;
       var track = document.createElement("div");
       track.className = "ach-track";
       var fill = document.createElement("div");
       fill.className = "ach-fill";
-      fill.style.width = (def.target > 0 ? (value / def.target) * 100 : 0) + "%";
+      fill.style.width = (target > 0 ? (value / target) * 100 : 0) + "%";
       track.appendChild(fill);
       main.appendChild(name);
       main.appendChild(desc);
       main.appendChild(track);
       var count = document.createElement("div");
       count.className = "ach-count";
-      count.textContent = isDone ? "✓" : value.toLocaleString("en-US") + "/" + def.target.toLocaleString("en-US");
+      count.textContent = isDone ? "✓" : value.toLocaleString("en-US") + "/" + target.toLocaleString("en-US");
       item.appendChild(icon);
       item.appendChild(main);
       item.appendChild(count);
@@ -6671,7 +6845,7 @@
   }
   function openAchievements() {
     // 🏆 הישגים lives on the home screen, like שידרוגים.
-    if (state !== "menu") return;
+    if (state !== "menu" || ctlEditing) return;
     if (!$("achievementsOverlay").hidden || !$("settingsOverlay").hidden ||
         !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden) return;
     ensureAudio();
@@ -6684,101 +6858,214 @@
     updateHUD();
   }
 
-  /* ⚙️ הגדרות: sound + ✏️ עריכת מקשים + ↩️ איפוס מקשים */
+  /* ⚙️ הגדרות: sound + ✏️ עריכת מקשים (drag + size, Brawl style)
+     + ↩️ איפוס מקשים */
   var CONTROL_DEFS = [
-    { id: "joy",    icon: "🕹️", name: "ג׳ויסטיק" },
-    { id: "fire",   icon: "🔫", name: "ירי / זרוק" },
-    { id: "jump",   icon: "⬆️", name: "קפיצה" },
-    { id: "bomb",   icon: "💣", name: "פצצה" },
-    { id: "reload", icon: "🔄", name: "טעינה" },
-    { id: "swap",   icon: "🔀", name: "החלף נשק" },
-    { id: "power",  icon: "⚡", name: "כוח־על" },
-    { id: "worker", icon: "👷", name: "פועל" }
+    { id: "joy",    el: "joyBase",   icon: "🕹️", name: "ג׳ויסטיק" },
+    { id: "fire",   el: "fireBtn",   icon: "🔫", name: "ירי / זרוק" },
+    { id: "jump",   el: "jumpBtn",   icon: "⬆️", name: "קפיצה" },
+    { id: "bomb",   el: "bombBtn",   icon: "💣", name: "פצצה" },
+    { id: "reload", el: "reloadBtn", icon: "🔄", name: "טעינה" },
+    { id: "swap",   el: "swapBtn",   icon: "🔀", name: "החלף נשק" },
+    { id: "power",  el: "powerBtn",  icon: "⚡", name: "כוח־על" },
+    { id: "worker", el: "workerBtn", icon: "👷", name: "פועל" }
   ];
   var CONTROL_MIN = 70, CONTROL_MAX = 130; // bigger/smaller, but not too much
-  var ctlRows = {};
+  var ctlSelected = "joy", ctlDrag = null;
+  function ctlDef(id) {
+    return CONTROL_DEFS.filter(function (def) { return def.id === id; })[0];
+  }
   function applyControlSizes() {
     if (!CONTROL_DEFS) return;
     CONTROL_DEFS.forEach(function (def) {
       document.documentElement.style.setProperty("--ctl-" + def.id, controlSizes[def.id] / 100);
     });
+    applyControlPositions();
   }
-  function refreshControlsEditor() {
+  // A dragged button is stored as the fraction of the screen its
+  // center sits at, so it stays put in portrait and landscape alike.
+  // Buttons never dragged keep their normal CSS spot.
+  function applyControlPositions() {
+    if (!CONTROL_DEFS || !controlPositions) return;
+    var W = stage.clientWidth || window.innerWidth;
+    var H = stage.clientHeight || window.innerHeight;
     CONTROL_DEFS.forEach(function (def) {
-      var row = ctlRows[def.id];
-      if (!row) return;
-      var pct = controlSizes[def.id];
-      row.slider.value = pct;
-      row.pct.textContent = pct + "%";
-      var size = Math.round(42 * pct / 100);
-      row.preview.style.width = size + "px";
-      row.preview.style.height = size + "px";
-      row.preview.style.fontSize = Math.round(19 * pct / 100) + "px";
+      var el = $(def.el), pos = controlPositions[def.id];
+      if (!pos) {
+        el.style.left = ""; el.style.top = "";
+        el.style.right = ""; el.style.bottom = "";
+        el.style.transformOrigin = "";
+        return;
+      }
+      var scale = (controlSizes[def.id] || 100) / 100;
+      var halfW = el.offsetWidth * scale / 2, halfH = el.offsetHeight * scale / 2;
+      var cx = clamp(pos.x * W, halfW + 4, Math.max(halfW + 4, W - halfW - 4));
+      var cy = clamp(pos.y * H, halfH + 4, Math.max(halfH + 4, H - halfH - 4));
+      el.style.left = (cx - el.offsetWidth / 2) + "px";
+      el.style.top = (cy - el.offsetHeight / 2) + "px";
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+      el.style.transformOrigin = "center";
     });
+  }
+  // The ⚡ / 👷 chooser pops up next to its button, even after the
+  // button was dragged somewhere else.
+  function positionControlMenu(menuId, btnId) {
+    var menu = $(menuId), btn = $(btnId);
+    var def = CONTROL_DEFS.filter(function (d) { return d.el === btnId; })[0];
+    if (!def || !controlPositions[def.id]) {
+      menu.style.left = ""; menu.style.top = "";
+      menu.style.right = ""; menu.style.bottom = "";
+      return;
+    }
+    var W = stage.clientWidth || window.innerWidth;
+    var H = stage.clientHeight || window.innerHeight;
+    var r = btn.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var x = clamp(r.left - sr.left + r.width / 2 - menu.offsetWidth / 2,
+      8, Math.max(8, W - menu.offsetWidth - 8));
+    var y = r.top - sr.top - menu.offsetHeight - 10;
+    if (y < 8) y = r.bottom - sr.top + 10;
+    y = clamp(y, 8, Math.max(8, H - menu.offsetHeight - 8));
+    menu.style.left = x + "px";
+    menu.style.top = y + "px";
+    menu.style.right = "auto";
+    menu.style.bottom = "auto";
+  }
+  function updateCtlSelection() {
+    var sel = $("ctlSelection");
+    if (!sel) return;
+    if (!ctlEditing || !CONTROL_DEFS) { sel.hidden = true; return; }
+    var el = $(ctlDef(ctlSelected).el);
+    var r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    sel.hidden = false;
+    sel.style.left = (r.left - sr.left - 7) + "px";
+    sel.style.top = (r.top - sr.top - 7) + "px";
+    sel.style.width = (r.width + 14) + "px";
+    sel.style.height = (r.height + 14) + "px";
+    sel.style.borderRadius = Math.abs(r.width - r.height) < 8 ? "50%" : "20px";
+  }
+  function selectControl(id) {
+    ctlSelected = id;
+    var def = ctlDef(id);
+    $("ctlEditorName").textContent = def.icon + " " + def.name;
+    $("ctlEditorSlider").value = controlSizes[id];
+    $("ctlEditorPct").textContent = controlSizes[id] + "%";
+    updateCtlSelection();
   }
   function setControlSize(id, pct) {
     controlSizes[id] = clamp(Math.round(pct / 5) * 5, CONTROL_MIN, CONTROL_MAX);
     applyControlSizes();
-    refreshControlsEditor();
-    queueSave();
+    if (id === ctlSelected) selectControl(id);
+    if (!ctlEditing) queueSave(); // in the editor, 💾 שמור saves
   }
-  function buildControlsEditor() {
-    var list = $("controlsList");
-    list.innerHTML = "";
-    ctlRows = {};
+  function resetControlLayout() {
     CONTROL_DEFS.forEach(function (def) {
-      var row = document.createElement("div");
-      row.className = "ctl-row";
-      var head = document.createElement("div");
-      head.className = "ctl-head";
-      var preview = document.createElement("span");
-      preview.className = "ctl-preview";
-      preview.textContent = def.icon;
-      var name = document.createElement("span");
-      name.className = "ctl-name";
-      name.textContent = def.name;
-      var pct = document.createElement("span");
-      pct.className = "ctl-pct";
-      head.appendChild(preview);
-      head.appendChild(name);
-      head.appendChild(pct);
-      var sliderRow = document.createElement("div");
-      sliderRow.className = "ctl-slider-row";
-      var minus = document.createElement("button");
-      minus.className = "ctl-step";
-      minus.textContent = "−";
-      minus.setAttribute("aria-label", "הקטן את " + def.name);
-      var slider = document.createElement("input");
-      slider.type = "range";
-      slider.className = "ctl-slider";
-      slider.min = CONTROL_MIN;
-      slider.max = CONTROL_MAX;
-      slider.step = 5;
-      slider.setAttribute("aria-label", "גודל " + def.name);
-      var plus = document.createElement("button");
-      plus.className = "ctl-step";
-      plus.textContent = "+";
-      plus.setAttribute("aria-label", "הגדל את " + def.name);
-      slider.addEventListener("input", function () { setControlSize(def.id, Number(slider.value)); });
-      minus.addEventListener("click", function () { ensureAudio(); setControlSize(def.id, controlSizes[def.id] - 5); });
-      plus.addEventListener("click", function () { ensureAudio(); setControlSize(def.id, controlSizes[def.id] + 5); });
-      sliderRow.appendChild(minus);
-      sliderRow.appendChild(slider);
-      sliderRow.appendChild(plus);
-      row.appendChild(head);
-      row.appendChild(sliderRow);
-      list.appendChild(row);
-      ctlRows[def.id] = { slider: slider, pct: pct, preview: preview };
+      controlSizes[def.id] = 100;
+      controlPositions[def.id] = null;
     });
-    refreshControlsEditor();
+    applyControlSizes();
+    selectControl(ctlSelected);
   }
   function resetControls() {
-    CONTROL_DEFS.forEach(function (def) { controlSizes[def.id] = 100; });
-    applyControlSizes();
-    refreshControlsEditor();
+    resetControlLayout();
     queueSave();
     sfx.equip();
     showWeaponToast("↩️ המקשים חזרו למצב הרגיל שלהם");
+  }
+  function openControlsEditor() {
+    if (state !== "menu" || ctlEditing) return;
+    ensureAudio();
+    ctlEditing = true;
+    ctlDraftSnapshot = {
+      sizes: Object.assign({}, controlSizes),
+      positions: JSON.parse(JSON.stringify(controlPositions))
+    };
+    $("settingsOverlay").hidden = true;
+    $("startOverlay").hidden = true;
+    document.body.classList.add("editing-controls");
+    $("ctlEditor").hidden = false;
+    updateHUD(); // real counts on the buttons, like inside a game
+    if (waitingWorkers.length + workers.length <= 0) $("workerBtn").textContent = "👷 פועל ×0";
+    applyControlSizes();
+    selectControl(ctlSelected || "joy");
+  }
+  function closeControlsEditor(save) {
+    if (!ctlEditing) return;
+    ctlEditing = false;
+    ctlDraftSnapshot = null;
+    ctlDrag = null;
+    document.body.classList.remove("editing-controls");
+    $("ctlEditor").hidden = true;
+    $("ctlSelection").hidden = true;
+    $("startOverlay").hidden = false;
+    $("settingsOverlay").hidden = false;
+    applyControlSizes();
+    updateHUD();
+    if (save) {
+      queueSave();
+      sfx.equip();
+      showWeaponToast("💾 המקשים נשמרו — ככה הם יהיו במשחק!");
+    }
+  }
+  function initControlsEditor() {
+    CONTROL_DEFS.forEach(function (def) {
+      var el = $(def.el);
+      // Capture phase, so dragging a button here never fires it.
+      el.addEventListener("pointerdown", function (ev) {
+        if (!ctlEditing) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        ensureAudio();
+        selectControl(def.id);
+        var r = el.getBoundingClientRect();
+        ctlDrag = {
+          id: def.id, pointerId: ev.pointerId,
+          dx: ev.clientX - (r.left + r.width / 2),
+          dy: ev.clientY - (r.top + r.height / 2)
+        };
+        try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+      }, true);
+      el.addEventListener("pointermove", function (ev) {
+        if (!ctlEditing || !ctlDrag || ctlDrag.id !== def.id ||
+            ev.pointerId !== ctlDrag.pointerId) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var sr = stage.getBoundingClientRect();
+        var scale = controlSizes[def.id] / 100;
+        var halfW = el.offsetWidth * scale / 2, halfH = el.offsetHeight * scale / 2;
+        var cx = clamp(ev.clientX - ctlDrag.dx - sr.left,
+          halfW + 4, Math.max(halfW + 4, sr.width - halfW - 4));
+        var cy = clamp(ev.clientY - ctlDrag.dy - sr.top,
+          halfH + 4, Math.max(halfH + 4, sr.height - halfH - 4));
+        controlPositions[def.id] = { x: cx / sr.width, y: cy / sr.height };
+        applyControlPositions();
+        updateCtlSelection();
+      }, true);
+      function endDrag(ev) {
+        if (ctlDrag && ctlDrag.id === def.id && ev.pointerId === ctlDrag.pointerId) {
+          ctlDrag = null;
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      }
+      el.addEventListener("pointerup", endDrag, true);
+      el.addEventListener("pointercancel", endDrag, true);
+      el.addEventListener("click", function (ev) {
+        if (ctlEditing) { ev.preventDefault(); ev.stopPropagation(); }
+      }, true);
+    });
+    $("ctlEditorSlider").addEventListener("input", function () {
+      setControlSize(ctlSelected, Number($("ctlEditorSlider").value));
+    });
+    $("ctlEditorReset").addEventListener("click", function () {
+      ensureAudio();
+      resetControlLayout();
+      sfx.equip();
+    });
+    $("ctlEditorSave").addEventListener("click", function () {
+      ensureAudio();
+      closeControlsEditor(true);
+    });
   }
   function updateSoundToggleUI() {
     $("soundToggleBtn").textContent = muted ? "🔇 צליל: מושתק" : "🔊 צליל: מופעל";
@@ -6786,12 +7073,11 @@
   function openSettings() {
     // ⚙️ הגדרות lives on the home screen, where the pause/sound
     // buttons used to be.
-    if (state !== "menu") return;
+    if (state !== "menu" || ctlEditing) return;
     if (!$("settingsOverlay").hidden || !$("achievementsOverlay").hidden ||
         !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden) return;
     ensureAudio();
     updateSoundToggleUI();
-    refreshControlsEditor();
     $("settingsOverlay").hidden = false;
     updateHUD();
   }
@@ -6845,6 +7131,7 @@
   /* ---------------- Flow buttons ---------------- */
   function startGame() {
     ensureAudio();
+    if (ctlEditing) closeControlsEditor(true);
     $("startOverlay").hidden = true;
     $("overOverlay").hidden = true;
     $("pauseOverlay").hidden = true;
@@ -6949,13 +7236,7 @@
   $("homeSettingsBtn").addEventListener("click", openSettings);
   $("settingsClose").addEventListener("click", closeSettings);
   $("soundToggleBtn").addEventListener("click", function () { toggleSound(); });
-  $("editControlsBtn").addEventListener("click", function () {
-    ensureAudio();
-    var editor = $("controlsEditor");
-    editor.hidden = !editor.hidden;
-    $("editControlsBtn").setAttribute("aria-expanded", editor.hidden ? "false" : "true");
-    if (!editor.hidden) refreshControlsEditor();
-  });
+  $("editControlsBtn").addEventListener("click", openControlsEditor);
   $("resetControlsBtn").addEventListener("click", function () { ensureAudio(); resetControls(); });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && countingDown) cancelResumeCountdown(true);
@@ -6972,13 +7253,15 @@
     if (s.leaderboard) leaderboard = s.leaderboard.slice();
     if (s.inventory) applyInventory(s.inventory);
     if (s.stats) achStats = s.stats;
-    if (s.controls) { controlSizes = s.controls; applyControlSizes(); refreshControlsEditor(); }
+    if (s.controls) controlSizes = s.controls;
+    if (s.controlPositions) controlPositions = s.controlPositions;
+    if (s.controls || s.controlPositions) applyControlSizes();
     updateBoardUI();
     updateHUD();
   };
   if (window.__kobiSaveReady) window.__kobiSaveReady();
   applyControlSizes();
-  buildControlsEditor();
+  initControlsEditor();
   updateSoundToggleUI();
   resize();
   buildWheel();
