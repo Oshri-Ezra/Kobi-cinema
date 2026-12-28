@@ -804,9 +804,25 @@
   body.editing-controls #crosshair { display: block !important; }
   body.editing-controls #powerMenu, body.editing-controls #workerMenu { display: none !important; }
   body.editing-controls #joyBase, body.editing-controls .touch-btn,
-  body.editing-controls #powerBtn, body.editing-controls #workerBtn { cursor: grab; }
+  body.editing-controls #powerBtn, body.editing-controls #workerBtn,
+  body.editing-controls #hpBox { cursor: grab; }
   body.editing-controls #joyBase:active, body.editing-controls .touch-btn:active,
-  body.editing-controls #powerBtn:active, body.editing-controls #workerBtn:active { cursor: grabbing; }
+  body.editing-controls #powerBtn:active, body.editing-controls #workerBtn:active,
+  body.editing-controls #hpBox:active { cursor: grabbing; }
+  /* The ❤️ חיים / 🛡️ מגן box is editable too: it only takes touches
+     while editing — in a game it stays pointer-events:none, so it
+     never blocks the joystick or looking around, wherever it sits. */
+  body.editing-controls #hpBox { pointer-events: auto; touch-action: none; }
+  /* Portrait phone: the box's normal top-left spot hides under the
+     editor's גודל panel, so while editing (and only until it's
+     dragged — a dragged box keeps its inline spot) it waits just
+     below the panel where a thumb can grab it. In the game it stays
+     in its normal spot unless it was dragged somewhere. */
+  @media (orientation: portrait) {
+    body.touch.editing-controls #hpBox {
+      top: calc(max(12px, env(safe-area-inset-top, 0px)) + 218px);
+    }
+  }
   @media (orientation: landscape) and (max-height: 540px) {
     .ctl-editor-top button { min-width: 112px; min-height: 44px; font-size: 17px; }
     .ctl-editor-size { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 56px); padding: 5px 16px 6px; }
@@ -841,6 +857,11 @@
   #powerBtn:active, #powerBtn.held { transform: scale(calc(var(--ctl-power, 1) * .95)); }
   #workerBtn { transform: scale(var(--ctl-worker, 1)); }
   #workerBtn:active, #workerBtn.held { transform: scale(calc(var(--ctl-worker, 1) * .95)); }
+  /* ❤️ חיים / 🛡️ מגן box: anchored to its corner while it sits in the
+     normal spot (bottom-left on desktop, top-left on touch); once
+     dragged, applyControlPositions centers the origin instead. */
+  #hpBox { transform: scale(var(--ctl-hp, 1)); transform-origin: left bottom; }
+  body.touch #hpBox { transform-origin: left top; }
 
   /* ⏱️ 3-second countdown before the game resumes after a pause */
   #resumeCountdown {
@@ -1102,7 +1123,7 @@
         <button class="settings-btn" id="editControlsBtn">✏️ עריכת מקשים</button>
         <button class="settings-btn" id="resetControlsBtn">↩️ איפוס מקשים</button>
       </div>
-      <div class="controls-note">בעריכת מקשים רואים את מסך המשחק עצמו: גוררים כל כפתור לאיפה שרוצים על המסך, ולוחצים על כפתור כדי להגדיל או להקטין אותו עם הסליידר — עד 30% לכל כיוון, לא יותר מדי 🙂</div>
+      <div class="controls-note">בעריכת מקשים רואים את מסך המשחק עצמו: גוררים כל כפתור לאיפה שרוצים על המסך, ולוחצים על כפתור כדי להגדיל או להקטין אותו עם הסליידר — עד 30% לכל כיוון, לא יותר מדי 🙂 גם את הריבוע של החיים והמגן אפשר להזיז ולהקטין ככה ❤️🛡️</div>
     </div>
   </div>
 
@@ -1210,7 +1231,7 @@
         brute: tierOf(stTiers && stTiers.brute, kills.brute)
       }
     };
-    var controls = { joy: ctlSize(ctl.joy), fire: ctlSize(ctl.fire), jump: ctlSize(ctl.jump), bomb: ctlSize(ctl.bomb), reload: ctlSize(ctl.reload), swap: ctlSize(ctl.swap), power: ctlSize(ctl.power), worker: ctlSize(ctl.worker) };
+    var controls = { joy: ctlSize(ctl.joy), fire: ctlSize(ctl.fire), jump: ctlSize(ctl.jump), bomb: ctlSize(ctl.bomb), reload: ctlSize(ctl.reload), swap: ctlSize(ctl.swap), power: ctlSize(ctl.power), worker: ctlSize(ctl.worker), hp: ctlSize(ctl.hp) };
     var ctlPos = (s.controlPositions && typeof s.controlPositions === "object") ? s.controlPositions : {};
     function ctlPosition(v) {
       if (!v || typeof v !== "object") return null;
@@ -1222,7 +1243,8 @@
       joy: ctlPosition(ctlPos.joy), fire: ctlPosition(ctlPos.fire),
       jump: ctlPosition(ctlPos.jump), bomb: ctlPosition(ctlPos.bomb),
       reload: ctlPosition(ctlPos.reload), swap: ctlPosition(ctlPos.swap),
-      power: ctlPosition(ctlPos.power), worker: ctlPosition(ctlPos.worker)
+      power: ctlPosition(ctlPos.power), worker: ctlPosition(ctlPos.worker),
+      hp: ctlPosition(ctlPos.hp)
     };
     var hadWindCannon = Array.isArray(inv.weapons) && inv.weapons.indexOf("windCannon") !== -1;
     return {
@@ -3062,9 +3084,9 @@
     { kills: { monster: 0, speeder: 0, spitter: 0, brute: 0, boss: 0 }, headshots: 0, bestWave: 0, bestCombo: 0, unlocked: [],
       tiers: { total: 0, green: 0, purple: 0, fire: 0, brute: 0 } };
   var controlSizes = (savedProfile && savedProfile.controls) ||
-    { joy: 100, fire: 100, jump: 100, bomb: 100, reload: 100, swap: 100, power: 100, worker: 100 };
+    { joy: 100, fire: 100, jump: 100, bomb: 100, reload: 100, swap: 100, power: 100, worker: 100, hp: 100 };
   var controlPositions = (savedProfile && savedProfile.controlPositions) ||
-    { joy: null, fire: null, jump: null, bomb: null, reload: null, swap: null, power: null, worker: null };
+    { joy: null, fire: null, jump: null, bomb: null, reload: null, swap: null, power: null, worker: null, hp: null };
   // While ✏️ עריכת מקשים is open the buttons move live, but nothing is
   // saved until 💾 שמור: queueSave keeps writing this pre-edit snapshot.
   var ctlEditing = false, ctlDraftSnapshot = null;
@@ -6904,7 +6926,8 @@
     { id: "reload", el: "reloadBtn", icon: "🔄", name: "טעינה" },
     { id: "swap",   el: "swapBtn",   icon: "🔀", name: "החלף נשק" },
     { id: "power",  el: "powerBtn",  icon: "⚡", name: "כוח־על" },
-    { id: "worker", el: "workerBtn", icon: "👷", name: "פועל" }
+    { id: "worker", el: "workerBtn", icon: "👷", name: "פועל" },
+    { id: "hp",     el: "hpBox",     icon: "❤️", name: "חיים ומגן" }
   ];
   var CONTROL_MIN = 70, CONTROL_MAX = 130; // bigger/smaller, but not too much
   var ctlSelected = "joy", ctlDrag = null;
@@ -6914,6 +6937,10 @@
   function applyControlSizes() {
     if (!CONTROL_DEFS) return;
     CONTROL_DEFS.forEach(function (def) {
+      // A save from before a control became editable (like the
+      // ❤️ חיים / 🛡️ מגן box) has no size/position for it yet.
+      if (!controlSizes[def.id]) controlSizes[def.id] = 100;
+      if (!(def.id in controlPositions)) controlPositions[def.id] = null;
       document.documentElement.style.setProperty("--ctl-" + def.id, controlSizes[def.id] / 100);
     });
     applyControlPositions();
