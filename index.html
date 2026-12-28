@@ -691,6 +691,7 @@
     <button class="power-opt" id="powerOptInvisible" aria-label="הפעל בלתי נראה">👻 בלתי נראה ×0</button>
     <button class="power-opt" id="powerOptPlusLife" aria-label="הפעל פלוס חיים">💙 +חיים ×0</button>
     <button class="power-opt" id="powerOptTeleport" aria-label="הפעל טלפורטציה">🌀 טלפורטציה ×0</button>
+    <button class="power-opt" id="powerOptWind" aria-label="הפעל תותח רוח">💨 תותח רוח ×0</button>
   </div>
   <div id="rapidChip">★ ירי מהיר</div>
   <div id="ammoBox" class="plate">
@@ -723,7 +724,7 @@
           <span class="panel-title">🎁 פרס יומי</span>
           <span class="panel-side" id="dailyDay"></span>
         </div>
-        <div class="daily-amount" id="dailyAmount">🪙 20 ₪</div>
+        <div class="daily-amount" id="dailyAmount">🪙 100 ₪</div>
         <button class="daily-btn" id="dailyBtn">קבל את הפרס</button>
         <div class="panel-note" id="dailyNote">פרס חדש מחכה לך בכל יום!</div>
         <div class="daily-burst" id="dailyBurst"></div>
@@ -745,10 +746,10 @@
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
-      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>רווח — קפיצה</span><span>B — חנות</span><span>G — גלגל מזל</span>
+      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>X — 💨 תותח רוח</span><span>רווח — קפיצה</span><span>B — חנות</span><span>G — גלגל מזל</span>
     </div>
     <div class="legend" id="legendTouch" hidden>
-      <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה</span><span>לחיצה על המטבעות — גלגל מזל</span>
+      <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה / תותח רוח</span><span>לחיצה על המטבעות — גלגל מזל</span>
     </div>
   </div>
 
@@ -847,7 +848,7 @@
   "use strict";
   var KEY = "kobi-cinema-save-v1";
   var OLD_USERS_KEY = "kobi-cinema-users-v1";
-  var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg","windCannon"];
+  var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg"];
   function num(v, max) { v = Math.floor(Number(v)); return isFinite(v) ? Math.min(max, Math.max(0, v)) : 0; }
   function clean(s) {
     if (!s || typeof s !== "object") return null;
@@ -864,6 +865,10 @@
     }).map(function (e) {
       return { score: num(e.score, 1e9), wave: num(e.wave, 1e5), kills: num(e.kills, 1e7) };
     }).sort(function (a, b) { return b.score - a.score || b.wave - a.wave || b.kills - a.kills; }).slice(0, 5) : [];
+    // 💨 תותח רוח used to be a weapon owned for good; now it is a
+    // superpower bought per use. Whoever already bought the cannon
+    // gets one wind superpower in exchange, so the purchase isn't lost.
+    var hadWindCannon = Array.isArray(inv.weapons) && inv.weapons.indexOf("windCannon") !== -1;
     return {
       coins: num(s.coins, 1e9),
       best: num(s.best, 1e9),
@@ -872,7 +877,7 @@
       inventory: {
         weapons: Array.isArray(inv.weapons) ? inv.weapons.filter(function (w) { return WEAPONS.indexOf(w) !== -1; }) : [],
         bombs: { small: num(bombs.small, 9999), medium: num(bombs.medium, 9999), big: num(bombs.big, 9999) },
-        powers: { shield: num(powers.shield, 9999), invisible: num(powers.invisible, 9999), plusLife: num(powers.plusLife, 9999), teleport: num(powers.teleport, 9999) },
+        powers: { shield: num(powers.shield, 9999), invisible: num(powers.invisible, 9999), plusLife: num(powers.plusLife, 9999), teleport: num(powers.teleport, 9999), wind: Math.min(9999, num(powers.wind, 9999) + (hadWindCannon ? 1 : 0)) },
         workers: workers,
         workersUnlocked: inv.workersUnlocked === true
       }
@@ -883,7 +888,7 @@
     inventory: {
       weapons: [],
       bombs: { small: 0, medium: 0, big: 0 },
-      powers: { shield: 0, invisible: 0, plusLife: 0, teleport: 0 },
+      powers: { shield: 0, invisible: 0, plusLife: 0, teleport: 0, wind: 0 },
       workers: [],
       workersUnlocked: false
     }
@@ -1050,11 +1055,6 @@
       } else if (kind === "flamethrower") {
         noiseBurst(0.16, 0.13, 950);
         tone(rand(150, 210), 0.13, "sawtooth", 0.035, 70);
-      } else if (kind === "windCannon") {
-        // a big whoosh of wind blasting out of the bell
-        noiseBurst(0.55, 0.22, 1400);
-        noiseBurst(0.4, 0.12, 3200, 0.05);
-        tone(320, 0.5, "sine", 0.06, 90);
       } else if (kind === "popcorn") {
         // a handful of kernels popping out of the bucket
         for (var pk = 0; pk < 4; pk++) tone(rand(700, 1500), 0.05, "triangle", 0.045, rand(300, 600), pk * 0.035);
@@ -1090,6 +1090,7 @@
     alarm: function () { tone(494, 0.24, "square", 0.055); tone(370, 0.24, "square", 0.055, null, 0.27); tone(494, 0.24, "square", 0.055, null, 0.54); },
     portal: function () { tone(240, 0.4, "sine", 0.045, 980); },
     teleport: function () { tone(300, 0.28, "sine", 0.09, 1600); tone(1600, 0.32, "sine", 0.09, 300, 0.24); noiseBurst(0.45, 0.05, 3000); },
+    wind: function (big) { noiseBurst(big ? 0.95 : 0.45, big ? 0.27 : 0.13, 1400); noiseBurst(big ? 0.7 : 0.35, big ? 0.16 : 0.08, 3200, 0.05); tone(big ? 380 : 320, big ? 0.85 : 0.45, "sine", 0.06, 80); },
     waveClear: function () { tone(523, 0.14, "triangle", 0.07); tone(659, 0.14, "triangle", 0.07, null, 0.12); tone(784, 0.24, "triangle", 0.08, null, 0.24); },
     growl: function (vol) { tone(rand(58, 82), 0.55, "sawtooth", vol || 0.05, 38); noiseBurst(0.4, (vol || 0.05) * 0.7, 320); },
     roar: function () { tone(72, 0.95, "sawtooth", 0.16, 34); tone(108, 0.8, "square", 0.07, 48, 0.06); noiseBurst(0.8, 0.14, 420); },
@@ -1857,7 +1858,7 @@
 
   buildRoom();
 
-  /* ---------------- Weapon viewmodels (popcorn + 10 shop weapons + the wheel's flamethrower) ---------------- */
+  /* ---------------- Weapon viewmodels (popcorn + the shop weapons + the wheel's flamethrower) ---------------- */
   var gun = new THREE.Group();
   var muzzle = new THREE.Object3D();
   var muzzleFlash, muzzleLight;
@@ -1873,8 +1874,7 @@
     new THREE.Vector3(0, 0.045, -0.7),   // freeze rifle
     new THREE.Vector3(0, 0.05, -0.76),   // lightning rifle
     new THREE.Vector3(0, 0.03, -0.68),   // flamethrower
-    new THREE.Vector3(0, 0.05, -0.88),   // RPG
-    new THREE.Vector3(0, 0.05, -0.8)     // wind cannon
+    new THREE.Vector3(0, 0.05, -0.88)    // RPG
   ];
   (function buildWeapons() {
     var bodyMat = std(0x23262e, 0.38, 0.8);
@@ -2108,33 +2108,6 @@
     hand(rpgGun, 0, -0.12, -0.42);
     rpgGun.position.set(0, 0, 0.12);
     weaponGroups.push(rpgGun);
-
-    /* 11 — תותח רוח (wind cannon, 1,270 ₪ in the shop): a pale barrel
-       flaring into a wide bell mouth with a fan inside it and an air
-       tank underneath — it blows the monsters back into the screen */
-    var windGun = new THREE.Group();
-    var windMat = std(0xe0f2fe, 0.35, 0.3);
-    var windDark = std(0x0369a1, 0.45, 0.5);
-    part(windGun, new THREE.BoxGeometry(0.1, 0.14, 0.32), windDark, 0, 0, 0.02);                 // receiver
-    part(windGun, new THREE.CylinderGeometry(0.055, 0.07, 0.34, 16), windMat, 0, 0.045, -0.3, Math.PI / 2); // barrel
-    part(windGun, new THREE.CylinderGeometry(0.145, 0.058, 0.26, 20), windMat, 0, 0.045, -0.58, Math.PI / 2); // bell mouth
-    part(windGun, new THREE.TorusGeometry(0.145, 0.016, 10, 26), accent(0x38bdf8), 0, 0.045, -0.71); // glowing rim
-    part(windGun, new THREE.CylinderGeometry(0.125, 0.125, 0.02, 20), darkMat, 0, 0.045, -0.68, Math.PI / 2); // dark throat
-    for (var blade = 0; blade < 3; blade++) {
-      var bladeMesh = part(windGun, new THREE.BoxGeometry(0.045, 0.11, 0.012), accent(0x7dd3fc), 0, 0.045, -0.695);
-      bladeMesh.geometry.translate(0, 0.055, 0); // pivot at the hub, blade reaches out
-      bladeMesh.rotation.z = blade * Math.PI * 2 / 3 + 0.5;
-    }
-    part(windGun, new THREE.SphereGeometry(0.032, 12, 10), accent(0xe0f2fe), 0, 0.045, -0.7);    // fan hub
-    part(windGun, new THREE.TorusGeometry(0.072, 0.012, 8, 20), accent(0x38bdf8), 0, 0.045, -0.38);
-    part(windGun, new THREE.CylinderGeometry(0.06, 0.06, 0.3, 14), windMat, 0, -0.17, -0.12, Math.PI / 2); // air tank
-    part(windGun, new THREE.TorusGeometry(0.061, 0.01, 8, 18), accent(0x38bdf8), 0, -0.17, -0.22);
-    part(windGun, new THREE.BoxGeometry(0.065, 0.17, 0.085), gripMat, 0, -0.13, 0.16, 0.3);      // grip
-    part(windGun, new THREE.BoxGeometry(0.07, 0.12, 0.24), windDark, 0, -0.01, 0.32, 0.1);       // stock
-    hand(windGun, 0, -0.14, 0.17);
-    hand(windGun, 0, -0.08, -0.34);
-    windGun.position.set(0, 0, 0.1);
-    weaponGroups.push(windGun);
 
     weaponGroups.forEach(function (grp, i) {
       grp.visible = i === 0;
@@ -2487,10 +2460,17 @@
 
   function spawnEnemy(type, atPos) {
     var def = ENEMY_TYPES[type];
+    // 👑 From wave 10 the boss is a bit SMALLER — and it flies: every
+    // few seconds it darts up, down, left or right (see bossFlyDart).
+    var flyingBoss = type === "boss" && wave >= 10;
+    var defUsed = flyingBoss
+      ? Object.assign({}, def, { scale: def.scale * 0.85, height: def.height * 0.85, radius: def.radius * 0.85 })
+      : def;
     var built = buildEnemyMesh(type);
+    built.group.scale.setScalar(defUsed.scale);
     var hpScale = 1 + (wave - 1) * 0.08; // monster health grows gently
     var e = {
-      type: type, def: def, mesh: built.group, parts: built,
+      type: type, def: defUsed, mesh: built.group, parts: built,
       hp: Math.round(def.hp * (type === "boss" ? 1 + (wave / 5 - 1) * 0.35 : hpScale)),
       t: rand(0, Math.PI * 2),
       walkPhase: rand(0, Math.PI * 2),
@@ -2499,13 +2479,14 @@
       growlTimer: rand(1, 4),
       burstTimer: 3.6, minionTimer: 6.5,
       hitFlash: 0, lunge: 0, dead: false,
-      knockX: 0, knockZ: 0,
+      knockX: 0, knockZ: 0, knockY: 0, airY: 0, slamming: false,
+      flyingBoss: flyingBoss, flyTimer: rand(2.4, 3.4),
       // freeze rifle / flamethrower status (see updateEnemyStatus)
       freezeTimer: 0, shatterDmg: 0, iceShell: null,
       burnTimer: 0, burnTick: 0,
       // how wide this monster is for seat collision / aisle routing:
       // the brute and the boss only fit the wide aisles (see navigation)
-      navR: type === "boss" ? 0.82 : type === "brute" ? 0.6
+      navR: type === "boss" ? (flyingBoss ? 0.7 : 0.82) : type === "brute" ? 0.6
         : type === "spitter" ? 0.38 : type === "speeder" ? 0.33 : 0.36,
       path: null, pathFor: null, repathT: Math.random() * 0.4,
       emerge: 1, emergeFrom: null, emergeTo: null
@@ -2521,7 +2502,7 @@
       e.emergeFrom = new THREE.Vector3(sx, type === "boss" ? 4.6 : rand(3.1, 4.6), ROOM.zFront + 0.55);
       e.emergeTo = new THREE.Vector3(sx, tierTopAt(-15.5), -15.5);
       built.group.position.copy(e.emergeFrom);
-      built.group.scale.setScalar(def.scale * 0.22);
+      built.group.scale.setScalar(defUsed.scale * 0.22);
       spawnPortal(e.emergeFrom.clone(), 0xef4444, type === "boss" || type === "brute");
       spawnBurst(e.emergeFrom, 0xef4444, type === "boss" ? 70 : 26, 3.4, 0.8, 1.6, 0);
       if (type === "boss") sfx.roar();
@@ -2626,9 +2607,9 @@
                       (34 dmg, then 24/17/12, ~1.8/sec)
        להביור       — burns everybody close to you, short range only
                       (12 dmg per flame tick, ~7/sec — slower, stronger)
-       תותח רוח     — a cone of wind that blows every monster in front
-                      of you back toward the screen (18 dmg, ~1.2/sec,
-                      huge knockback; the boss and brutes are heavier)
+       (תותח רוח is not a weapon anymore — it is a superpower now,
+        bought per use in the shop: one huge gust that blows ALL
+        the monsters back a long way. See POWER_TYPES.)
      And the two swapped specials:
        להביור       — money can't buy it: only from the lucky wheel
                       (5%), owned for good once won
@@ -2646,8 +2627,7 @@
     { id: "freeze",  name: "רובה הקפאה", dmg: 12, interval: 0.5,  mag: 10, reload: 1.7, pellets: 1, spread: 0.006, kick: 0.35, recoil: 0.008, tracer: 0x67e8f9 },
     { id: "lightning", name: "רובה ברק", dmg: 34, interval: 0.55, mag: 10, reload: 1.7, pellets: 1, spread: 0.004, kick: 0.5,  recoil: 0.012, tracer: 0xfde047 },
     { id: "flamethrower", name: "להביור", dmg: 12, interval: 0.14, mag: 90, reload: 2.2, pellets: 1, spread: 0,     kick: 0.08, recoil: 0.001, tracer: 0xfb923c, range: 7.5 },
-    { id: "rpg",     name: "RPG",    dmg: 130, interval: 1.6, mag: 3,  reload: 2.6, pellets: 1, spread: 0.003, kick: 1.3,  recoil: 0.03,  tracer: 0xa855f7, knock: 3.2, splash: 3.8 },
-    { id: "windCannon", name: "תותח רוח", dmg: 18, interval: 0.85, mag: 6, reload: 1.9, pellets: 1, spread: 0, kick: 0.9, recoil: 0.02, tracer: 0xa5f3fc, knock: 26, range: 16 }
+    { id: "rpg",     name: "RPG",    dmg: 130, interval: 1.6, mag: 3,  reload: 2.6, pellets: 1, spread: 0.003, kick: 1.3,  recoil: 0.03,  tracer: 0xa855f7, knock: 3.2, splash: 3.8 }
   ];
   function curWeapon() { return WEAPONS[currentWeapon]; }
   // "נזק 8 לכל כדור · 25 יריות בשנייה" — shown in the shop and on equip,
@@ -2663,7 +2643,6 @@
     else if (w.id === "lightning") dmgText = "נזק " + w.dmg + " וקופץ לעוד 3 מפלצות";
     else if (w.id === "flamethrower") dmgText = "נזק " + w.dmg + " לכל להבה · טווח קצר";
     else if (w.id === "rpg") dmgText = "נזק " + w.dmg + " בפיצוץ גדול";
-    else if (w.id === "windCannon") dmgText = "נזק " + w.dmg + " ומעיף מפלצות אחורה למסך";
     return dmgText + " · " + rateText + " יריות בשנייה";
   }
 
@@ -2674,7 +2653,7 @@
   var savedProfile = window.__kobiInitialSave || null;
   var score = 0, best = savedProfile ? savedProfile.best : 0, wave = 1, kills = 0;
   var coins = savedProfile ? savedProfile.coins : 150; // wallet for the lucky wheel; saved on the server
-  var DAILY_REWARD = 20; // ₪, claimable once per calendar day from the home screen
+  var DAILY_REWARD = 100; // ₪, claimable once per calendar day from the home screen
   var dailyClaimedOn = savedProfile ? savedProfile.dailyClaimedOn : null; // local date key of the last claim, saved on the server
   var leaderboard = savedProfile ? savedProfile.leaderboard.slice() : []; // top finished runs {score, wave, kills}, best first, max 5
   // Shop inventory, saved on the server: bought weapons are owned for
@@ -2693,12 +2672,14 @@
   // (nobody can take your health), invisibility (the monsters can't
   // see you, so they just stand in place and do nothing), +חיים (the
   // מגן bar gains 50 health, up to 100, and only once per game) and
-  // טלפורטציה (teleport to a room corner).
+  // טלפורטציה (teleport to a room corner) and תותח רוח (one huge
+  // gust that blows ALL the monsters back a long way).
   var powers = {
     shield: savedInventory && savedInventory.powers ? savedInventory.powers.shield : 0,
     invisible: savedInventory && savedInventory.powers ? savedInventory.powers.invisible : 0,
     plusLife: savedInventory && savedInventory.powers ? (savedInventory.powers.plusLife || 0) : 0,
-    teleport: savedInventory && savedInventory.powers ? (savedInventory.powers.teleport || 0) : 0
+    teleport: savedInventory && savedInventory.powers ? (savedInventory.powers.teleport || 0) : 0,
+    wind: savedInventory && savedInventory.powers ? (savedInventory.powers.wind || 0) : 0
   };
   // 👷 Workers unlock forever once the player reaches wave 10.
   var workersUnlocked = !!(savedInventory && savedInventory.workersUnlocked);
@@ -2762,7 +2743,7 @@
     $("bombBtn").textContent = selBomb.icon + " ×" + bombs[selectedBomb];
     // One superpower button for both powers: it shows the running timer
     // while a power is on, otherwise how many powers you have in total.
-    var powerTotal = powers.shield + powers.invisible + powers.plusLife + powers.teleport;
+    var powerTotal = powers.shield + powers.invisible + powers.plusLife + powers.teleport + powers.wind;
     var activePowers = [];
     if (shieldTimer > 0) activePowers.push("🛡️" + Math.ceil(shieldTimer));
     if (invisibleTimer > 0) activePowers.push("👻" + Math.ceil(invisibleTimer));
@@ -2782,6 +2763,8 @@
     $("powerOptPlusLife").disabled = powers.plusLife <= 0 || plusLifeUsed;
     $("powerOptTeleport").textContent = "🌀 טלפורטציה ×" + powers.teleport;
     $("powerOptTeleport").disabled = powers.teleport <= 0;
+    $("powerOptWind").textContent = "💨 תותח רוח ×" + powers.wind;
+    $("powerOptWind").disabled = powers.wind <= 0;
     if (state !== "playing" || powerTotal <= 0) $("powerMenu").classList.remove("show");
     $("invisibleVignette").style.opacity = invisibleTimer > 0 && state === "playing" ? "1" : "0";
     crosshair.style.display = state === "playing" ? "block" : "none";
@@ -2895,7 +2878,7 @@
       // time. The boss comes ALONE: no other monsters in a boss wave.
       spawnQueue = 0;
       spawnEnemy("boss");
-      showBanner(n === 5 ? "👑 בוס בגל 5! 👑" : "👑 הבוס חזר — גל " + n + "!");
+      showBanner(n === 5 ? "👑 בוס בגל 5! 👑" : n === 10 ? "👑 הבוס חזר — קטן יותר ועף לכל הכיוונים!" : "👑 הבוס חזר — גל " + n + "!");
       sfx.alarm();
     } else {
       spawnQueue = 5 + Math.ceil(n * 1.5); // fewer monsters per wave
@@ -3180,45 +3163,89 @@
       damageEnemy(e, w.dmg, c, false);
     });
   }
-  /* 💨 תותח רוח: a cone of wind — every monster in front of you is
-     blown back toward the screen (away from you, over the seats; see
-     the blown-monster handling in updateEnemies). A little damage,
-     a LOT of push; the boss and the brutes are heavier. */
-  function shootWind(w) {
-    camera.getWorldDirection(_rayDir);
-    var origin = camera.position;
-    // the visible gust: pale streaks streaming out of the bell
-    for (var i = 0; i < 16; i++) {
-      var dist = rand(1.0, w.range * 0.85);
-      var p = _muzzleWorld.clone().addScaledVector(_rayDir, dist);
-      var spreadAmt = dist * 0.2;
-      p.x += rand(-spreadAmt, spreadAmt);
-      p.y += rand(-spreadAmt, spreadAmt) * 0.7;
-      p.z += rand(-spreadAmt, spreadAmt);
-      var col = i % 3 === 0 ? 0xffffff : i % 3 === 1 ? 0xa5f3fc : 0x7dd3fc;
-      spawnBurst(p, col, 2, 1.2, 0.42, 0.4, 0.1);
+  /* 💨 תותח רוח is a SUPERPOWER now (bought per use in the shop, not
+     a weapon): one huge gust that blows ALL the monsters back a long
+     way — away from you, up into the air and over the seats. The
+     brute and the wave-5 boss are heavier, so they fly less far. The
+     wave-10+ boss is smaller and flies by itself: the gust sends it
+     darting up, down, left or right (see bossFlyDart). */
+  function blastWind() {
+    // the visible gust: a ring of pale streaks bursting out around you
+    for (var i = 0; i < 42; i++) {
+      var a = (i / 42) * Math.PI * 2;
+      var p = camera.position.clone().add(new THREE.Vector3(Math.cos(a) * 0.9, rand(-0.5, 0.6), Math.sin(a) * 0.9));
+      spawnBurst(p, i % 3 === 0 ? 0xffffff : i % 3 === 1 ? 0xa5f3fc : 0x7dd3fc, 2, 6.5, 0.55, 0.4, 0.1);
     }
-    // push along the aim, flattened — back toward the screen
-    var pushX = _rayDir.x, pushZ = _rayDir.z;
-    var pushLen = Math.hypot(pushX, pushZ);
-    if (pushLen < 0.001) { pushX = 0; pushZ = -1; pushLen = 1; }
-    pushX /= pushLen; pushZ /= pushLen;
     var snapshot = enemies.slice();
     snapshot.forEach(function (e) {
-      if (e.dead || e.emerge < 0.55) return;
-      var c = enemyCenter(e);
-      _toEnemy.copy(c).sub(origin);
-      var dist = _toEnemy.length();
-      if (dist > w.range + e.def.radius) return;
-      var cos = dist > 0.001 ? _toEnemy.dot(_rayDir) / dist : 1;
-      if (cos < (dist < 2.5 ? 0.3 : 0.88)) return;
-      var falloff = 1 - 0.45 * clamp(dist / w.range, 0, 1);
-      var mass = e.type === "boss" ? 0.35 : e.type === "brute" ? 0.6 : 1;
-      e.knockX += pushX * w.knock * falloff * mass;
-      e.knockZ += pushZ * w.knock * falloff * mass;
-      spawnBurst(c, 0xa5f3fc, 8, 2.2, 0.4, 1, 0.3);
-      damageEnemy(e, w.dmg, c, false);
+      if (e.dead) return;
+      spawnBurst(enemyCenter(e), 0xa5f3fc, 14, 3.2, 0.5, 1, 0.3);
+      e.attackTimer = Math.max(e.attackTimer, 0.8);
+      e.fireTimer = Math.max(e.fireTimer, 1.0);
+      e.burstTimer = Math.max(e.burstTimer, 1.2);
+      if (e.flyingBoss) {
+        bossFlyDart(e, true); // the flying boss darts up/down/left/right
+        return;
+      }
+      // straight back, away from you — a LONG way
+      var dx = e.mesh.position.x - playerPos.x;
+      var dz = e.mesh.position.z - playerPos.z;
+      var d = Math.hypot(dx, dz);
+      if (d < 0.01) { dx = 0; dz = -1; d = 1; }
+      var mass = e.type === "boss" ? 0.55 : e.type === "brute" ? 0.75 : 1;
+      e.knockX += (dx / d) * 52 * mass;
+      e.knockZ += (dz / d) * 52 * mass;
+      e.knockY = Math.max(e.knockY, 7.5 * mass + 1);
+      e.airY = Math.max(e.airY, 0.02);
+      e.slamming = false;
     });
+  }
+  /* 👑 The wave-10+ boss flies: it darts UP, DOWN, LEFT or RIGHT —
+     on its own every few seconds, and extra hard when the wind
+     superpower catches it. Left/right are from where you are looking. */
+  function bossFlyDart(e, fromWind) {
+    var dirs = ["up", "down", "left", "right"];
+    var dir = dirs[Math.floor(Math.random() * dirs.length)];
+    var rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
+    if (dir === "up") {
+      e.knockY = fromWind ? 13.5 : 11.5;
+      e.slamming = false;
+    } else if (dir === "down") {
+      // already in the air: slam straight down; on the ground: hop up
+      // and come crashing down
+      e.knockY = e.airY > 0.4 ? (fromWind ? -19 : -16) : 8.5;
+      e.slamming = true;
+    } else {
+      var side = dir === "right" ? 1 : -1;
+      var push = fromWind ? 38 : 26;
+      e.knockX += rightX * side * push;
+      e.knockZ += rightZ * side * push;
+      e.knockY = Math.max(e.knockY, fromWind ? 8 : 6);
+      e.slamming = false;
+    }
+    e.airY = Math.max(e.airY, 0.02);
+    var arrow = dir === "up" ? "⬆️" : dir === "down" ? "⬇️" : dir === "left" ? "⬅️" : "➡️";
+    addFloater(enemyCenter(e).add(new THREE.Vector3(0, 0.9, 0)), arrow, "#fca5a5");
+    spawnBurst(enemyCenter(e), 0xc084fc, 22, 3, 0.5, 1, 0.3);
+    sfx.wind(false);
+    e.flyTimer = rand(2.8, 4.4);
+  }
+  /* A monster blown by the wind keeps flying even while frozen solid
+     or while you are invisible — those states skip the normal
+     movement in updateEnemies, so the gust carries it here instead. */
+  function applyKnockFlight(e, dt) {
+    var knockSpeed = Math.hypot(e.knockX, e.knockZ);
+    if (knockSpeed <= 0.5 && e.airY <= 0 && e.knockY === 0) return;
+    var pos = e.mesh.position;
+    pos.x = clamp(pos.x + e.knockX * dt, -ROOM.x + 1.0, ROOM.x - 1.0);
+    pos.z = clamp(pos.z + e.knockZ * dt, ROOM.zFront + 1.2, ROOM.zBack - 0.9);
+    if (e.airY > 0 || e.knockY !== 0) {
+      e.knockY -= (e.slamming ? 52 : 22) * dt;
+      e.airY += e.knockY * dt;
+      if (e.airY <= 0) { e.airY = 0; e.knockY = 0; e.slamming = false; }
+    }
+    pos.y = tierTopAt(pos.z) + e.airY +
+      (e.airY <= 0 && knockSpeed > 6 ? Math.min(1.2, knockSpeed * 0.04) : 0);
   }
   function shoot() {
     var w = curWeapon();
@@ -3250,12 +3277,11 @@
       // the special weapons flash in their own colour; the regular guns
       // keep the original warm flash
       var special = w.id === "popcornCannon" || w.id === "freeze" ||
-        w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" ||
-        w.id === "windCannon";
+        w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg";
       muzzleFlash.material.color.setHex(special ? w.tracer : 0xffd27a);
       var fs = rand(0.34, 0.5) * (w.id === "shotgun" ? 1.5 : w.id === "ak47" ? 1.2
         : w.id === "popcornCannon" ? 1.7 : w.id === "flamethrower" ? 1.35 : w.id === "rpg" ? 1.9
-        : w.id === "windCannon" ? 1.6 : 1);
+        : 1);
       muzzleFlash.scale.set(fs, fs, 1);
       muzzleLight.intensity = w.id === "shotgun" ? 40 : 26;
       muzzleLight.color.setHex(special ? w.tracer : 0xffb35c);
@@ -3264,7 +3290,7 @@
     muzzle.getWorldPosition(_muzzleWorld);
     var origin = camera.position;
     // the special weapons don't fire pellets like the regular guns
-    if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" || w.id === "windCannon") {
+    if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg") {
       if (w.id === "popcornCannon" || w.id === "rpg") {
         camera.getWorldDirection(_rayDir);
         _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
@@ -3275,8 +3301,6 @@
         else launchPopcorn(_rayDir.clone(), w);
       } else if (w.id === "lightning") {
         shootLightning(w);
-      } else if (w.id === "windCannon") {
-        shootWind(w);
       } else {
         shootFlame(w);
       }
@@ -3870,7 +3894,9 @@
           nothing until it wears off.
        💙 +חיים — the מגן (light-blue bar) gains 50 more health, up to
           100 at most, and it works only once per game.
-       🌀 טלפורטציה — teleport straight to a corner of the room. */
+       🌀 טלפורטציה — teleport straight to a corner of the room.
+       💨 תותח רוח — one huge gust that blows ALL the monsters back
+          a long way (the wave-10+ boss darts up/down/left/right). */
   var POWER_TYPES = [
     { id: "shield",    name: "מגן כוח",    icon: "🛡️", price: 250, duration: 15,
       desc: "Force Field! אף מפלצת לא יכולה להוריד לך חיים למשך 15 שניות" },
@@ -3879,7 +3905,9 @@
     { id: "plusLife",  name: "+חיים",      icon: "💙", price: 150, duration: 0,
       desc: "מוסיף למגן (הקו התכלת) עוד 50 חיים — עד 100, ורק פעם אחת בכל משחק" },
     { id: "teleport",  name: "טלפורטציה",  icon: "🌀", price: 200, duration: 0,
-      desc: "משגר אותך מיד לפינה של החדר — בריחה מהירה מהמפלצות!" }
+      desc: "משגר אותך מיד לפינה של החדר — בריחה מהירה מהמפלצות!" },
+    { id: "wind",      name: "תותח רוח",   icon: "💨", price: 1270, duration: 0,
+      desc: "משב רוח ענק שמעיף אחורה בהרבה את כל המפלצות — כולל הבוס!" }
   ];
   function powerDef(id) {
     for (var i = 0; i < POWER_TYPES.length; i++) if (POWER_TYPES[i].id === id) return POWER_TYPES[i];
@@ -3905,8 +3933,17 @@
       showWeaponToast("💙 +חיים כבר שומש במשחק הזה — אפשר רק פעם אחת בכל משחק");
       return;
     }
+    if (id === "wind" && enemies.length === 0) {
+      // no monsters to blow away — don't waste the superpower
+      sfx.deny();
+      showWeaponToast("💨 אין מפלצות להעיף עכשיו!");
+      return;
+    }
     powers[id]--;
-    if (id === "plusLife") {
+    if (id === "wind") {
+      blastWind();
+      showWeaponToast("💨 תותח רוח! כל המפלצות עפו אחורה!");
+    } else if (id === "plusLife") {
       // 💙 +חיים: the מגן (light-blue bar) gains 50 more health, but
       // never past 100 — and only once per game (see plusLifeUsed).
       plusLifeUsed = true;
@@ -3941,6 +3978,9 @@
     }
     if (id === "teleport") {
       sfx.teleport();
+    } else if (id === "wind") {
+      sfx.wind(true);
+      if (!reducedMotion) shake = Math.max(shake, 0.25);
     } else {
       sfx.power();
       var center = camera.position.clone();
@@ -3958,6 +3998,7 @@
     if (invisibleTimer <= 0 && powers.invisible > 0) avail.push("invisible");
     if (powers.plusLife > 0 && !plusLifeUsed) avail.push("plusLife");
     if (powers.teleport > 0) avail.push("teleport");
+    if (powers.wind > 0) avail.push("wind");
     if (avail.length === 1) {
       $("powerMenu").classList.remove("show");
       usePower(avail[0]);
@@ -3987,7 +4028,7 @@
       weapons: WEAPONS.filter(function (w, i) { return i > 0 && owned[i]; })
         .map(function (w) { return w.id; }),
       bombs: { small: bombs.small, medium: bombs.medium, big: bombs.big },
-      powers: { shield: powers.shield, invisible: powers.invisible, plusLife: powers.plusLife, teleport: powers.teleport },
+      powers: { shield: powers.shield, invisible: powers.invisible, plusLife: powers.plusLife, teleport: powers.teleport, wind: powers.wind },
       workers: workers.map(function (w) { return { type: w.type, hp: Math.ceil(w.hp) }; }),
       workersUnlocked: workersUnlocked
     };
@@ -3999,7 +4040,7 @@
     });
     bombs = { small: inv.bombs.small, medium: inv.bombs.medium, big: inv.bombs.big };
     if (inv.powers) {
-      powers = { shield: inv.powers.shield, invisible: inv.powers.invisible, plusLife: inv.powers.plusLife || 0, teleport: inv.powers.teleport || 0 };
+      powers = { shield: inv.powers.shield, invisible: inv.powers.invisible, plusLife: inv.powers.plusLife || 0, teleport: inv.powers.teleport || 0, wind: inv.powers.wind || 0 };
     }
     workersUnlocked = !!inv.workersUnlocked;
     syncWorkers(inv.workers || []);
@@ -4394,6 +4435,7 @@
          monster can't move or attack until the ice shatters */
       if (updateEnemyStatus(e, dt)) {
         if (e.dead) continue;
+        applyKnockFlight(e, dt); // the wind still carries a frozen monster
         e.knockX *= Math.max(0, 1 - dt * 5.5);
         e.knockZ *= Math.max(0, 1 - dt * 5.5);
         e.lunge = Math.max(0, e.lunge - dt * 2.4);
@@ -4437,6 +4479,7 @@
         e.knockX *= Math.max(0, 1 - dt * 5.5);
         e.knockZ *= Math.max(0, 1 - dt * 5.5);
         e.lunge = Math.max(0, e.lunge - dt * 2.4);
+        applyKnockFlight(e, dt); // the wind still blows it away
         // hold the attack clocks so nothing fires the instant you reappear
         e.attackTimer = Math.max(e.attackTimer, 0.35);
         e.fireTimer = Math.max(e.fireTimer, 0.6);
@@ -4497,6 +4540,13 @@
       // monsters walk slower than before (×0.7, gentler wave speedup)
       var speedNow = e.def.speed * 0.7 * (1 + Math.min(0.25, (wave - 1) * 0.02));
 
+      // 👑 the wave-10+ boss FLIES: every few seconds it darts up,
+      // down, left or right
+      if (e.flyingBoss) {
+        e.flyTimer -= dt;
+        if (e.flyTimer <= 0) bossFlyDart(e, false);
+      }
+
       /* route through the aisles / legroom strips, never through seats */
       var moveX = 0, moveZ = 0;
       if (approach > 0) {
@@ -4555,9 +4605,29 @@
       e.knockZ *= Math.max(0, 1 - dt * 5.5);
       pos.x = clamp(pos.x, -ROOM.x + 1.0, ROOM.x - 1.0);
       pos.z = clamp(pos.z, ROOM.zFront + 1.2, ROOM.zBack - 0.9);
-      // climb the tiered rows toward the player (lifted while blown)
-      var floorY = tierTopAt(pos.z) + (blown ? Math.min(1.5, knockSpeed * 0.06) : 0);
-      pos.y += (floorY - pos.y) * Math.min(1, dt * 6.5);
+      // climb the tiered rows toward the player (lifted while blown);
+      // a monster launched into the air flies an arc and lands again
+      var baseFloorY = tierTopAt(pos.z);
+      if (e.airY > 0 || e.knockY !== 0) {
+        e.knockY -= (e.slamming ? 52 : 22) * dt;
+        e.airY += e.knockY * dt;
+        if (e.airY <= 0) {
+          e.airY = 0;
+          if (e.slamming) {
+            // 💥 the boss crashes down
+            var dustPos = pos.clone(); dustPos.y = baseFloorY + 0.3;
+            spawnBurst(dustPos, e.def.color, 30, 3.4, 0.7, 3.5, 0.3);
+            if (!reducedMotion) shake = Math.max(shake, 0.35);
+            sfx.boom(false);
+          }
+          e.knockY = 0;
+          e.slamming = false;
+        }
+        pos.y = baseFloorY + e.airY;
+      } else {
+        var floorY = baseFloorY + (blown ? Math.min(1.5, knockSpeed * 0.06) : 0);
+        pos.y += (floorY - pos.y) * Math.min(1, dt * 6.5);
+      }
       e.mesh.rotation.y = Math.atan2(targetX - pos.x, targetZ - pos.z);
 
       /* walk cycle + attack lunge (legs move only when it really moves) */
@@ -4581,7 +4651,7 @@
       parts.head.rotation.y = Math.sin(e.t * 1.7) * 0.15;
       parts.head.rotation.x = Math.sin(e.t * 2.3) * 0.05 + lungeAmt * 0.35;
       if (parts.wings) {
-        var flap = Math.sin(e.t * 3.1) * 0.3;
+        var flap = Math.sin(e.t * (e.airY > 0.15 ? 9 : 3.1)) * (e.airY > 0.15 ? 0.55 : 0.3);
         parts.wings[0].rotation.z = 0.2 + flap;
         parts.wings[1].rotation.z = -0.2 - flap;
       }
@@ -4607,7 +4677,7 @@
           enemyShoot(e, 0, 0.85, targetWorker);
           e.fireTimer = Math.max(1.5, rand(2.1, 3.0) - wave * 0.06);
         }
-      } else if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && clearToPlayer && knockSpeed <= 6) {
+      } else if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && clearToPlayer && knockSpeed <= 6 && e.airY < 0.6) {
         // (a monster flying backward from the wind cannon can't hit you)
         e.attackTimer = e.type === "boss" ? 1.15 : 0.95;
         e.lunge = 1;
@@ -4967,6 +5037,7 @@
     if (ev.code === "KeyV" && state === "playing") { ensureAudio(); usePower("invisible"); return; }
     if (ev.code === "KeyH" && state === "playing") { ensureAudio(); usePower("plusLife"); return; }
     if (ev.code === "KeyT" && state === "playing") { ensureAudio(); usePower("teleport"); return; }
+    if (ev.code === "KeyX" && state === "playing") { ensureAudio(); usePower("wind"); return; }
     if (KEYMAP[ev.code]) { keys[KEYMAP[ev.code]] = true; ev.preventDefault(); }
     else if (ev.code === "Space") {
       ev.preventDefault();
@@ -5416,7 +5487,6 @@
     { idx: 5, icon: "🔥", price: 950, desc: "הכדור הכי חזק, מהיר וחודר מפלצות" },
     { idx: 6, icon: "🍿", price: 1100, desc: "יורה פופקורן ענק שמתפוצץ ופוגע בכמה מפלצות ביחד" },
     { idx: 7, icon: "❄️", price: 1250, desc: "מקפיא מפלצת לכמה שניות — ואז היא נשברת" },
-    { idx: 11, icon: "💨", price: 1270, desc: "מעיף את כל המפלצות שלפניך אחורה, לתוך המסך!" },
     { idx: 8, icon: "🌩️", price: 1400, desc: "הברק פוגע במפלצת וקופץ למפלצות קרובות" },
     { idx: 10, icon: "🚀", price: 5000, desc: "רקטה שמתפוצצת ופוגעת בכמה מפלצות ביחד" }
   ];
@@ -5704,6 +5774,9 @@
   });
   $("powerOptTeleport").addEventListener("click", function () {
     ensureAudio(); $("powerMenu").classList.remove("show"); usePower("teleport");
+  });
+  $("powerOptWind").addEventListener("click", function () {
+    ensureAudio(); $("powerMenu").classList.remove("show"); usePower("wind");
   });
   $("shopTabWeapons").addEventListener("click", function () { shopCategory = "weapons"; updateShopUI(); });
   $("shopTabBombs").addEventListener("click", function () { shopCategory = "bombs"; updateShopUI(); });
