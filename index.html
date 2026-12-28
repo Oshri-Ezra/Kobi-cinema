@@ -212,11 +212,11 @@
   body.touch.playing #touchUI { display: block; }
   .legend[hidden] { display: none; }
   #joyBase {
-    position: absolute; left: 20px; bottom: 118px; z-index: 8; width: 124px; height: 124px; border-radius: 50%;
+    position: absolute; left: 16px; bottom: 102px; z-index: 8; width: 150px; height: 150px; border-radius: 50%;
     background: rgba(12,7,12,.4); border: 1.5px solid rgba(232,195,122,.5); touch-action: none;
   }
   #joyKnob {
-    position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%;
+    position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, rgba(255,247,232,.95), rgba(216,164,65,.85));
     transform: translate(-50%, -50%); box-shadow: 0 4px 14px rgba(0,0,0,.5); pointer-events: none;
   }
@@ -630,11 +630,11 @@
     .board-list li:nth-child(n+4) { display: none; }
     /* touch controls hug the corners so thumbs reach them lying down */
     #joyBase {
-      width: 98px; height: 98px;
+      width: 120px; height: 120px;
       left: max(16px, env(safe-area-inset-left, 0px));
       bottom: max(14px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     }
-    #joyKnob { width: 44px; height: 44px; }
+    #joyKnob { width: 54px; height: 54px; }
     /* The whole right thumb cluster anchors to the same safe-area corner:
        in Safari landscape the notch inset pushes the fire button inward,
        and jump/reload used to stay put and get squeezed onto it. Anchoring
@@ -1581,7 +1581,7 @@
   }
   function rowZ(i) { return ROW_Z0 + i * ROW_DZ; }
 
-  var seatColliders = []; // {minX,maxX,minZ,maxZ}
+  var seatColliders = []; // {minX,maxX,minZ,maxZ,topY} — topY = cushion top you can stand on 💺
   var sconceLights = [];
   var beamMat = null, beamDust = null;
 
@@ -1749,7 +1749,7 @@
       // stays walkable — you can shuffle along a row between the seats,
       // slip through a cross-aisle, or use the side aisles.
       [[1.22, 5.08], [6.62, 9.23], [-5.08, -1.22], [-9.23, -6.62]].forEach(function (block) {
-        seatColliders.push({ minX: block[0], maxX: block[1], minZ: z - 0.46, maxZ: z + 0.58 });
+        seatColliders.push({ minX: block[0], maxX: block[1], minZ: z - 0.46, maxZ: z + 0.58, topY: baseY + 0.66 });
       });
       for (var s = 0; s < seatXs.length; s++) {
         var x = seatXs[s];
@@ -3110,25 +3110,62 @@
     c.y += e.def.height * 0.55;
     return c;
   }
-  // Every monster a ray passes through, nearest first (same test the
-  // regular guns use inline in shoot()).
+  /* 🎯 HEADSHOT: every monster a ray passes through, nearest first.
+     Two spheres are tested — the body, and the head sitting on top of
+     it (the skull's centre is at ~98% of the monster's height, well
+     above the body sphere, so aiming at the head used to miss
+     entirely). A ray through the head sphere is a crit: HEADSHOT_MULT
+     times the damage. The head radius is a touch generous so a shot
+     at the visible skull (which bobs as it walks) always counts. */
+  var HEADSHOT_MULT = 2.5;
+  var lastHeadshotAt = -9;
   function raycastEnemies(origin, dir) {
     var hits = [];
     for (var i = 0; i < enemies.length; i++) {
       var e = enemies[i];
       if (e.dead || e.emerge < 0.55) continue;
+      // body sphere
       _center.copy(e.mesh.position);
       _center.y += e.def.height * 0.55;
       _toEnemy.copy(_center).sub(origin);
-      var t = _toEnemy.dot(dir);
-      if (t < 0.4 || t > 70) continue;
-      _hitPoint.copy(origin).addScaledVector(dir, t);
-      if (_hitPoint.distanceTo(_center) < e.def.radius) {
-        hits.push({ e: e, t: t, crit: (_hitPoint.y - e.mesh.position.y) > e.def.height * 0.74, point: _hitPoint.clone() });
+      var tBody = _toEnemy.dot(dir);
+      var bodyHit = false, bodyPoint = null;
+      if (tBody >= 0.4 && tBody <= 70) {
+        _hitPoint.copy(origin).addScaledVector(dir, tBody);
+        if (_hitPoint.distanceTo(_center) < e.def.radius) {
+          bodyHit = true;
+          bodyPoint = _hitPoint.clone();
+        }
+      }
+      // head sphere 🎯
+      _center.copy(e.mesh.position);
+      _center.y += e.def.height * 0.98;
+      _toEnemy.copy(_center).sub(origin);
+      var tHead = _toEnemy.dot(dir);
+      var headHit = false, headPoint = null;
+      if (tHead >= 0.4 && tHead <= 70) {
+        _hitPoint.copy(origin).addScaledVector(dir, tHead);
+        if (_hitPoint.distanceTo(_center) < e.def.height * 0.2) {
+          headHit = true;
+          headPoint = _hitPoint.clone();
+        }
+      }
+      if (headHit) {
+        hits.push({ e: e, t: tHead, crit: true, point: headPoint });
+      } else if (bodyHit) {
+        hits.push({ e: e, t: tBody, crit: false, point: bodyPoint });
       }
     }
     hits.sort(function (a, b) { return a.t - b.t; });
     return hits;
+  }
+  // The yellow "🎯 בראש!" pop over a headshot, throttled so a minigun
+  // burst doesn't flood the screen with them.
+  function showHeadshot(hit) {
+    if (time - lastHeadshotAt < 0.6) return;
+    lastHeadshotAt = time;
+    addFloater(hit.point.clone().add(new THREE.Vector3(0, 0.45, 0)),
+      "🎯 בראש! ×" + HEADSHOT_MULT, "#fde047");
   }
   // Where a ray that hit nobody ends: the screen / walls, so the tracer
   // (or the popcorn) stops somewhere believable.
@@ -3299,7 +3336,10 @@
       var c = enemyCenter(current);
       spawnLightningBolt(from, c);
       touched.push(current);
-      damageEnemy(current, chainDmg[step], c, false);
+      // 🎯 a bolt aimed at the head hits the first monster harder
+      var headshot = step === 0 && hits[0].crit;
+      if (headshot) showHeadshot(hits[0]);
+      damageEnemy(current, chainDmg[step] * (headshot ? HEADSHOT_MULT : 1), c, headshot);
       from = c;
       // next jump: nearest untouched monster within reach
       var next = null, nextDist = 4.4;
@@ -3502,22 +3542,9 @@
       _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
       _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
       _rayDir.normalize();
-      // collect every monster this pellet passes through (AK pierces)
-      var hits = [];
-      for (var i = 0; i < enemies.length; i++) {
-        var e = enemies[i];
-        if (e.dead || e.emerge < 0.55) continue;
-        _center.copy(e.mesh.position);
-        _center.y += e.def.height * 0.55;
-        _toEnemy.copy(_center).sub(origin);
-        var t = _toEnemy.dot(_rayDir);
-        if (t < 0.4 || t > 70) continue;
-        _hitPoint.copy(origin).addScaledVector(_rayDir, t);
-        if (_hitPoint.distanceTo(_center) < e.def.radius) {
-          hits.push({ e: e, t: t, crit: (_hitPoint.y - e.mesh.position.y) > e.def.height * 0.74, point: _hitPoint.clone() });
-        }
-      }
-      hits.sort(function (a, b) { return a.t - b.t; });
+      // collect every monster this pellet passes through (AK pierces);
+      // a pellet through the head sphere is a 🎯 headshot (crit)
+      var hits = raycastEnemies(origin, _rayDir);
       var maxHits = w.pierce || 1;
       var end;
       if (hits.length) {
@@ -3546,7 +3573,9 @@
           hit.e.knockX += _rayDir.x * w.knock;
           hit.e.knockZ += _rayDir.z * w.knock;
         }
-        damageEnemy(hit.e, w.dmg * (hit.crit ? 1.7 : 1), hit.point, hit.crit);
+        // 🎯 headshot: HEADSHOT_MULT times the damage
+        if (hit.crit) showHeadshot(hit);
+        damageEnemy(hit.e, w.dmg * (hit.crit ? HEADSHOT_MULT : 1), hit.point, hit.crit);
         // ❄️ רובה הקפאה: whoever it hits freezes solid, then shatters
         if (w.id === "freeze" && !hit.e.dead) freezeEnemy(hit.e);
       }
@@ -4546,12 +4575,28 @@
   }
 
   /* ---------------- Player movement ---------------- */
+  /* 💺 The surface under your feet: the tier floor — or the top of a
+     chair cushion when you're up at cushion height over a seat block,
+     so you can jump onto the chairs and stand on them. The 0.22
+     tolerance is a little climb assist: a jump that nearly clears the
+     cushion still lands on it instead of sliding off. */
+  function surfaceYAt(x, z) {
+    var y = tierTopAt(z);
+    for (var i = 0; i < seatColliders.length; i++) {
+      var c = seatColliders[i];
+      if (x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ &&
+          playerPos.y >= c.topY - 0.22 && c.topY > y) y = c.topY;
+    }
+    return y;
+  }
   function collidePlayer() {
     playerPos.x = clamp(playerPos.x, -ROOM.x + 0.65, ROOM.x - 0.65);
     playerPos.z = clamp(playerPos.z, ROOM.zFront + 1.5, ROOM.zBack - 0.8);
     var r = 0.33; // slim enough to shuffle between seat rows
     for (var i = 0; i < seatColliders.length; i++) {
       var c = seatColliders[i];
+      // 💺 up at cushion height you're ON the chairs, not bumping into them
+      if (playerPos.y >= c.topY - 0.22) continue;
       if (playerPos.x > c.minX - r && playerPos.x < c.maxX + r &&
           playerPos.z > c.minZ - r && playerPos.z < c.maxZ + r) {
         var pushLeft = (playerPos.x + r) - c.minX;
@@ -4590,13 +4635,24 @@
     collidePlayer();
     playerPos.z += playerVel.z * dt;
     collidePlayer();
-    var floorY = tierTopAt(playerPos.z);
-    playerPos.y += (floorY - playerPos.y) * Math.min(1, dt * 9);
+    /* Vertical: playerPos.y is your feet. On the ground it eases over
+       the tier steps (and onto a chair cushion 💺); walking off a
+       chair edge drops you into a fall; in the air gravity pulls you
+       down onto whatever surface is under you — floor or cushion. */
+    var floorY = surfaceYAt(playerPos.x, playerPos.z);
+    if (grounded) {
+      if (floorY < playerPos.y - 0.45) { grounded = false; jumpVel = 0; } // stepped off a chair
+      else playerPos.y += (floorY - playerPos.y) * Math.min(1, dt * 9);
+    }
     if (!grounded) {
       jumpVel -= 15.5 * dt;
-      jumpY += jumpVel * dt;
-      if (jumpY <= 0) { jumpY = 0; jumpVel = 0; grounded = true; }
+      playerPos.y += jumpVel * dt;
+      floorY = surfaceYAt(playerPos.x, playerPos.z);
+      if (jumpVel <= 0 && playerPos.y <= floorY) {
+        playerPos.y = floorY; jumpVel = 0; grounded = true;
+      }
     }
+    jumpY = 0; // feet height lives in playerPos.y now
     var hSpeed = Math.hypot(playerVel.x, playerVel.z);
     if (grounded && hSpeed > 0.6 && !reducedMotion) bobPhase += dt * hSpeed * 1.55;
     var bobY = Math.sin(bobPhase * 2) * 0.032 * clamp(hSpeed / 5, 0, 1);
