@@ -149,6 +149,27 @@
   .power-opt:active { transform: scale(.95); }
   .power-opt:disabled { opacity: .45; cursor: default; }
   body.touch #powerMenu { left: 72px; bottom: 332px; }
+  /* 👷 Worker summon button: bought workers wait off-stage and only
+     come into the cinema when you press this (a chooser pops up when
+     more than one kind is waiting, like the superpower button). */
+  #workerBtn {
+    position: absolute; right: 14px; bottom: 160px; z-index: 8; padding: 5px 13px;
+    font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer;
+    color: #dcfce7; border-color: rgba(134,239,172,.75); touch-action: none;
+    text-align: center; line-height: 1.2;
+  }
+  #workerBtn:active, #workerBtn.held { transform: scale(.95); }
+  #workerMenu {
+    position: absolute; right: 14px; bottom: 204px; z-index: 9;
+    display: none; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  #workerMenu.show { display: flex; }
+  body.touch #workerBtn {
+    right: 40px; bottom: 302px; width: 62px; height: 62px; padding: 2px;
+    border-radius: 50%; font-size: 12px;
+    background: rgba(12,7,12,.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  body.touch #workerMenu { right: 40px; bottom: 374px; }
 
   #waveBanner { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; pointer-events: none; opacity: 0; }
   #waveBanner span {
@@ -634,6 +655,8 @@
     #swapBtn { width: 54px; height: 54px; font-size: 11.5px; left: 36px; bottom: 124px; }
     body.touch #powerBtn { width: 54px; height: 54px; font-size: 11px; left: 104px; bottom: 124px; }
     body.touch #powerMenu { left: 168px; bottom: 118px; }
+    body.touch #workerBtn { width: 54px; height: 54px; font-size: 11px; left: 172px; right: auto; bottom: 124px; }
+    body.touch #workerMenu { left: 172px; right: auto; bottom: 186px; align-items: flex-start; }
     body.touch #hpBox { top: 54px; left: max(12px, env(safe-area-inset-left, 0px)); width: 152px; padding: 5px 11px 7px; }
     body.touch #hpVal { font-size: 18px; }
     body.touch #bombChip { top: 152px; left: max(12px, env(safe-area-inset-left, 0px)); font-size: 12.5px; padding: 4px 10px; }
@@ -705,6 +728,12 @@
     <button class="power-opt" id="powerOptTeleport" aria-label="הפעל טלפורטציה">🌀 טלפורטציה ×0</button>
     <button class="power-opt" id="powerOptWind" aria-label="הפעל תותח רוח">💨 תותח רוח ×0</button>
   </div>
+  <button id="workerBtn" class="plate" aria-label="זמן פועל">👷 פועל ×0</button>
+  <div id="workerMenu" role="group" aria-label="בחר פועל לזימון">
+    <button class="power-opt" id="workerOptWeak" aria-label="זמן פועל חלש">👷 פועל חלש ×0</button>
+    <button class="power-opt" id="workerOptMahmoud" aria-label="זמן את חמוד מחמוד">💣 חמוד מחמוד ×0</button>
+    <button class="power-opt" id="workerOptSuper" aria-label="זמן פועל־על">🪖 פועל־על ×0</button>
+  </div>
   <div id="rapidChip">★ ירי מהיר</div>
   <div id="ammoBox" class="plate">
     <div class="label" id="weaponName">🍿 פופקורן</div>
@@ -759,10 +788,10 @@
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
-      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>X — 💨 תותח רוח</span><span>רווח — קפיצה</span><span>B — חנות</span><span>U — שידרוגים</span><span>G — גלגל מזל</span>
+      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>X — 💨 תותח רוח</span><span>Y — 👷 זימון פועל</span><span>רווח — קפיצה</span><span>B — חנות</span><span>U — שידרוגים</span><span>G — גלגל מזל</span>
     </div>
     <div class="legend" id="legendTouch" hidden>
-      <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה / תותח רוח</span><span>לחיצה על המטבעות — גלגל מזל</span>
+      <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה / תותח רוח</span><span>👷 פועל — לזמן פועל שמחכה</span><span>לחיצה על המטבעות — גלגל מזל</span>
     </div>
   </div>
 
@@ -2737,6 +2766,12 @@
   };
   // 👷 Workers unlock forever once the player reaches wave 10.
   var workersUnlocked = !!(savedInventory && savedInventory.workersUnlocked);
+  // 👷 Bought workers WAIT off-stage: they never come in on their own
+  // at the start of a game — you summon each one with the 👷 פועל
+  // button whenever you want him. waitingWorkers holds the ones not
+  // summoned yet ({type, hp}); `workers` (below) holds the summoned
+  // ones standing in the cinema. Both together are what gets saved.
+  var waitingWorkers = [];
   /* ⬆️ שידרוגים — permanent upgrades, bought only from the home screen
      and kept forever (saved with the inventory):
        ❤️ חיים   — 3 levels: +5, then +10, then +10 red health
@@ -2872,6 +2907,20 @@
     $("powerOptWind").textContent = "💨 תותח רוח ×" + powers.wind;
     $("powerOptWind").disabled = powers.wind <= 0;
     if (state !== "playing" || powerTotal <= 0) $("powerMenu").classList.remove("show");
+    // 👷 The worker button counts the workers still waiting to be
+    // summoned; the chooser lists each kind. It shows whenever you own
+    // a worker at all (waiting or already in the hall).
+    var waitingTotal = waitingWorkers.length;
+    $("workerBtn").textContent = waitingTotal > 0
+      ? "👷 פועל ×" + waitingTotal : "👷 פועל ✓";
+    WORKER_TYPES.forEach(function (def) {
+      var opt = $(def.id === "weak" ? "workerOptWeak"
+        : def.id === "mahmoud" ? "workerOptMahmoud" : "workerOptSuper");
+      var n = waitingWorkers.filter(function (w) { return w.type === def.id; }).length;
+      opt.textContent = def.icon + " " + def.name + " ×" + n;
+      opt.disabled = n <= 0;
+    });
+    if (state !== "playing" || waitingTotal <= 0) $("workerMenu").classList.remove("show");
     $("invisibleVignette").style.opacity = invisibleTimer > 0 && state === "playing" ? "1" : "0";
     crosshair.style.display = state === "playing" ? "block" : "none";
     var hideHud = state === "menu";
@@ -2886,6 +2935,8 @@
     $("bombBtn").style.display = bombTotal <= 0 ? "none" : "";
     $("powerBtn").style.display =
       hideHud || (powerTotal <= 0 && activePowers.length === 0) ? "none" : "";
+    $("workerBtn").style.display =
+      hideHud || (waitingWorkers.length + workers.length) <= 0 ? "none" : "";
     var stats = document.querySelectorAll("#topBar .stat");
     for (var si = 0; si < stats.length; si++) stats[si].style.display = hudDisplay;
     document.body.classList.toggle("playing", state === "playing");
@@ -3009,6 +3060,7 @@
     $("bossBar").style.display = "none";
   }
   function resetGame() {
+    returnWorkersToWaiting(); // 👷 nobody comes in at the start — summon them
     clearEntities();
     score = 0; kills = 0; hp = maxHp; shieldBarMax = 50; shieldBarHp = shieldBarMax; plusLifeUsed = false; sinceHurt = 99;
     combo = 0; comboTimer = 0; multiplier = 1;
@@ -3616,25 +3668,61 @@
 
   /* ---------------- 👷 Workers (פועלים) ----------------
      Bought in the shop once the category unlocks forever at wave 10.
-     A worker stands in the cinema and fights beside you — and he
-     lives until the monsters kill him: he stays wave after wave and
-     into the next game with whatever health he has left (saved with
-     the rest of the inventory). Every worker has 100 health, plus
-     25 a level from the 👷 פועלים upgrades (up to 175).
+     A bought worker does NOT come in on his own — he waits off-stage
+     (waitingWorkers) until you summon him with the 👷 פועל button,
+     whenever you want. Once summoned he stands in the cinema and
+     fights beside you, wave after wave, and he lives until the
+     monsters kill him: when a game ends he goes back to waiting with
+     whatever health he has left (saved with the rest of the
+     inventory), ready to be summoned again next game. Every worker
+     has 100 health, plus 25 a level from the 👷 פועלים upgrades
+     (up to 175).
        פועל חלש (500₪)   — an Uzi, small fast bullets
        חמוד מחמוד (1,000₪) — throws chairs, 40 damage a chair
-       פועל־על (2,000₪)  — an RPG, rockets that explode over a group */
+       פועל־על (2,000₪)  — a tough soldier in digital-camo uniform
+                           with camo paint on his face and a serious
+                           face, carrying an RPG whose rockets
+                           explode over a group */
   var WORKER_TYPES = [
     { id: "weak",    name: "פועל חלש",    icon: "👷", price: 500,
-      desc: "עם עוזי — יורה על המפלצות שעוברות. 100 חיים, חי עד שהורגים אותו",
+      desc: "עם עוזי — יורה על המפלצות שעוברות. 100 חיים, חי עד שהורגים אותו. לא בא לבד — מזמנים אותו בכפתור 👷 במשחק",
       shirt: 0x2563eb, cap: 0xfacc15, dmg: 8, interval: 0.32 },
     { id: "mahmoud", name: "חמוד מחמוד", icon: "💣", price: 1000,
-      desc: "זורק כיסאות! כל כיסא מוריד 40 חיים. 100 חיים, חי עד שהורגים אותו",
+      desc: "זורק כיסאות! כל כיסא מוריד 40 חיים. 100 חיים, חי עד שהורגים אותו. לא בא לבד — מזמנים אותו בכפתור 👷 במשחק",
       shirt: 0xf97316, cap: 0x16a34a, dmg: 40, interval: 1.45 },
-    { id: "super",   name: "פועל־על",     icon: "🦸", price: 2000,
-      desc: "עם RPG — רקטות שמתפוצצות על קבוצות מפלצות. 100 חיים, חי עד שהורגים אותו",
-      shirt: 0x7c3aed, cap: 0xf59e0b, dmg: 100, interval: 2.4 }
+    { id: "super",   name: "פועל־על",     icon: "🪖", price: 2000,
+      desc: "חייל קשוח במדי הסוואה עם צבעי הסוואה על הפנים ופרצוף רציני, עם RPG — רקטות שמתפוצצות על קבוצות מפלצות. 100 חיים, חי עד שהורגים אותו. לא בא לבד — מזמנים אותו בכפתור 👷 במשחק",
+      shirt: 0x5b6248, cap: 0x3f4636, dmg: 100, interval: 2.4 }
   ];
+  function ownedWorkerCount() { return workers.length + waitingWorkers.length; }
+  function waitingWorkerCount(type) {
+    return waitingWorkers.filter(function (w) { return w.type === type; }).length;
+  }
+  // Digital-camo cloth for the super worker's uniform: little square
+  // pixels in green / grey / beige, like a soldier's uniform.
+  var camoTexture = null;
+  function makeCamoTexture() {
+    if (camoTexture) return camoTexture;
+    var cv = document.createElement("canvas");
+    cv.width = cv.height = 128;
+    var cx = cv.getContext("2d");
+    var palette = ["#5b6248", "#5b6248", "#77815c", "#77815c", "#8a8f7a",
+                   "#b7ab8c", "#3f4636", "#6d725f", "#4c5540"];
+    var seed = 1234567; // fixed seed: the same camo every time
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var y = 0; y < 16; y++) for (var x = 0; x < 16; x++) {
+      cx.fillStyle = palette[Math.floor(rnd() * palette.length)];
+      cx.fillRect(x * 8, y * 8, 8, 8);
+    }
+    camoTexture = new THREE.CanvasTexture(cv);
+    camoTexture.wrapS = camoTexture.wrapT = THREE.RepeatWrapping;
+    camoTexture.repeat.set(2, 2);
+    camoTexture.magFilter = THREE.NearestFilter;
+    if ("colorSpace" in camoTexture && THREE.SRGBColorSpace) {
+      camoTexture.colorSpace = THREE.SRGBColorSpace;
+    }
+    return camoTexture;
+  }
   function workerDef(id) {
     for (var i = 0; i < WORKER_TYPES.length; i++) if (WORKER_TYPES[i].id === id) return WORKER_TYPES[i];
     return WORKER_TYPES[0];
@@ -3669,9 +3757,14 @@
 
   function buildWorkerMesh(def) {
     var grp = new THREE.Group(); // origin at the feet, front is +Z
-    var skinMat = std(0xf2c49b, 0.75);
-    var shirtMat = std(def.shirt, 0.85);
-    var pantsMat = std(0x27324a, 0.9);
+    var isSuper = def.id === "super"; // 🪖 the soldier
+    var skinMat = std(isSuper ? 0xe0aa7e : 0xf2c49b, 0.75);
+    var shirtMat = isSuper
+      ? new THREE.MeshStandardMaterial({ map: makeCamoTexture(), roughness: 0.9 })
+      : std(def.shirt, 0.85);
+    var pantsMat = isSuper
+      ? new THREE.MeshStandardMaterial({ map: makeCamoTexture(), roughness: 0.9 })
+      : std(0x27324a, 0.9);
     var darkMat = std(0x14161c, 0.5, 0.6);
     function part(parent, geo, mat, x, y, z, rx, ry, rz) {
       var mesh = new THREE.Mesh(geo, mat);
@@ -3681,58 +3774,119 @@
       parent.add(mesh);
       return mesh;
     }
-    // legs + shoes
+    // legs + shoes (the soldier: thick camo legs and army boots)
     [-1, 1].forEach(function (side) {
-      part(grp, new THREE.CylinderGeometry(0.11, 0.09, 0.72, 10), pantsMat, side * 0.15, 0.4, 0);
-      part(grp, new THREE.BoxGeometry(0.17, 0.09, 0.3), darkMat, side * 0.15, 0.045, 0.05);
+      if (isSuper) {
+        part(grp, new THREE.CylinderGeometry(0.145, 0.115, 0.72, 10), pantsMat, side * 0.17, 0.4, 0);
+        part(grp, new THREE.BoxGeometry(0.2, 0.13, 0.36), darkMat, side * 0.17, 0.065, 0.06);
+      } else {
+        part(grp, new THREE.CylinderGeometry(0.11, 0.09, 0.72, 10), pantsMat, side * 0.15, 0.4, 0);
+        part(grp, new THREE.BoxGeometry(0.17, 0.09, 0.3), darkMat, side * 0.15, 0.045, 0.05);
+      }
     });
-    // torso (a friendly round belly)
+    // torso (a friendly round belly; the soldier gets a broad muscular
+    // chest in camo, with a tactical vest and pouches over it)
     var torso = part(grp, new THREE.SphereGeometry(0.4, 20, 16), shirtMat, 0, 1.08, 0);
-    torso.scale.set(0.92, 1.08, 0.78);
-    var belt = part(grp, new THREE.CylinderGeometry(0.34, 0.36, 0.12, 16), std(0xfacc15, 0.6), 0, 0.78, 0);
-    belt.scale.z = 0.8;
-    if (def.id === "super") {
-      // a hero cape
-      var cape = part(grp, new THREE.BoxGeometry(0.72, 1.15, 0.05), std(0x991b1b, 0.9), 0, 1.02, -0.34, 0.16);
-      cape.castShadow = false;
+    torso.scale.set(isSuper ? 1.18 : 0.92, 1.08, isSuper ? 0.82 : 0.78);
+    var belt = part(grp, new THREE.CylinderGeometry(0.34, 0.36, 0.12, 16),
+      std(isSuper ? 0x2f3527 : 0xfacc15, 0.6), 0, 0.78, 0);
+    belt.scale.set(isSuper ? 1.18 : 1, 1, 0.8);
+    if (isSuper) {
+      var vestMat = std(0x39402f, 0.9);
+      part(grp, new THREE.BoxGeometry(0.62, 0.6, 0.14), vestMat, 0, 1.14, 0.27);
+      part(grp, new THREE.BoxGeometry(0.62, 0.6, 0.12), vestMat, 0, 1.14, -0.28);
+      [-0.2, 0, 0.2].forEach(function (px) {
+        part(grp, new THREE.BoxGeometry(0.16, 0.2, 0.09), std(0x4c5540, 0.9), px, 0.98, 0.36);
+      });
+      [-1, 1].forEach(function (side) { // big shoulder muscles
+        var delt = part(grp, new THREE.SphereGeometry(0.17, 14, 12), shirtMat, side * 0.46, 1.38, 0);
+        delt.scale.set(1, 1.15, 1);
+      });
     }
     // arms (pivot at the shoulder), reaching forward to the weapon
     function makeArm(side) {
       var shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.38, 1.34, 0);
-      part(shoulder, new THREE.CylinderGeometry(0.1, 0.085, 0.52, 10), shirtMat, side * 0.04, -0.2, 0.1, 0.85, 0, side * 0.18);
-      part(shoulder, new THREE.SphereGeometry(0.1, 12, 10), skinMat, side * -0.02, -0.34, 0.34);
+      shoulder.position.set(side * (isSuper ? 0.47 : 0.38), 1.34, 0);
+      if (isSuper) {
+        // a muscular arm: camo sleeve over a big bicep, bare forearm
+        part(shoulder, new THREE.CylinderGeometry(0.145, 0.12, 0.34, 10), shirtMat, side * 0.03, -0.1, 0.05, 0.7, 0, side * 0.15);
+        var bicep = part(shoulder, new THREE.SphereGeometry(0.145, 14, 12), skinMat, side * 0.05, -0.22, 0.14);
+        bicep.scale.set(1, 1.25, 1);
+        part(shoulder, new THREE.CylinderGeometry(0.1, 0.085, 0.36, 10), skinMat, side * 0.0, -0.3, 0.28, 1.05, 0, side * 0.1);
+        part(shoulder, new THREE.SphereGeometry(0.105, 12, 10), skinMat, side * -0.03, -0.36, 0.44);
+      } else {
+        part(shoulder, new THREE.CylinderGeometry(0.1, 0.085, 0.52, 10), shirtMat, side * 0.04, -0.2, 0.1, 0.85, 0, side * 0.18);
+        part(shoulder, new THREE.SphereGeometry(0.1, 12, 10), skinMat, side * -0.02, -0.34, 0.34);
+      }
       grp.add(shoulder);
       return shoulder;
     }
     var armL = makeArm(-1), armR = makeArm(1);
-    // head: big cute eyes, rosy cheeks, a smile
+    // head: big cute eyes, rosy cheeks, a smile — except the soldier:
+    // camo paint on his face and a serious, tough face, no smile
     var head = new THREE.Group();
     head.position.set(0, 1.72, 0);
     grp.add(head);
-    part(head, new THREE.SphereGeometry(0.3, 22, 18), skinMat, 0, 0, 0);
-    [-1, 1].forEach(function (side) {
-      var white = part(head, new THREE.SphereGeometry(0.075, 14, 12), MAT.white, side * 0.11, 0.05, 0.255);
-      white.scale.set(1, 1.25, 0.55);
-      part(head, new THREE.SphereGeometry(0.04, 12, 10), darkMat, side * 0.11, 0.05, 0.3);
-      var cheek = part(head, new THREE.SphereGeometry(0.065, 12, 10),
-        new THREE.MeshStandardMaterial({ color: 0xfb9aab, roughness: 0.9 }), side * 0.19, -0.07, 0.22);
-      cheek.scale.set(1, 0.8, 0.5);
-    });
-    var smile = part(head, new THREE.TorusGeometry(0.09, 0.02, 8, 18, Math.PI), darkMat, 0, -0.08, 0.27, 0, 0, Math.PI);
-    smile.castShadow = false;
+    var skull = part(head, new THREE.SphereGeometry(0.3, 22, 18), skinMat, 0, 0, 0);
+    if (isSuper) skull.scale.set(0.94, 1.06, 0.98); // a tougher jaw
+    if (isSuper) {
+      // camo face paint: green / brown / black smears like a soldier
+      var paint = [
+        [-0.14, 0.2, 0.25, 0x3f5231, 0.5], [0.1, 0.23, 0.24, 0x1c1e1a, -0.4],
+        [-0.19, -0.03, 0.21, 0x6b4a2f, 0.35], [0.19, -0.06, 0.21, 0x3f5231, -0.3],
+        [-0.1, -0.18, 0.24, 0x1c1e1a, -0.45], [0.13, -0.2, 0.23, 0x6b4a2f, 0.4],
+        [0, 0.1, 0.29, 0x3f5231, 0.15]
+      ];
+      paint.forEach(function (pp) {
+        var smear = part(head, new THREE.SphereGeometry(0.075, 12, 10), std(pp[3], 0.95),
+          pp[0], pp[1], pp[2], 0, 0, pp[4]);
+        smear.scale.set(1.5, 0.5, 0.32);
+        smear.castShadow = false;
+      });
+      [-1, 1].forEach(function (side) {
+        // narrow serious eyes under thick angled eyebrows
+        var white = part(head, new THREE.SphereGeometry(0.07, 14, 12), MAT.white, side * 0.11, 0.04, 0.255);
+        white.scale.set(1.05, 0.72, 0.55);
+        part(head, new THREE.SphereGeometry(0.034, 12, 10), darkMat, side * 0.11, 0.035, 0.3);
+        var brow = part(head, new THREE.BoxGeometry(0.17, 0.04, 0.035), std(0x201812, 0.9),
+          side * 0.115, 0.135, 0.27, 0, 0, side * 0.38);
+        brow.castShadow = false;
+      });
+      part(head, new THREE.BoxGeometry(0.055, 0.11, 0.06), std(0xc98f5f, 0.8), 0, -0.05, 0.29);
+      // a straight, serious mouth — no smile
+      var mouth = part(head, new THREE.BoxGeometry(0.16, 0.028, 0.03), std(0x5b3428, 0.9), 0, -0.155, 0.27);
+      mouth.castShadow = false;
+      [-1, 1].forEach(function (side) {
+        var corner = part(head, new THREE.BoxGeometry(0.05, 0.024, 0.03), std(0x5b3428, 0.9),
+          side * 0.095, -0.17, 0.26, 0, 0, side * -0.5);
+        corner.castShadow = false;
+      });
+    } else {
+      [-1, 1].forEach(function (side) {
+        var white = part(head, new THREE.SphereGeometry(0.075, 14, 12), MAT.white, side * 0.11, 0.05, 0.255);
+        white.scale.set(1, 1.25, 0.55);
+        part(head, new THREE.SphereGeometry(0.04, 12, 10), darkMat, side * 0.11, 0.05, 0.3);
+        var cheek = part(head, new THREE.SphereGeometry(0.065, 12, 10),
+          new THREE.MeshStandardMaterial({ color: 0xfb9aab, roughness: 0.9 }), side * 0.19, -0.07, 0.22);
+        cheek.scale.set(1, 0.8, 0.5);
+      });
+      var smile = part(head, new THREE.TorusGeometry(0.09, 0.02, 8, 18, Math.PI), darkMat, 0, -0.08, 0.27, 0, 0, Math.PI);
+      smile.castShadow = false;
+    }
     if (def.id === "mahmoud") {
       // Mahmoud's cute moustache
       part(head, new THREE.BoxGeometry(0.24, 0.055, 0.05), std(0x2a1a12, 0.9), 0, -0.045, 0.285);
     }
-    // cap (a gold crown for the super worker)
-    if (def.id === "super") {
-      part(head, new THREE.CylinderGeometry(0.24, 0.27, 0.16, 14), MAT.gold, 0, 0.3, 0);
-      for (var ci = 0; ci < 5; ci++) {
-        var ca = (ci / 5) * Math.PI * 2;
-        part(head, new THREE.ConeGeometry(0.055, 0.18, 8), MAT.gold,
-          Math.cos(ca) * 0.22, 0.45, Math.sin(ca) * 0.22);
-      }
+    // cap (the soldier: a short military haircut, no cap)
+    if (isSuper) {
+      var hairMat = std(0x201812, 0.95);
+      var hair = part(head, new THREE.SphereGeometry(0.312, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.52),
+        hairMat, 0, 0.045, -0.01);
+      hair.scale.set(0.96, 1.02, 1);
+      [-1, 1].forEach(function (side) { // short sides
+        part(head, new THREE.BoxGeometry(0.05, 0.16, 0.3), hairMat, side * 0.275, 0.1, -0.03);
+      });
+      part(head, new THREE.BoxGeometry(0.42, 0.18, 0.06), hairMat, 0, 0.08, -0.27);
     } else {
       var capTop = part(head, new THREE.SphereGeometry(0.315, 20, 12), std(def.cap, 0.8), 0, 0.1, 0);
       capTop.scale.set(1, 0.62, 1);
@@ -3777,7 +3931,11 @@
   }
   function spawnWorker(type, hp) {
     var def = workerDef(type);
-    var slot = WORKER_SLOTS[Math.min(workers.length, WORKER_SLOTS.length - 1)];
+    var slotIdx = WORKER_SLOTS.length - 1;
+    for (var si = 0; si < WORKER_SLOTS.length; si++) {
+      if (!workers.some(function (w) { return w.slot === si; })) { slotIdx = si; break; }
+    }
+    var slot = WORKER_SLOTS[slotIdx];
     var built = buildWorkerMesh(def);
     built.group.position.set(slot[0], tierTopAt(slot[1]), slot[1]);
     built.group.rotation.y = Math.PI; // face the screen
@@ -3793,7 +3951,7 @@
     bar.add(barFill);
     scene.add(bar);
     var w = {
-      type: type, def: def, mesh: built.group, parts: built,
+      type: type, def: def, mesh: built.group, parts: built, slot: slotIdx,
       hp: clamp(hp || workerMaxHp(type), 1, workerMaxHp(type)), maxHp: workerMaxHp(type),
       cool: rand(0.3, 0.9), t: rand(0, Math.PI * 2),
       hitFlash: 0, recoil: 0, dead: false,
@@ -3807,13 +3965,68 @@
     scene.remove(w.mesh);
     scene.remove(w.bar);
   }
-  // Push a saved worker list into the scene (account switch / first load).
-  function syncWorkers(list) {
+  // Load a saved worker list: they all WAIT off-stage (nobody stands
+  // in the cinema until you summon him with the 👷 פועל button).
+  function setWaitingWorkers(list) {
     workers.forEach(removeWorkerMesh);
     workers = [];
-    (list || []).slice(0, WORKER_SLOTS.length).forEach(function (saved) {
-      spawnWorker(saved.type, saved.hp);
+    waitingWorkers = (list || []).slice(0, WORKER_SLOTS.length).map(function (saved) {
+      return { type: saved.type, hp: clamp(saved.hp || workerMaxHp(saved.type), 1, workerMaxHp(saved.type)) };
     });
+  }
+  // Game over / restart / home: summoned workers go back to waiting
+  // with the health they have left, ready for the next summon.
+  function returnWorkersToWaiting() {
+    workers.forEach(function (w) {
+      waitingWorkers.push({ type: w.type, hp: Math.max(1, Math.ceil(w.hp)) });
+      removeWorkerMesh(w);
+    });
+    workers = [];
+    $("workerMenu").classList.remove("show");
+  }
+  // 👷 Summon one waiting worker into the cinema, right now.
+  function summonWorker(type) {
+    if (state !== "playing") return;
+    var idx = -1;
+    for (var i = 0; i < waitingWorkers.length; i++) {
+      if (waitingWorkers[i].type === type) { idx = i; break; }
+    }
+    if (idx === -1) {
+      sfx.deny();
+      showWeaponToast("אין " + workerDef(type).name + " שמחכה — קנה בחנות 👷");
+      return;
+    }
+    var saved = waitingWorkers.splice(idx, 1)[0];
+    $("workerMenu").classList.remove("show");
+    var w = spawnWorker(saved.type, saved.hp);
+    spawnBurst(workerCenter(w), 0xfacc15, 36, 3.4, 0.8, 3, 0.5);
+    sfx.fanfare();
+    showWeaponToast(w.def.icon + " " + w.def.name + " הגיע לעזור!");
+    updateHUD();
+  }
+  /* The 👷 פועל button: one tap summons the worker you have; when more
+     than one kind is waiting, a little chooser pops up above the
+     button and you tap who comes (tap the button again to close it). */
+  function pressWorkerButton() {
+    if (state !== "playing") return;
+    var avail = WORKER_TYPES.filter(function (def) {
+      return waitingWorkerCount(def.id) > 0;
+    });
+    if (avail.length === 1) {
+      summonWorker(avail[0].id);
+      return;
+    }
+    if (avail.length > 1) {
+      $("powerMenu").classList.remove("show");
+      $("workerMenu").classList.toggle("show");
+      updateHUD();
+      return;
+    }
+    $("workerMenu").classList.remove("show");
+    sfx.deny();
+    showWeaponToast(workers.length > 0
+      ? "👷 כל הפועלים שלך כבר באולם!"
+      : "אין לך פועל — קנה בחנות 👷");
   }
   function hurtWorker(w, dmg) {
     if (!w || w.dead) return;
@@ -4109,6 +4322,7 @@
      you tap the one you want (tap the button again to close it). */
   function pressPowerButton() {
     if (state !== "playing") return;
+    $("workerMenu").classList.remove("show");
     var avail = [];
     if (shieldTimer <= 0 && powers.shield > 0) avail.push("shield");
     if (invisibleTimer <= 0 && powers.invisible > 0) avail.push("invisible");
@@ -4145,7 +4359,8 @@
         .map(function (w) { return w.id; }),
       bombs: { small: bombs.small, medium: bombs.medium, big: bombs.big },
       powers: { shield: powers.shield, invisible: powers.invisible, plusLife: powers.plusLife, teleport: powers.teleport, wind: powers.wind },
-      workers: workers.map(function (w) { return { type: w.type, hp: Math.ceil(w.hp) }; }),
+      workers: waitingWorkers.map(function (w) { return { type: w.type, hp: Math.ceil(w.hp) }; })
+        .concat(workers.map(function (w) { return { type: w.type, hp: Math.ceil(w.hp) }; })),
       workersUnlocked: workersUnlocked,
       upgrades: JSON.parse(JSON.stringify(upgrades))
     };
@@ -4163,7 +4378,7 @@
     upgrades = normalizeUpgrades(inv.upgrades);
     applyUpgrades();
     if (state === "menu") hp = maxHp;
-    syncWorkers(inv.workers || []);
+    setWaitingWorkers(inv.workers || []);
     if (!owned[currentWeapon]) equipWeapon(0, true);
   }
   function cycleBomb() {
@@ -5175,6 +5390,7 @@
     if (ev.code === "KeyH" && state === "playing") { ensureAudio(); usePower("plusLife"); return; }
     if (ev.code === "KeyT" && state === "playing") { ensureAudio(); usePower("teleport"); return; }
     if (ev.code === "KeyX" && state === "playing") { ensureAudio(); usePower("wind"); return; }
+    if (ev.code === "KeyY" && state === "playing") { ensureAudio(); pressWorkerButton(); return; }
     if (KEYMAP[ev.code]) { keys[KEYMAP[ev.code]] = true; ev.preventDefault(); }
     else if (ev.code === "Space") {
       ev.preventDefault();
@@ -5275,6 +5491,7 @@
   bindHoldButton("jumpBtn", function () { tryJump(); });
   bindHoldButton("bombBtn", function () { useBomb(); });
   bindHoldButton("powerBtn", function () { pressPowerButton(); });
+  bindHoldButton("workerBtn", function () { pressWorkerButton(); });
   bindHoldButton("reloadBtn", function () { startReload(); });
   bindHoldButton("swapBtn", function () { cycleWeapon(1); });
 
@@ -5322,6 +5539,7 @@
   }
   function goHome() {
     ensureAudio();
+    returnWorkersToWaiting(); // 👷 back to waiting until you summon them
     clearEntities();
     state = "menu";
     firing = false;
@@ -5718,17 +5936,20 @@
         wrap.appendChild(note);
       }
       WORKER_TYPES.forEach(function (def) {
-        var have = workers.filter(function (w) { return w.type === def.id; }).length;
+        var inHall = workers.filter(function (w) { return w.type === def.id; }).length;
+        var waiting = waitingWorkerCount(def.id);
+        var have = inHall + waiting;
         var card = shopItem(def.icon, def.name,
           def.desc.replace("100 חיים", workerMaxHp(def.id) + " חיים"),
-          have ? "יש לך ×" + have + " — חיים עד שהורגים אותם" : "");
+          have ? "יש לך ×" + have + (waiting ? " — ×" + waiting + " מחכה לזימון" : "") +
+            (inHall ? " — ×" + inHall + " באולם" : "") + ", חי עד שהורגים אותו" : "");
         var btn = document.createElement("button");
         btn.className = "shop-buy";
         btn.textContent = !workersUnlocked ? "❌ נעול — שלב 10"
-          : workers.length >= WORKER_SLOTS.length ? "האולם מלא בפועלים!"
+          : ownedWorkerCount() >= WORKER_SLOTS.length ? "האולם מלא בפועלים!"
           : "קנה ב־" + def.price + " ₪";
         btn.disabled = !workersUnlocked || coins < def.price ||
-          workers.length >= WORKER_SLOTS.length;
+          ownedWorkerCount() >= WORKER_SLOTS.length;
         btn.setAttribute("aria-label", "קנה " + def.name);
         btn.addEventListener("click", function () { buyWorker(def); });
         card.appendChild(btn);
@@ -5743,7 +5964,7 @@
       shopSay("❌ הפועלים נעולים — תגיע לשלב 10 והם ייפתחו לתמיד!");
       return;
     }
-    if (workers.length >= WORKER_SLOTS.length) {
+    if (ownedWorkerCount() >= WORKER_SLOTS.length) {
       sfx.deny();
       shopSay("האולם מלא בפועלים! 👷");
       return;
@@ -5754,11 +5975,12 @@
       return;
     }
     coins -= def.price;
-    var w = spawnWorker(def.id, workerMaxHp(def.id));
-    spawnBurst(workerCenter(w), 0xfacc15, 36, 3.4, 0.8, 3, 0.5);
+    // he waits off-stage — he only comes in when you summon him with
+    // the 👷 פועל button during the game
+    waitingWorkers.push({ type: def.id, hp: workerMaxHp(def.id) });
     sfx.fanfare();
     coinBurst(false, $("shopItems"));
-    shopSay("🎉 " + def.name + " הצטרף! הוא עוזר לך עד שהמפלצות יהרגו אותו");
+    shopSay("🎉 " + def.name + " מחכה לך! במשחק לחץ על כפתור 👷 פועל כדי לזמן אותו");
     updateHUD();
   }
   function buyWeapon(item) {
@@ -6013,12 +6235,17 @@
     }
     coins -= price;
     upgrades.workers[def.id]++;
-    // workers already standing in the cinema gain the health too
+    // workers already standing in the cinema gain the health too,
+    // and so do the ones still waiting to be summoned
     workers.forEach(function (w) {
       if (w.type !== def.id) return;
       w.maxHp = workerMaxHp(def.id);
       w.hp = Math.min(w.maxHp, w.hp + 25);
       updateWorkerBar(w);
+    });
+    waitingWorkers.forEach(function (w) {
+      if (w.type !== def.id) return;
+      w.hp = Math.min(workerMaxHp(def.id), w.hp + 25);
     });
     sfx.fanfare();
     coinBurst(false, $("upgradeItems"));
@@ -6057,7 +6284,9 @@
     equipWeapon(currentWeapon, true);
     requestLock();
     updateHUD();
-    showWeaponToast(currentWeapon === 0 ? "🍿 זורקים פופקורן על המפלצות!" : "🔫 " + curWeapon().name + " — בהצלחה!");
+    showWeaponToast(waitingWorkers.length > 0
+      ? "👷 יש לך פועל שמחכה — לחץ על כפתור 👷 פועל כדי לזמן אותו!"
+      : currentWeapon === 0 ? "🍿 זורקים פופקורן על המפלצות!" : "🔫 " + curWeapon().name + " — בהצלחה!");
   }
   function togglePause(fromLockLoss) {
     if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden) return;
@@ -6117,6 +6346,15 @@
   $("powerOptWind").addEventListener("click", function () {
     ensureAudio(); $("powerMenu").classList.remove("show"); usePower("wind");
   });
+  $("workerOptWeak").addEventListener("click", function () {
+    ensureAudio(); summonWorker("weak");
+  });
+  $("workerOptMahmoud").addEventListener("click", function () {
+    ensureAudio(); summonWorker("mahmoud");
+  });
+  $("workerOptSuper").addEventListener("click", function () {
+    ensureAudio(); summonWorker("super");
+  });
   $("shopTabWeapons").addEventListener("click", function () { shopCategory = "weapons"; updateShopUI(); });
   $("shopTabBombs").addEventListener("click", function () { shopCategory = "bombs"; updateShopUI(); });
   $("shopTabPowers").addEventListener("click", function () { shopCategory = "powers"; updateShopUI(); });
@@ -6148,9 +6386,9 @@
   buildWheel();
   updateBoardUI();
   drawMovie(0.016);
-  // your saved workers are already standing in the cinema, with the
-  // health they had left — they live until the monsters kill them
-  if (savedInventory) syncWorkers(savedInventory.workers || []);
+  // your saved workers wait off-stage with the health they had left —
+  // they only come in when you summon them with the 👷 פועל button
+  if (savedInventory) setWaitingWorkers(savedInventory.workers || []);
   // attract-mode monsters standing on the stage behind the title
   spawnAttract();
   updateHUD();
