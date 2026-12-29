@@ -5448,8 +5448,9 @@
   spaceUnlocked = !!(savedProfile && (savedProfile.spaceUnlocked || achStats.bestWave >= 25));
   world = savedProfile && savedProfile.world === "space" && spaceUnlocked ? "space" : "cinema";
   var owned = WEAPONS.map(function (w, i) {
-    // popcorn starts the cinema, the laser rifle starts the ship
-    return i === 0 || w.id === "laser" ||
+    // popcorn starts the cinema; the laser rifle is bought in the
+    // ship's shop for 5000 ₪ (players who already own it keep it)
+    return i === 0 ||
       !!(savedInventory && savedInventory.weapons.indexOf(w.id) !== -1);
   });
   var bombs = {
@@ -6302,6 +6303,11 @@
   }
   function shoot() {
     if (boazCutsceneActive()) return;
+    if (!owned[currentWeapon]) { // 🔆 the laser costs 5000 ₪ in the shop
+      fireCooldown = Math.max(fireCooldown, 0.3);
+      showWeaponToast("אין לך נשק — קנה רובה לייזר ב־5000 ₪ בחנות 🛒");
+      return;
+    }
     var w = curWeapon();
     if (reloading > 0) {
       fireCooldown = Math.max(fireCooldown, 0.05);
@@ -7806,7 +7812,7 @@
   function applyInventory(inv) {
     if (!inv) return;
     owned = WEAPONS.map(function (w, i) {
-      return i === 0 || w.id === "laser" || inv.weapons.indexOf(w.id) !== -1;
+      return i === 0 || inv.weapons.indexOf(w.id) !== -1;
     });
     bombs = { small: inv.bombs.small, medium: inv.bombs.medium, big: inv.bombs.big };
     if (inv.powers) {
@@ -7818,7 +7824,16 @@
     if (state === "menu") hp = maxHp;
     setWaitingWorkers(inv.workers || []);
     if (!owned[currentWeapon] || weaponWorld(curWeapon()) !== world) {
-      equipWeapon(worldStarterIdx(), true);
+      var want = worldStarterIdx();
+      if (!owned[want]) {
+        for (var wi = 0; wi < WEAPONS.length; wi++)
+          if (owned[wi] && weaponWorld(WEAPONS[wi]) === world) { want = wi; break; }
+      }
+      if (!equipWeapon(want, true)) {
+        currentWeapon = want;
+        weaponGroups.forEach(function (grp) { grp.visible = false; });
+        ammo = weaponAmmo[want];
+      }
     }
   }
   function cycleBomb() {
@@ -9299,9 +9314,9 @@
       if (o && weaponWorld(WEAPONS[i]) === world) ownedIdx.push(i);
     });
     if (ownedIdx.length < 2) {
-      if (ownedIdx.length === 1) showWeaponToast(isSpace()
-        ? "יש לך רק רובה לייזר — קנה רובה פלזמה בחנות 🛒"
-        : "יש לך רק פופקורן — קנה נשק בחנות 🛒");
+      if (ownedIdx.length === 1) showWeaponToast(
+        "יש לך רק " + WEAPONS[ownedIdx[0]].name + " — קנה עוד נשק בחנות 🛒");
+      else showWeaponToast("אין לך נשק — קנה רובה לייזר ב־5000 ₪ בחנות 🛒");
       return;
     }
     var pos = ownedIdx.indexOf(currentWeapon);
@@ -9417,7 +9432,7 @@
       : "🎬 סרט אימה · גוף ראשון · תלת־ממד";
     $("homeTitle").textContent = space ? "קובי בחלל" : "קובי בקולנוע";
     $("homeDesc").innerHTML = space
-      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — מתחילים עם <b>רובה לייזר</b> שיורה בלי סוף אבל לא חזק, וב<b>חנות</b> מחכה <b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · טיטן גלקסיה בגל 15 · דרקון מגמה בגל 20!</b>"
+      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — ב<b>חנות</b> מחכים <b>רובה לייזר</b> ב־5000 ₪ שיורה בלי סוף אבל לא חזק, ו<b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · טיטן גלקסיה בגל 15 · דרקון מגמה בגל 20!</b>"
       : "אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b> ו<b>🚀 בגל 25 נפתח קובי בחלל!</b>";
     $("homeWeaponChip").innerHTML = (space ? "🚀" : "🍿") +
       " הנשק שלך: <b id=\"homeWeapon\"></b>";
@@ -9434,8 +9449,18 @@
     }
     // hand back this world's weapon (never the other world's)
     var want = lastWeaponByWorld[world];
-    if (!owned[want] || weaponWorld(WEAPONS[want]) !== world) want = worldStarterIdx();
-    equipWeapon(want, true);
+    if (!owned[want] || weaponWorld(WEAPONS[want]) !== world) {
+      want = worldStarterIdx();
+      if (!owned[want]) { // e.g. laser not bought yet — take any owned ship weapon
+        for (var wi = 0; wi < WEAPONS.length; wi++)
+          if (owned[wi] && weaponWorld(WEAPONS[wi]) === world) { want = wi; break; }
+      }
+    }
+    if (!equipWeapon(want, true)) { // no weapon in this world yet
+      currentWeapon = want;
+      weaponGroups.forEach(function (grp) { grp.visible = false; });
+      ammo = weaponAmmo[want];
+    }
     if (state === "menu") {
       clearEntities();
       yaw = 0; pitch = -0.02;
@@ -9750,7 +9775,7 @@
     { idx: 8, icon: "🌩️", price: 1400, desc: "הברק פוגע במפלצת וקופץ למפלצות קרובות" },
     { idx: 10, icon: "🚀", price: 5000, desc: "רקטה שמתפוצצת ופוגעת בכמה מפלצות ביחד" },
     // 🚀 קובי בחלל weapons (shown only in the ship)
-    { idx: 11, icon: "🔆", price: 0, desc: "קרן לייזר בלי סוף — לא חזקה, אבל אף פעם לא נגמרת ולא צריך לטעון" },
+    { idx: 11, icon: "🔆", price: 5000, desc: "קרן לייזר בלי סוף — לא חזקה, אבל אף פעם לא נגמרת ולא צריך לטעון" },
     { idx: 12, icon: "🟣", price: 1200, desc: "כדורי פלזמה ורודים וחזקים שמתפוצצים על המפלצות — אבל מהירות הירי לא גבוהה" },
     { idx: 13, icon: "☀️", price: 1600, desc: "קרן שמש לוהטת ששורפת את המפלצות — הן ממשיכות לבעור גם אחרי הפגיעה!" }
   ];
@@ -10005,7 +10030,7 @@
       if (SHOP_WEAPONS[i].idx === idx) return SHOP_WEAPONS[i].price;
     // popcorn / laser are the starting weapons; the flamethrower only
     // comes from the lucky wheel, so it is priced like a strong weapon
-    if (WEAPONS[idx].id === "laser") return 300;
+    if (WEAPONS[idx].id === "laser") return 5000;
     return WEAPONS[idx].id === "flamethrower" ? 1600 : 100;
   }
   function weaponIcon(idx) {
@@ -10415,6 +10440,7 @@
     updateHUD();
     showWeaponToast(waitingWorkers.length > 0
       ? "👷 יש לך פועל שמחכה — לחץ על כפתור 👷 פועל כדי לזמן אותו!"
+      : !owned[currentWeapon] ? "אין לך נשק — קנה רובה לייזר ב־5000 ₪ בחנות 🛒"
       : currentWeapon === 0 ? "🍿 זורקים פופקורן על המפלצות!"
       : curWeapon().id === "laser" ? "🔆 רובה לייזר — יורה בלי סוף!"
       : curWeapon().id === "plasma" ? "🟣 רובה פלזמה — חזק, אבל יורה לאט!"
