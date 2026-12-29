@@ -1119,7 +1119,9 @@
    this device. The first user
    registered on the device is the creator 👑 and gets a creator
    panel to give money to any user — except the user "קובי", who
-   never gets the admin panel. Progress saved before accounts
+   never gets the admin panel. The user "היוצר" is the creator:
+   he gets the admin panel (even if he was not registered first)
+   and a one-time grant of 100,000 ₪. Progress saved before accounts
    existed goes to that first user, so nothing is lost. */
 (function () {
   "use strict";
@@ -1222,7 +1224,8 @@
      upper/lower case: if "king" exists, "King" cannot register.
      The password is typed twice at registration and stored only as
      a salted hash. The first user registered on this device is the
-     creator 👑, except "קובי", who never gets the admin panel.
+     creator 👑, except "קובי", who never gets the admin panel. The
+     user "היוצר" always is the creator (see below).
      Logging out only clears "current" (who is logged
      in): the user record itself is never deleted, so the same user
      can always log back in with the same password and progress. */
@@ -1232,6 +1235,22 @@
   // not from an account that was already saved as the creator.
   var NO_ADMIN_KEYS = ["קובי", "kobi"];
   function canBeCreator(u) { return NO_ADMIN_KEYS.indexOf(u.key) === -1; }
+  // 👑 The user "היוצר" gets the admin (creator) panel — even if he
+  // was not the first registered on this device, and even if another
+  // user held the panel before him — plus a one-time grant of
+  // 100,000 ₪. The creatorBonus100k flag is saved on his account, so
+  // the grant is given exactly once: logging in again, reloading or
+  // spending the money never grants it a second time. If "היוצר" does
+  // not exist on this device yet, he gets both when he registers.
+  var CREATOR_USER_KEYS = ["היוצר"];
+  var CREATOR_BONUS = 100000;
+  function isCreatorUser(u) { return CREATOR_USER_KEYS.indexOf(u.key) !== -1; }
+  function grantCreatorBonus(u) {
+    if (!isCreatorUser(u) || u.creatorBonus100k === true) return false;
+    u.save.coins = num(u.save.coins + CREATOR_BONUS, 1e9);
+    u.creatorBonus100k = true;
+    return true;
+  }
   function loadStore() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(USERS_KEY) || "null"); } catch (e) { raw = null; }
@@ -1250,23 +1269,34 @@
         users.push(Object.assign({}, u, {
           name: name, key: key, salt: u.salt, hash: u.hash,
           creator: u.creator === true,
+          creatorBonus100k: u.creatorBonus100k === true,
           save: clean(u.save) || cloneSave(DEFAULTS),
           createdAt: num(u.createdAt, 1e15)
         }));
       });
     }
-    // 👑 At most one creator: the stored one, otherwise the first
-    // user — except "קובי", who never gets the admin panel. If he was
-    // the creator, the panel is simply gone; it is not handed over
-    // to another user on its own.
-    var creatorSeen = false;
-    var hadCreator = users.some(function (u) { return u.creator; });
-    users.forEach(function (u) {
-      if (u.creator && canBeCreator(u) && !creatorSeen) creatorSeen = true;
-      else u.creator = false;
-    });
-    if (!creatorSeen && !hadCreator && users.length && canBeCreator(users[0])) {
-      users[0].creator = true;
+    // 👑 At most one creator. If the user "היוצר" exists on this
+    // device he is the creator: he gets the admin panel (whoever
+    // held it before him loses it) and his one-time 100,000 ₪ grant.
+    // Otherwise the stored creator keeps the panel, or the first
+    // user gets it — except "קובי", who never gets the admin panel.
+    // If he was the creator, the panel is simply gone; it is not
+    // handed over to another user on its own.
+    var designated = null;
+    users.forEach(function (u) { if (!designated && isCreatorUser(u)) designated = u; });
+    if (designated) {
+      users.forEach(function (u) { u.creator = u === designated; });
+      grantCreatorBonus(designated);
+    } else {
+      var creatorSeen = false;
+      var hadCreator = users.some(function (u) { return u.creator; });
+      users.forEach(function (u) {
+        if (u.creator && canBeCreator(u) && !creatorSeen) creatorSeen = true;
+        else u.creator = false;
+      });
+      if (!creatorSeen && !hadCreator && users.length && canBeCreator(users[0])) {
+        users[0].creator = true;
+      }
     }
     function knownKey(k) {
       return typeof k === "string" && users.some(function (x) { return x.key === k; }) ? k : null;
@@ -1494,19 +1524,32 @@
         authBusy = false;
         el("authSubmit").disabled = false;
         var isFirst = store.users.length === 0;
+        var designated = isCreatorUser({ key: key });
         var user = {
           name: name, key: key, salt: salt, hash: hash,
-          // First on the device is the creator — unless it's "קובי",
-          // who never gets the admin panel.
-          creator: isFirst && canBeCreator({ key: key }),
+          // "היוצר" is the creator and gets the admin panel whenever
+          // he registers. Otherwise the first on the device is the
+          // creator — unless it's "קובי", who never gets the panel.
+          creator: designated || (isFirst && canBeCreator({ key: key })),
           save: (isFirst && legacySave) ? cloneSave(legacySave) : cloneSave(DEFAULTS),
           createdAt: Date.now()
         };
+        // 👑 "היוצר" also gets his one-time 100,000 ₪ on registering.
+        grantCreatorBonus(user);
+        // At most one creator: if "היוצר" just registered, whoever
+        // held the admin panel before him loses it.
+        var demoted = [];
+        if (designated) {
+          store.users.forEach(function (u) {
+            if (u.creator) { demoted.push(u); u.creator = false; }
+          });
+        }
         store.users.push(user);
         if (!persist()) {
           // Never pretend the account exists if the browser refused
           // to store it — the user would lose it on the next visit.
           store.users.pop();
+          demoted.forEach(function (u) { u.creator = true; });
           setAuthError("לא הצלחנו לשמור את המשתמש במכשיר — נסה שוב");
           return;
         }
@@ -1549,8 +1592,9 @@
     updateHomeUser();
   });
 
-  /* 👑 Creator panel: only the first registered user sees it. Pick a
-     user, pick an amount, give them the money. */
+  /* 👑 Creator panel: only the creator sees it (the user "היוצר",
+     or otherwise the first registered user). Pick a user, pick an
+     amount, give them the money. */
   function populateCreator(keepKey) {
     var select = el("creatorUser");
     select.innerHTML = "";
