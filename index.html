@@ -4820,12 +4820,18 @@
     // few seconds it darts up, left or right (see bossFlyDart), and it
     // never comes down to the floor.
     var flyingBoss = type === "boss" && wave >= 10;
+    // 🌊 From wave 16 the regular monsters are also EASIER: much less
+    // health, weaker hits and slower walking (bosses and waves 1–15
+    // are unchanged; the menu attract monsters keep their normal def)
+    var easier = wave >= 16 && !def.boss && !atPos;
     var defUsed = flyingBoss
       ? Object.assign({}, def, { scale: def.scale * 0.85, height: def.height * 0.85, radius: def.radius * 0.85 })
-      : def;
+      : easier
+        ? Object.assign({}, def, { dmg: Math.max(1, Math.round(def.dmg * 0.65)), speed: def.speed * 0.8 })
+        : def;
     var built = buildEnemyMesh(type);
     built.group.scale.setScalar(defUsed.scale);
-    var hpScale = 1 + (wave - 1) * 0.08; // monster health grows gently
+    var hpScale = (1 + (wave - 1) * 0.08) * (easier ? 0.65 : 1); // monster health grows gently
     var e = {
       type: type, def: defUsed, mesh: built.group, parts: built, isBoss: isBossType(type),
       // cinema boss grows every 5 waves; each space boss has its own
@@ -5422,7 +5428,10 @@
       }
       sfx.alarm();
     } else {
-      spawnQueue = 5 + Math.ceil(n * 1.5); // fewer monsters per wave
+      // 🌊 from wave 16: MANY fewer monsters — wave 16 drops from 29 to 8
+      // and the count grows only slowly after that (boss waves untouched)
+      spawnQueue = n >= 16 ? 8 + Math.ceil((n - 16) * 0.5)
+        : 5 + Math.ceil(n * 1.5); // fewer monsters per wave
       showBanner(n === 1
         ? (isSpace() ? "המפלצות פורצות לחללית! 🚀" : "המפלצות באות!")
         : "גל " + n);
@@ -7912,17 +7921,19 @@
 
     // wave flow
     if (waveState === "spawning") {
-      var aliveCap = Math.min(6, 3 + Math.ceil(wave * 0.5)); // fewer at once
+      // 🌊 wave 16+: at most 3 monsters on screen at once (was 6)
+      var aliveCap = wave >= 16 ? 3 : Math.min(6, 3 + Math.ceil(wave * 0.5)); // fewer at once
       if (spawnQueue > 0) {
         spawnTimer -= dt;
         if (spawnTimer <= 0 && enemies.length < aliveCap) {
           spawnEnemy(pickType());
           spawnQueue--;
-          if (wave >= 6 && spawnQueue > 0 && Math.random() < 0.18 && enemies.length < aliveCap) {
+          if (wave >= 6 && wave < 16 && spawnQueue > 0 && Math.random() < 0.18 && enemies.length < aliveCap) {
             spawnEnemy(pickType());
             spawnQueue--;
           }
-          spawnTimer = clamp(1.9 - wave * 0.08, 0.85, 1.9) * rand(0.75, 1.25);
+          // 🌊 wave 16+: new monsters also arrive much more slowly
+          spawnTimer = (wave >= 16 ? 1.7 : clamp(1.9 - wave * 0.08, 0.85, 1.9)) * rand(0.75, 1.25);
         }
       } else if (enemies.length === 0) {
         waveState = "intermission";
