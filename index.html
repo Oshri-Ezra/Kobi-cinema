@@ -827,6 +827,53 @@
     .auth-error { min-height: 22px; margin-top: 6px; font-size: 15px; }
   }
 
+  /* ---------- 🌍 עולמות: קובי בקולנוע / קובי בחלל ---------- */
+  #worldsOverlay {
+    z-index: 12;
+    background: radial-gradient(ellipse at 50% 40%, rgba(30, 27, 75, .4), rgba(5, 3, 8, .8) 80%);
+  }
+  .worlds-panel { width: min(560px, 96vw); }
+  .worlds-panel h2 { color: #bae6fd; text-shadow: 0 0 26px rgba(56,189,248,.75); }
+  .worlds-sub { margin: 2px auto 14px !important; }
+  .world-list { display: grid; gap: 11px; }
+  .world-card {
+    display: flex; align-items: center; gap: 14px; text-align: start;
+    width: 100%; padding: 14px 16px; border-radius: 16px; cursor: pointer;
+    font-family: inherit; color: #f5ead9;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+    border: 1.5px solid rgba(216,164,65,.5);
+  }
+  .world-card:active { transform: scale(.98); }
+  .world-card .world-icon { font-size: 44px; line-height: 1; flex: 0 0 auto; }
+  .world-card .world-main { flex: 1; min-width: 0; }
+  .world-card .world-name { font-size: 22px; font-weight: 900; color: #fff7e8; }
+  .world-card .world-desc { font-size: 13.5px; font-weight: 700; color: #c9b18a; line-height: 1.45; margin-top: 2px; }
+  .world-card .world-status { font-size: 15px; font-weight: 900; color: #86efac; margin-top: 6px; }
+  .world-card.current { border-color: rgba(74,222,128,.85); background: linear-gradient(180deg, rgba(22,163,74,.22), rgba(22,163,74,.08)); }
+  .world-card.space-card { border-color: rgba(125,211,252,.55); }
+  .world-card.space-card.current { border-color: rgba(74,222,128,.85); }
+  .world-card.locked { opacity: .72; cursor: default; }
+  .world-card.locked .world-status { color: #fca5a5; }
+  .world-card:disabled { cursor: default; }
+  .world-progress { height: 9px; border-radius: 99px; background: rgba(255,255,255,.13); overflow: hidden; margin-top: 7px; }
+  .world-progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #0284c7, #7dd3fc); transition: width .3s ease; }
+  /* 🚀 home screen in the spaceship: same layout, space colours */
+  body.space-world #startOverlay {
+    background: radial-gradient(ellipse at 50% 36%, rgba(30,27,75,.18), rgba(2,3,10,.5) 78%);
+  }
+  body.space-world #startOverlay h1 {
+    text-shadow: 0 0 30px rgba(56,189,248,.85), 0 4px 0 rgba(30,27,75,.9);
+  }
+  body.space-world #startOverlay .kicker { color: #bae6fd; }
+  @media (orientation: landscape) and (max-height: 540px) {
+    body.space-world #startOverlay:not([hidden]) {
+      background: radial-gradient(ellipse at 50% 36%, rgba(30,27,75,.94), rgba(2,3,10,.98) 78%);
+    }
+    .world-card { padding: 9px 13px; }
+    .world-card .world-icon { font-size: 32px; }
+    .world-card .world-name { font-size: 18px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #waveBanner.show { animation-duration: .01s; }
     #comboStat.hot { animation: none; }
@@ -866,7 +913,7 @@
     </button>
   </header>
 
-  <div id="bossBar"><div class="name">👑 הבוס — מפלצת־הענק יצאה מהמסך 👑</div><div class="track"><div id="bossFill"></div></div></div>
+  <div id="bossBar"><div class="name" id="bossName">👑 הבוס — מפלצת־הענק יצאה מהמסך 👑</div><div class="track"><div id="bossFill"></div></div></div>
   <div id="waveBanner"><span id="waveBannerText">גל 1</span></div>
   <div id="resumeCountdown" hidden><div class="resume-count-inner"><div class="resume-count-label">מתכוננים…</div><div id="resumeCountNum">3</div></div></div>
 
@@ -911,16 +958,16 @@
   </div>
 
   <div class="overlay" id="startOverlay">
-    <div class="kicker">🎬 סרט אימה · גוף ראשון · תלת־ממד</div>
-    <h1>קובי בקולנוע</h1>
-    <p>אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b></p>
+    <div class="kicker" id="homeKicker">🎬 סרט אימה · גוף ראשון · תלת־ממד</div>
+    <h1 id="homeTitle">קובי בקולנוע</h1>
+    <p id="homeDesc">אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b></p>
     <div class="chip-row">
       <span class="chip" id="homeUserChip">👤 <b id="homeUserName"></b></span>
       <button class="chip user-chip-btn" id="creatorBtn" hidden>👑 פאנל יוצר</button>
       <button class="chip user-chip-btn" id="logoutBtn">🚪 התנתק</button>
-      <span class="chip">🍿 הנשק שלך: <b id="homeWeapon">פופקורן</b></span>
+      <span class="chip" id="homeWeaponChip">🍿 הנשק שלך: <b id="homeWeapon">פופקורן</b></span>
       <span class="chip">🪙 יש לך <b id="homeCoins">150 ₪</b></span>
-      <span class="chip">👑 בוס בגל 5</span>
+      <span class="chip" id="homeBossChip">👑 בוס בגל 5</span>
     </div>
     <div class="home-panels">
       <section class="home-panel" aria-label="פרס יומי">
@@ -945,6 +992,7 @@
     </div>
     <div class="home-actions">
       <button class="big-btn" id="startBtn">▶ התחל משחק</button>
+      <button class="big-btn ghost" id="homeWorldsBtn">🌍 עולמות</button>
       <button class="big-btn ghost" id="homeShopBtn">🛒 חנות</button>
       <button class="big-btn ghost" id="homeUpgradesBtn">⬆️ שידרוגים</button>
       <button class="big-btn ghost" id="homeWheelBtn">🎡 גלגל מזל · 250 ₪</button>
@@ -1051,6 +1099,33 @@
       <div class="ach-summary" id="achSummary"></div>
       <div class="ach-note">משימות החיסול משתדרגות כל 50 מפלצות — 50, 100, 150… עד 1,000! ⬆️</div>
       <div class="ach-list" id="achList"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="worldsOverlay" hidden>
+    <div class="shop-panel worlds-panel" role="dialog" aria-label="עולמות">
+      <button class="wheel-close" id="worldsClose" aria-label="סגור את העולמות">✕</button>
+      <h2>🌍 עולמות</h2>
+      <p class="auth-sub worlds-sub">בחר איפה לשחק — לכל עולם יש נשקים משלו!</p>
+      <div class="world-list">
+        <button class="world-card" id="worldCinemaCard">
+          <span class="world-icon">🎬</span>
+          <span class="world-main">
+            <span class="world-name">קובי בקולנוע</span>
+            <span class="world-desc" style="display:block">המפלצות מטפסות החוצה מהמסך · פופקורן ונשקי הקולנוע</span>
+            <span class="world-status" id="worldCinemaStatus" style="display:block"></span>
+          </span>
+        </button>
+        <button class="world-card space-card" id="worldSpaceCard">
+          <span class="world-icon">🚀</span>
+          <span class="world-main">
+            <span class="world-name">קובי בחלל</span>
+            <span class="world-desc" style="display:block">בתוך חללית אפורה ענקית 🚀 · מפלצת מגמה, עקרב גלקסיה ועכביש גלקסיה · רובה לייזר ורובה פלזמה</span>
+            <span class="world-status" id="worldSpaceStatus" style="display:block"></span>
+            <span class="world-progress" id="worldSpaceProgress" style="display:block"><span class="world-progress-fill" id="worldSpaceProgressFill" style="display:block"></span></span>
+          </span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1162,7 +1237,7 @@
   "use strict";
   var KEY = "kobi-cinema-save-v1";
   var OLD_USERS_KEY = "kobi-cinema-users-v1";
-  var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg"];
+  var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg","laser","plasma"];
   function num(v, max) { v = Math.floor(Number(v)); return isFinite(v) ? Math.min(max, Math.max(0, v)) : 0; }
   function clean(s) {
     if (!s || typeof s !== "object") return null;
@@ -1221,7 +1296,12 @@
       }
     };
     var hadWindCannon = Array.isArray(inv.weapons) && inv.weapons.indexOf("windCannon") !== -1;
+    // 🚀 קובי בחלל opens forever once wave 25 is reached in the cinema
+    // (bestWave remembers it even for saves from before worlds existed).
+    var spaceUnlocked = s.spaceUnlocked === true || stats.bestWave >= 25;
     return {
+      world: spaceUnlocked && s.world === "space" ? "space" : "cinema",
+      spaceUnlocked: spaceUnlocked,
       coins: num(s.coins, 1e9),
       best: num(s.best, 1e9),
       dailyClaimedOn: typeof s.dailyClaimedOn === "string" ? s.dailyClaimedOn : null,
@@ -1242,7 +1322,7 @@
     };
   }
   var DEFAULTS = {
-    coins: 150, best: 0, dailyClaimedOn: null, leaderboard: [],
+    coins: 150, best: 0, dailyClaimedOn: null, leaderboard: [], world: "cinema", spaceUnlocked: false,
     inventory: {
       weapons: [],
       bombs: { small: 0, medium: 0, big: 0 },
@@ -1896,9 +1976,19 @@
     shoot: function (kind) {
       var now = performance.now();
       // the minigun fires 25×/second, so its sound throttle is tighter
-      if (now - lastShootSnd < (kind === "minigun" ? 28 : kind === "flamethrower" ? 75 : 40)) return;
+      if (now - lastShootSnd < (kind === "minigun" ? 28 : kind === "flamethrower" ? 75 : kind === "laser" ? 55 : 40)) return;
       lastShootSnd = now;
-      if (kind === "rpg") {
+      if (kind === "laser") {
+        // a thin sci-fi zap — it fires forever, so keep it light
+        tone(1900, 0.09, "sawtooth", 0.032, 320);
+        tone(2600, 0.06, "square", 0.016, 700, 0.012);
+      } else if (kind === "plasma") {
+        // a heavy charged thump with crackle on top
+        tone(340, 0.32, "sawtooth", 0.09, 80);
+        tone(120, 0.3, "sine", 0.16, 45);
+        noiseBurst(0.2, 0.08, 3600);
+        for (var pz = 0; pz < 3; pz++) tone(rand(1500, 2600), 0.05, "square", 0.02, 500, pz * 0.035);
+      } else if (kind === "rpg") {
         // a whooshing rocket launch
         noiseBurst(0.5, 0.2, 650);
         tone(140, 0.45, "sawtooth", 0.07, 460);
@@ -1998,6 +2088,14 @@
   var camera = new THREE.PerspectiveCamera(72, 1, 0.08, 140);
   camera.rotation.order = "YXZ";
   scene.add(camera);
+  // 🌍 Two worlds: "cinema" (קובי בקולנוע) and "space" (קובי בחלל,
+  // inside a huge grey spaceship — opens forever at wave 25 in the
+  // cinema). Each world has
+  // its own scene and its own weapons; see applyWorld().
+  var world = "cinema";
+  var spaceUnlocked = false;
+  function isSpace() { return world === "space"; }
+  function weaponWorld(w) { return w.world || "cinema"; }
 
   function resize() {
     var w = stage.clientWidth || window.innerWidth;
@@ -2704,9 +2802,402 @@
     return _softSprite;
   }
 
+  /* ---------------- 🚀 קובי בחלל: inside the spaceship ----------------
+     You fight INSIDE a huge grey spaceship (like the Star Destroyer in
+     the photo the user sent): a long hangar hall with panelled grey
+     walls, buttresses, pipes, glowing consoles, windows onto the stars
+     and a giant hangar door at the far end that the monsters come
+     through. The cinema room is built into cinemaGroup and the ship
+     into shipGroup; applyWorld() shows one and hides the other. */
+  var cinemaGroup = new THREE.Group();
+  var shipGroup = new THREE.Group();
+  var shipFx = { alertMats: [], planet: null, doorGlow: null };
+  // the hangar hall: side walls x=±13.2, hangar door z=-16, back z=13
+  var SHIP = { x: 13.2, zFront: -16, zBack: 13, h: 9 };
+  var shipColliders = []; // crates / consoles / shuttle you can't walk through
+  function resolveShip(pos, r) {
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < shipColliders.length; i++) {
+        var c = shipColliders[i];
+        var cx = clamp(pos.x, c.minX, c.maxX);
+        var cz = clamp(pos.z, c.minZ, c.maxZ);
+        var dx = pos.x - cx, dz = pos.z - cz;
+        var d2 = dx * dx + dz * dz;
+        if (d2 >= r * r) continue;
+        if (d2 > 0.000001) {
+          var d = Math.sqrt(d2);
+          pos.x = cx + (dx / d) * r;
+          pos.z = cz + (dz / d) * r;
+        } else {
+          // centre inside the box: push out the nearest face
+          var pushL = pos.x - c.minX, pushR = c.maxX - pos.x;
+          var pushF = pos.z - c.minZ, pushB = c.maxZ - pos.z;
+          var m = Math.min(pushL, pushR, pushF, pushB);
+          if (m === pushL) pos.x = c.minX - r;
+          else if (m === pushR) pos.x = c.maxX + r;
+          else if (m === pushF) pos.z = c.minZ - r;
+          else pos.z = c.maxZ + r;
+        }
+      }
+    }
+  }
+  function buildShip() {
+    function glowMat(hex, intensity) {
+      var m = new THREE.MeshStandardMaterial({ color: 0x0b0e14, emissive: hex,
+        emissiveIntensity: intensity || 1.8, roughness: 0.4 });
+      m.toneMapped = false;
+      return m;
+    }
+    function box(w, h, d, mat, x, y, z, ry) {
+      var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      if (ry) mesh.rotation.y = ry;
+      shipGroup.add(mesh);
+      return mesh;
+    }
+    /* ---- grey metal textures: floor plates + wall panels ---- */
+    var floorTex = makeTexture(512, 512, function (g) {
+      g.fillStyle = "#565d68"; g.fillRect(0, 0, 512, 512);
+      for (var i = 0; i < 2600; i++) {
+        g.fillStyle = Math.random() < 0.5 ? "rgba(210,218,230,.16)" : "rgba(28,32,40,.22)";
+        g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+      }
+      g.strokeStyle = "rgba(24,28,36,.85)"; g.lineWidth = 5;
+      for (var p = 0; p <= 512; p += 128) {
+        g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
+        g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
+      }
+      g.strokeStyle = "rgba(190,200,214,.35)"; g.lineWidth = 2;
+      for (var q = 64; q < 512; q += 128) {
+        g.strokeRect(q - 52, 12, 104, 104); g.strokeRect(q - 52, 140, 104, 104);
+        g.strokeRect(q - 52, 268, 104, 104); g.strokeRect(q - 52, 396, 104, 104);
+      }
+      g.fillStyle = "rgba(20,24,32,.9)";
+      for (var rx = 14; rx < 512; rx += 128) for (var ry2 = 14; ry2 < 512; ry2 += 128) {
+        [[0, 0], [100, 0], [0, 100], [100, 100]].forEach(function (o) {
+          g.beginPath(); g.arc(rx + o[0], ry2 + o[1], 4, 0, Math.PI * 2); g.fill();
+        });
+      }
+    });
+    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+    floorTex.repeat.set(4, 4.4);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(SHIP.x * 2, SHIP.zBack - SHIP.zFront),
+      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.55, metalness: 0.55 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, 0, (SHIP.zFront + SHIP.zBack) / 2);
+    floor.receiveShadow = true;
+    shipGroup.add(floor);
+    // glowing runway strips down the middle of the hangar
+    [-3.4, 3.4].forEach(function (sx) {
+      var strip = box(0.16, 0.03, SHIP.zBack - SHIP.zFront - 1.5, glowMat(0x22d3ee, 2.2),
+        sx, 0.02, (SHIP.zFront + SHIP.zBack) / 2);
+      strip.receiveShadow = false;
+    });
+    // hazard stripes in front of the hangar door
+    var hazardTex = makeTexture(256, 64, function (g) {
+      g.fillStyle = "#c8a415"; g.fillRect(0, 0, 256, 64);
+      g.fillStyle = "#15181e";
+      for (var hx = -64; hx < 300; hx += 64) {
+        g.beginPath();
+        g.moveTo(hx, 64); g.lineTo(hx + 32, 0); g.lineTo(hx + 64, 0); g.lineTo(hx + 32, 64);
+        g.closePath(); g.fill();
+      }
+    });
+    hazardTex.wrapS = THREE.RepeatWrapping; hazardTex.repeat.set(6, 1);
+    var hazard = new THREE.Mesh(new THREE.PlaneGeometry(15, 1.1),
+      new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.8 }));
+    hazard.rotation.x = -Math.PI / 2;
+    hazard.position.set(0, 0.015, SHIP.zFront + 1.1);
+    shipGroup.add(hazard);
+
+    var wallTexShip = makeTexture(512, 512, function (g) {
+      g.fillStyle = "#6a717c"; g.fillRect(0, 0, 512, 512);
+      for (var i = 0; i < 1800; i++) {
+        g.fillStyle = Math.random() < 0.5 ? "rgba(220,228,240,.13)" : "rgba(30,34,42,.2)";
+        g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+      }
+      // big hull panels with seams, vents and greebles (Star Destroyer style)
+      g.strokeStyle = "rgba(26,30,38,.9)"; g.lineWidth = 5;
+      for (var p = 0; p <= 512; p += 170) {
+        g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
+      }
+      g.beginPath(); g.moveTo(0, 170); g.lineTo(512, 170); g.stroke();
+      g.beginPath(); g.moveTo(0, 342); g.lineTo(512, 342); g.stroke();
+      g.strokeStyle = "rgba(200,210,224,.4)"; g.lineWidth = 2;
+      for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) {
+        g.strokeRect(a * 170 + 18, b * 171 + 18, 134, 134);
+        g.strokeRect(a * 170 + 40, b * 171 + 40, 90, 60);
+      }
+      g.fillStyle = "rgba(24,28,36,.85)";
+      for (var v = 0; v < 9; v++) {
+        var vx = (v % 3) * 170 + 46, vy = Math.floor(v / 3) * 171 + 116;
+        for (var s = 0; s < 5; s++) g.fillRect(vx, vy + s * 7, 78, 4);
+      }
+      g.fillStyle = "rgba(255,214,120,.75)";
+      for (var wnd = 0; wnd < 26; wnd++) {
+        g.fillRect(Math.random() * 500, Math.random() * 500, 7, 4);
+      }
+    });
+    wallTexShip.wrapS = wallTexShip.wrapT = THREE.RepeatWrapping;
+    wallTexShip.repeat.set(5, 1.7);
+    var wallMat = new THREE.MeshStandardMaterial({ map: wallTexShip, roughness: 0.6, metalness: 0.45 });
+    var darkMetal = std(0x39404b, 0.5, 0.7);
+    var midMetal = std(0x596270, 0.55, 0.6);
+    var lightMetal = std(0x8b94a2, 0.45, 0.65);
+
+    // side + back walls, ceiling
+    [-1, 1].forEach(function (side) {
+      var wall = new THREE.Mesh(new THREE.PlaneGeometry(SHIP.zBack - SHIP.zFront, SHIP.h), wallMat);
+      wall.position.set(side * SHIP.x, SHIP.h / 2, (SHIP.zFront + SHIP.zBack) / 2);
+      wall.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+      wall.receiveShadow = true;
+      shipGroup.add(wall);
+    });
+    var backWall = new THREE.Mesh(new THREE.PlaneGeometry(SHIP.x * 2, SHIP.h), wallMat);
+    backWall.position.set(0, SHIP.h / 2, SHIP.zBack);
+    backWall.rotation.y = Math.PI;
+    shipGroup.add(backWall);
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(SHIP.x * 2, SHIP.zBack - SHIP.zFront),
+      std(0x454c58, 0.7, 0.5));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.set(0, SHIP.h, (SHIP.zFront + SHIP.zBack) / 2);
+    shipGroup.add(ceil);
+    // ceiling beams + long white light strips
+    for (var bz = SHIP.zFront + 2.5; bz < SHIP.zBack; bz += 4.4) {
+      box(SHIP.x * 2, 0.55, 0.7, darkMetal, 0, SHIP.h - 0.3, bz);
+    }
+    [-6.5, 0, 6.5].forEach(function (lx) {
+      box(0.5, 0.12, SHIP.zBack - SHIP.zFront - 2, glowMat(0xe8f4ff, 2.6),
+        lx, SHIP.h - 0.62, (SHIP.zFront + SHIP.zBack) / 2);
+      box(0.9, 0.18, SHIP.zBack - SHIP.zFront - 2, darkMetal,
+        lx, SHIP.h - 0.5, (SHIP.zFront + SHIP.zBack) / 2);
+    });
+
+    /* ---- far wall: giant hangar door + viewport onto the stars ---- */
+    var frontWall = new THREE.Mesh(new THREE.PlaneGeometry(SHIP.x * 2, SHIP.h), wallMat);
+    frontWall.position.set(0, SHIP.h / 2, SHIP.zFront);
+    shipGroup.add(frontWall);
+    // the door itself: segmented grey slabs with a glowing centre slit
+    var doorMat = std(0x767f8c, 0.5, 0.65);
+    for (var ds = 0; ds < 5; ds++) {
+      var slab = box(2.9, 6.4, 0.35, ds % 2 ? midMetal : doorMat,
+        -5.8 + ds * 2.9, 3.2, SHIP.zFront + 0.22);
+      slab.castShadow = false;
+      box(2.5, 0.22, 0.1, darkMetal, -5.8 + ds * 2.9, 5.6, SHIP.zFront + 0.44);
+      box(2.5, 0.22, 0.1, darkMetal, -5.8 + ds * 2.9, 1.1, SHIP.zFront + 0.44);
+    }
+    shipFx.doorGlow = glowMat(0xff7847, 2.4);
+    box(0.14, 6.4, 0.1, shipFx.doorGlow, 0, 3.2, SHIP.zFront + 0.45);
+    box(15.4, 0.7, 0.6, darkMetal, 0, 6.75, SHIP.zFront + 0.3);
+    [-7.9, 7.9].forEach(function (dx) {
+      box(0.9, 7.1, 0.7, darkMetal, dx, 3.55, SHIP.zFront + 0.3);
+    });
+    // red alert lights over the door (they pulse — see update())
+    for (var al = -3; al <= 3; al++) {
+      var alertMat = glowMat(0xef4444, 2.2);
+      shipFx.alertMats.push(alertMat);
+      var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), alertMat);
+      lamp.position.set(al * 2.1, 6.75, SHIP.zFront + 0.68);
+      shipGroup.add(lamp);
+    }
+    // big sign over the door
+    var signTex = makeTexture(1024, 160, function (g) {
+      g.fillStyle = "#141922"; g.fillRect(0, 0, 1024, 160);
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 6; g.strokeRect(8, 8, 1008, 144);
+      g.fillStyle = "#e0f2fe"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "900 84px 'Rubik', 'Segoe UI', Arial, sans-serif";
+      g.fillText("🚀 קובי בחלל 🚀", 512, 84);
+    });
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 1.48),
+      new THREE.MeshBasicMaterial({ map: signTex, fog: false }));
+    sign.position.set(0, 7.95, SHIP.zFront + 0.12);
+    shipGroup.add(sign);
+
+    /* ---- windows onto space (side walls, high up) + a planet ---- */
+    var starTex = makeTexture(512, 256, function (g) {
+      g.fillStyle = "#02030a"; g.fillRect(0, 0, 512, 256);
+      for (var i = 0; i < 420; i++) {
+        g.fillStyle = "rgba(255,255,255," + rand(0.3, 1) + ")";
+        var sr = Math.random() < 0.06 ? 2.4 : 1.2;
+        g.beginPath(); g.arc(Math.random() * 512, Math.random() * 256, sr, 0, Math.PI * 2); g.fill();
+      }
+      var neb = g.createRadialGradient(390, 70, 4, 390, 70, 130);
+      neb.addColorStop(0, "rgba(168,85,247,.5)");
+      neb.addColorStop(0.6, "rgba(56,189,248,.22)");
+      neb.addColorStop(1, "rgba(56,189,248,0)");
+      g.fillStyle = neb; g.fillRect(0, 0, 512, 256);
+    });
+    var windowMat = new THREE.MeshBasicMaterial({ map: starTex, fog: false });
+    [-1, 1].forEach(function (side) {
+      for (var wz = -11; wz <= 8; wz += 6.3) {
+        var win = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.9), windowMat);
+        win.position.set(side * (SHIP.x - 0.06), 6.9, wz);
+        win.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        shipGroup.add(win);
+        box(0.18, 2.2, 5.0, darkMetal, side * (SHIP.x - 0.1), 6.9, wz);
+        var win2 = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.9), windowMat);
+        win2.position.set(side * (SHIP.x - 0.22), 6.9, wz);
+        win2.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        shipGroup.add(win2);
+      }
+    });
+    // a blue planet hanging outside the left windows 🌍
+    var planetTex = makeTexture(256, 256, function (g) {
+      var grad = g.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, "#2563eb"); grad.addColorStop(0.5, "#0ea5e9"); grad.addColorStop(1, "#1d4ed8");
+      g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = "#22c55e";
+      [[52, 74, 34], [96, 120, 26], [168, 66, 30], [196, 128, 24], [140, 176, 20], [60, 186, 16]].forEach(function (b) {
+        g.beginPath(); g.ellipse(b[0], b[1], b[2], b[2] * 0.66, 0.5, 0, Math.PI * 2); g.fill();
+      });
+      g.fillStyle = "rgba(255,255,255,.85)";
+      for (var wi = 0; wi < 26; wi++) {
+        g.beginPath();
+        g.ellipse(Math.random() * 256, Math.random() * 256, rand(12, 34), rand(4, 9), rand(-0.4, 0.4), 0, Math.PI * 2);
+        g.fill();
+      }
+    });
+    shipFx.planet = new THREE.Mesh(new THREE.SphereGeometry(3.4, 28, 20),
+      new THREE.MeshBasicMaterial({ map: planetTex, fog: false }));
+    shipFx.planet.position.set(-26, 9.5, -6);
+    shipGroup.add(shipFx.planet);
+
+    /* ---- buttresses, pipes, consoles, crates along the walls ---- */
+    [-1, 1].forEach(function (side) {
+      for (var pz = SHIP.zFront + 3; pz < SHIP.zBack - 1; pz += 5.8) {
+        var pillar = box(1.1, SHIP.h, 1.5, midMetal, side * (SHIP.x - 0.55), SHIP.h / 2, pz);
+        pillar.castShadow = true;
+        box(0.24, SHIP.h - 1.6, 0.3, glowMat(0x38bdf8, 1.5),
+          side * (SHIP.x - 1.12), SHIP.h / 2, pz);
+      }
+      // long pipes running the length of the hall
+      [4.6, 5.15].forEach(function (py, pi) {
+        var pipe = new THREE.Mesh(new THREE.CylinderGeometry(pi ? 0.13 : 0.2, pi ? 0.13 : 0.2,
+          SHIP.zBack - SHIP.zFront - 1, 12), pi ? lightMetal : darkMetal);
+        pipe.rotation.x = Math.PI / 2;
+        pipe.position.set(side * (SHIP.x - 0.45), py, (SHIP.zFront + SHIP.zBack) / 2);
+        shipGroup.add(pipe);
+      });
+    });
+    // control consoles with glowing screens (against the walls)
+    var screenTex = makeTexture(256, 160, function (g) {
+      g.fillStyle = "#04121f"; g.fillRect(0, 0, 256, 160);
+      g.strokeStyle = "#22d3ee"; g.lineWidth = 3; g.strokeRect(6, 6, 244, 148);
+      g.fillStyle = "#22d3ee";
+      for (var r = 0; r < 6; r++) g.fillRect(18, 20 + r * 22, rand(60, 200), 8);
+      g.fillStyle = "#f472b6";
+      g.beginPath(); g.arc(205, 118, 26, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#04121f";
+      g.beginPath(); g.arc(205, 118, 17, 0, Math.PI * 2); g.fill();
+    });
+    [[-11.9, -6, Math.PI / 2], [11.9, -1, -Math.PI / 2], [-11.9, 5, Math.PI / 2],
+     [11.9, 8.5, -Math.PI / 2], [-7.5, 12.3, Math.PI], [7.5, 12.3, Math.PI]].forEach(function (cp) {
+      var console_ = new THREE.Group();
+      var desk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 0.85), darkMetal);
+      desk.position.y = 0.53; desk.castShadow = true;
+      console_.add(desk);
+      var scr = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.25),
+        new THREE.MeshBasicMaterial({ map: screenTex, fog: false }));
+      scr.position.set(0, 1.62, -0.18);
+      scr.rotation.x = -0.22;
+      console_.add(scr);
+      var scrBack = new THREE.Mesh(new THREE.BoxGeometry(2.45, 1.4, 0.1), midMetal);
+      scrBack.position.set(0, 1.62, -0.26);
+      scrBack.rotation.x = -0.22;
+      console_.add(scrBack);
+      console_.position.set(cp[0], 0, cp[1]);
+      console_.rotation.y = cp[2];
+      shipGroup.add(console_);
+      var sideConsole = Math.abs(cp[0]) > 10;
+      shipColliders.push(sideConsole
+        ? { minX: cp[0] - 0.55, maxX: cp[0] + 0.55, minZ: cp[1] - 1.35, maxZ: cp[1] + 1.35 }
+        : { minX: cp[0] - 1.35, maxX: cp[0] + 1.35, minZ: cp[1] - 0.55, maxZ: cp[1] + 0.55 });
+    });
+    // stacked cargo crates + barrels in the corners
+    var crateMats = [std(0x6b7280, 0.7, 0.4), std(0x4b5563, 0.7, 0.4), std(0x7c6a4a, 0.8, 0.2)];
+    [[-11.6, -13.8], [11.6, -13.8], [-11.8, 11.6], [11.8, 11.6], [-12, -0.5], [12, 3.5]].forEach(function (cp, ci) {
+      var base = box(2.1, 1.5, 2.1, crateMats[ci % 3], cp[0], 0.75, cp[1], ci * 0.4);
+      base.castShadow = true;
+      var top = box(1.5, 1.1, 1.5, crateMats[(ci + 1) % 3], cp[0] + 0.2, 2.05, cp[1] - 0.15, ci * 0.9);
+      top.castShadow = true;
+      box(2.16, 0.16, 2.16, darkMetal, cp[0], 1.52, cp[1], ci * 0.4);
+      shipColliders.push({ minX: cp[0] - 1.15, maxX: cp[0] + 1.15, minZ: cp[1] - 1.15, maxZ: cp[1] + 1.15 });
+    });
+    [[-10.6, -12.6], [10.6, -12.6], [-10.8, 10.4], [10.8, 10.4]].forEach(function (bp) {
+      var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 1.25, 16),
+        std(0x54606e, 0.5, 0.6));
+      barrel.position.set(bp[0], 0.63, bp[1]);
+      barrel.castShadow = true;
+      shipGroup.add(barrel);
+      var band = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.045, 8, 20), glowMat(0xf59e0b, 1.4));
+      band.rotation.x = Math.PI / 2;
+      band.position.set(bp[0], 0.95, bp[1]);
+      shipGroup.add(band);
+      shipColliders.push({ minX: bp[0] - 0.52, maxX: bp[0] + 0.52, minZ: bp[1] - 0.52, maxZ: bp[1] + 0.52 });
+    });
+    // a parked little shuttle craft at the back of the hangar 🛸
+    var shuttle = new THREE.Group();
+    var shHull = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.05, 3.6, 16), lightMetal);
+    shHull.rotation.x = Math.PI / 2;
+    shHull.position.y = 1.25; shHull.castShadow = true;
+    shuttle.add(shHull);
+    var shNose = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.5, 16), midMetal);
+    shNose.rotation.x = -Math.PI / 2;
+    shNose.position.set(0, 1.25, -2.5);
+    shuttle.add(shNose);
+    var shGlass = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 12),
+      new THREE.MeshStandardMaterial({ color: 0x0b2536, emissive: 0x38bdf8, emissiveIntensity: 0.9, roughness: 0.15 }));
+    shGlass.position.set(0, 1.62, -1.35);
+    shGlass.scale.set(1, 0.75, 1.3);
+    shuttle.add(shGlass);
+    [-1, 1].forEach(function (side) {
+      var wing = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, 1.15), midMetal);
+      wing.position.set(side * 1.55, 1.05, 1.15);
+      wing.rotation.z = side * -0.16;
+      wing.castShadow = true;
+      shuttle.add(wing);
+      var tip = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8),
+        glowMat(side < 0 ? 0xef4444 : 0x22c55e, 2.2));
+      tip.position.set(side * 2.68, 0.88, 1.15);
+      shuttle.add(tip);
+      var legM = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.85, 8), darkMetal);
+      legM.position.set(side * 0.75, 0.42, 0.9);
+      shuttle.add(legM);
+    });
+    shuttle.position.set(8.6, 0, 10.6);
+    shuttle.rotation.y = 0.55;
+    shipGroup.add(shuttle);
+    shipColliders.push({ minX: 6.2, maxX: 11.4, minZ: 8.2, maxZ: 12.6 });
+
+    /* ---- hangar lighting: cool white from above ---- */
+    var sun = new THREE.DirectionalLight(0xe6f0ff, 2.1);
+    sun.position.set(9, 16, 4);
+    sun.castShadow = !lowPower;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
+    sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
+    sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
+    sun.shadow.bias = -0.0006;
+    shipGroup.add(sun);
+    shipGroup.add(sun.target);
+    shipGroup.add(new THREE.HemisphereLight(0xbdd3f2, 0x3a414c, 0.85));
+    if (!lowPower) {
+      [[0, 7.6, -9], [0, 7.6, 2], [0, 7.6, 10]].forEach(function (lp) {
+        var pl = new THREE.PointLight(0xcfe6ff, 60, 30, 1.7);
+        pl.position.set(lp[0], lp[1], lp[2]);
+        shipGroup.add(pl);
+      });
+      var doorLight = new THREE.PointLight(0xff8a4d, 26, 16, 1.8);
+      doorLight.position.set(0, 3.4, SHIP.zFront + 2.2);
+      shipGroup.add(doorLight);
+    }
+  }
+
   /* Lights */
-  scene.add(new THREE.HemisphereLight(0x9db4dd, 0x3a1420, 0.95));
-  scene.add(new THREE.AmbientLight(0x7a5a6e, 0.8));
+  var hemiLight = new THREE.HemisphereLight(0x9db4dd, 0x3a1420, 0.95);
+  scene.add(hemiLight);
+  var ambientLight = new THREE.AmbientLight(0x7a5a6e, 0.8);
+  scene.add(ambientLight);
   var screenLight = new THREE.SpotLight(0xaac8ff, 560, 52, 0.98, 0.8, 1.5);
   screenLight.position.set(0, 5.2, ROOM.zFront + 1.2);
   screenLight.target.position.set(0, 1.6, 9);
@@ -2714,13 +3205,22 @@
   screenLight.shadow.mapSize.set(512, 512);
   screenLight.shadow.bias = -0.0006;
   scene.add(screenLight); scene.add(screenLight.target);
+  var warmFill = null;
   if (!lowPower) {
-    var warmFill = new THREE.PointLight(0xff9a5c, 38, 34, 1.8);
+    warmFill = new THREE.PointLight(0xff9a5c, 38, 34, 1.8);
     warmFill.position.set(0, 7.8, 4);
     scene.add(warmFill);
   }
 
+  // Build the cinema into its own group so the spaceship can replace it.
+  scene.add(cinemaGroup);
+  var _sceneAdd = scene.add.bind(scene);
+  scene.add = function (o) { cinemaGroup.add(o); return scene; };
   buildRoom();
+  scene.add = _sceneAdd;
+  shipGroup.visible = false;
+  scene.add(shipGroup);
+  buildShip();
 
   /* ---------------- Weapon viewmodels (popcorn + the shop weapons + the wheel's flamethrower) ---------------- */
   var gun = new THREE.Group();
@@ -2738,7 +3238,9 @@
     new THREE.Vector3(0, 0.045, -0.7),   // freeze rifle
     new THREE.Vector3(0, 0.05, -0.76),   // lightning rifle
     new THREE.Vector3(0, 0.03, -0.68),   // flamethrower
-    new THREE.Vector3(0, 0.05, -0.88)    // RPG
+    new THREE.Vector3(0, 0.05, -0.88),   // RPG
+    new THREE.Vector3(0, 0.045, -0.74),  // laser rifle (קובי בחלל)
+    new THREE.Vector3(0, 0.05, -0.78)    // plasma rifle (קובי בחלל)
   ];
   (function buildWeapons() {
     var bodyMat = std(0x23262e, 0.38, 0.8);
@@ -2992,6 +3494,59 @@
     rpgGun.position.set(0, 0, 0.12);
     weaponGroups.push(rpgGun);
 
+    /* 11 — רובה לייזר (laser rifle, קובי בחלל starter): white sci-fi
+       body, glowing cyan rings and a crystal tip — it never runs out */
+    var laserGun = new THREE.Group();
+    var whiteMat = std(0xe8ecf2, 0.35, 0.3);
+    part(laserGun, new THREE.BoxGeometry(0.075, 0.12, 0.4), whiteMat, 0, 0.01, 0.0);            // receiver
+    part(laserGun, new THREE.CylinderGeometry(0.024, 0.03, 0.42, 14), bodyMat, 0, 0.045, -0.4, Math.PI / 2); // barrel
+    for (var lring = 0; lring < 3; lring++) {
+      part(laserGun, new THREE.TorusGeometry(0.048, 0.013, 8, 20), accent(0x22d3ee), 0, 0.045, -0.28 - lring * 0.13);
+    }
+    part(laserGun, new THREE.ConeGeometry(0.038, 0.17, 6), accent(0x67e8f9), 0, 0.045, -0.68, -Math.PI / 2); // crystal tip
+    part(laserGun, new THREE.CylinderGeometry(0.05, 0.05, 0.26, 14), accent(0x0891b2), 0, -0.14, -0.1, Math.PI / 2); // endless cell
+    part(laserGun, new THREE.BoxGeometry(0.012, 0.016, 0.3), accent(0x22d3ee), 0.043, 0.02, -0.02);
+    part(laserGun, new THREE.BoxGeometry(0.012, 0.016, 0.3), accent(0x22d3ee), -0.043, 0.02, -0.02);
+    part(laserGun, new THREE.BoxGeometry(0.065, 0.17, 0.085), gripMat, 0, -0.13, 0.14, 0.3);   // grip
+    part(laserGun, new THREE.BoxGeometry(0.07, 0.12, 0.26), whiteMat, 0, -0.01, 0.3, 0.1);     // stock
+    sight(laserGun, 0.105, -0.26);
+    hand(laserGun, 0, -0.14, 0.15);
+    hand(laserGun, 0, -0.05, -0.34);
+    laserGun.position.set(0, 0, 0.1);
+    weaponGroups.push(laserGun);
+
+    /* 12 — רובה פלזמה (plasma rifle, קובי בחלל): a glass chamber with a
+       pink plasma ball crackling inside, like the photo */
+    var plasmaGun = new THREE.Group();
+    var purpleMat = std(0x3b0764, 0.4, 0.55);
+    part(plasmaGun, new THREE.BoxGeometry(0.085, 0.13, 0.38), purpleMat, 0, 0.01, 0.02);       // receiver
+    part(plasmaGun, new THREE.CylinderGeometry(0.04, 0.05, 0.34, 14), bodyMat, 0, 0.05, -0.42, Math.PI / 2); // barrel
+    for (var pring = 0; pring < 3; pring++) {
+      part(plasmaGun, new THREE.TorusGeometry(0.062, 0.015, 8, 20), accent(0xa855f7), 0, 0.05, -0.32 - pring * 0.12);
+    }
+    part(plasmaGun, new THREE.TorusGeometry(0.07, 0.02, 10, 22), accent(0xec4899), 0, 0.05, -0.68); // muzzle ring
+    var chamber = part(plasmaGun, new THREE.SphereGeometry(0.115, 20, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.3, roughness: 0.1 }), 0, 0.03, -0.14);
+    chamber.scale.set(1, 1, 1.25);
+    part(plasmaGun, new THREE.SphereGeometry(0.052, 14, 12), accent(0xec4899), 0, 0.03, -0.14); // plasma core
+    for (var fil = 0; fil < 7; fil++) {
+      var fa2 = (fil / 7) * Math.PI * 2;
+      part(plasmaGun, new THREE.CylinderGeometry(0.004, 0.0015, 0.13, 5),
+        accent(fil % 2 ? 0x818cf8 : 0xf472b6),
+        Math.cos(fa2) * 0.045, 0.03 + Math.sin(fa2) * 0.045, -0.14, 0, 0, fa2 + Math.PI / 2);
+    }
+    part(plasmaGun, new THREE.CylinderGeometry(0.055, 0.055, 0.3, 14), purpleMat, 0, -0.16, 0.02, Math.PI / 2); // tank
+    part(plasmaGun, new THREE.TorusGeometry(0.056, 0.01, 8, 18), accent(0xec4899), 0, -0.16, -0.1);
+    part(plasmaGun, new THREE.BoxGeometry(0.012, 0.016, 0.26), accent(0xec4899), 0.048, 0.02, 0.04);
+    part(plasmaGun, new THREE.BoxGeometry(0.012, 0.016, 0.26), accent(0xec4899), -0.048, 0.02, 0.04);
+    part(plasmaGun, new THREE.BoxGeometry(0.065, 0.17, 0.085), gripMat, 0, -0.13, 0.16, 0.3);  // grip
+    part(plasmaGun, new THREE.BoxGeometry(0.07, 0.12, 0.24), purpleMat, 0, -0.01, 0.32, 0.1);   // stock
+    sight(plasmaGun, 0.11, -0.3);
+    hand(plasmaGun, 0, -0.14, 0.17);
+    hand(plasmaGun, 0, -0.06, -0.36);
+    plasmaGun.position.set(0, 0, 0.1);
+    weaponGroups.push(plasmaGun);
+
     weaponGroups.forEach(function (grp, i) {
       grp.visible = i === 0;
       gun.add(grp);
@@ -3105,7 +3660,7 @@
 
   var tracers = [];
   var tracerGeo = new THREE.CylinderGeometry(0.011, 0.011, 1, 6, 1, true);
-  function spawnTracer(from, to, colorHex) {
+  function spawnTracer(from, to, colorHex, thick, life) {
     var mat = new THREE.MeshBasicMaterial({
       color: colorHex, transparent: true, opacity: 0.85,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false
@@ -3114,17 +3669,17 @@
     var dir = to.clone().sub(from);
     var len = dir.length();
     mesh.position.copy(from).add(to).multiplyScalar(0.5);
-    mesh.scale.set(1, len, 1);
+    mesh.scale.set(thick || 1, len, thick || 1);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     mesh.renderOrder = 11;
     scene.add(mesh);
-    tracers.push({ mesh: mesh, life: 0.07 });
+    tracers.push({ mesh: mesh, life: life || 0.07, maxLife: life || 0.07 });
   }
   function updateTracers(dt) {
     for (var i = tracers.length - 1; i >= 0; i--) {
       var t = tracers[i];
       t.life -= dt;
-      t.mesh.material.opacity = Math.max(0, t.life / 0.07) * 0.85;
+      t.mesh.material.opacity = Math.max(0, t.life / (t.maxLife || 0.07)) * 0.85;
       if (t.life <= 0) {
         scene.remove(t.mesh);
         t.mesh.material.dispose();
@@ -3177,10 +3732,700 @@
     speeder: { name: "שדון מהיר",    hp: 50,   speed: 3.15, radius: 0.54, height: 1.8,  score: 150,  color: 0x6d28a8, belly: 0xa78bfa, eye: 0xfde047, range: 1.55, dmg: 9,  scale: 0.88 },
     spitter: { name: "מפלצת יורקת", hp: 125,  speed: 1.5,  radius: 0.7,  height: 2.15, score: 250,  color: 0x0f766e, belly: 0x5eead4, eye: 0xa3e635, range: 8.6,  dmg: 12, scale: 1.05, shoots: true },
     brute:   { name: "בריון ענק",    hp: 320,  speed: 1.12, radius: 0.98, height: 2.95, score: 600,  color: 0x991b1b, belly: 0xd97757, eye: 0xfde047, range: 2.3,  dmg: 24, scale: 1.45 },
-    boss:    { name: "הבוס — מפלצת־הענק",  hp: 1400, speed: 0.98, radius: 1.55, height: 4.7,  score: 5000, color: 0x3b0764, belly: 0x7e57c2, eye: 0xf43f5e, range: 3.0,  dmg: 32, scale: 2.3, shoots: true }
+    boss:    { name: "הבוס — מפלצת־הענק",  hp: 1400, speed: 0.98, radius: 1.55, height: 4.7,  score: 5000, color: 0x3b0764, belly: 0x7e57c2, eye: 0xf43f5e, range: 3.0,  dmg: 32, scale: 2.3, shoots: true, boss: true, coins: 300, achKey: "boss" },
+    /* 🚀 קובי בחלל monsters — the magma monster is exactly as strong as
+       the red brute in the cinema: same health (320), same damage (24),
+       same speed. Only the look is different. */
+    magma:    { name: "מפלצת מגמה",   hp: 320,  speed: 1.12, radius: 0.98, height: 3.1,  score: 600,  color: 0x2b2320, belly: 0xff6a00, eye: 0xffc400, range: 2.3,  dmg: 24, scale: 1.25, coins: 45, achKey: "brute", magmaTrail: true },
+    scorpion: { name: "עקרב גלקסיה",  hp: 85,   speed: 2.7,  radius: 0.85, height: 1.55, score: 200,  color: 0x6d28a8, belly: 0xa78bfa, eye: 0xfde047, range: 1.9,  dmg: 14, scale: 1, coins: 15, achKey: "speeder", headFrac: 0.42 },
+    gspider:  { name: "עכביש גלקסיה", hp: 150,  speed: 2.05, radius: 0.9,  height: 1.6,  score: 300,  color: 0x312e81, belly: 0x818cf8, eye: 0x67e8f9, range: 2.0,  dmg: 16, scale: 1, coins: 20, achKey: "monster", headFrac: 0.62 },
+    /* 🚀 the space bosses: astronaut 5 · moon worm 10 · galaxy titan 15
+       · magma dragon 20 (then the cycle repeats, stronger) */
+    bossAstro:  { name: "הבוס — אסטרונאוט ענק", hp: 1100, speed: 1.25, radius: 1.05, height: 3.45, score: 5000, color: 0xe8ecf2, belly: 0xb9c1cc, eye: 0xf43f5e, range: 9.5, dmg: 22, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
+    bossWorm:   { name: "הבוס — תולעת ירח ענקית", hp: 1600, speed: 1.35, radius: 1.25, height: 3.8, score: 6000, color: 0x9aa3ad, belly: 0xa3e635, eye: 0xf43f5e, range: 2.9, dmg: 30, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.82 },
+    bossTitan:  { name: "הבוס — טיטן גלקסיה", hp: 2200, speed: 1.0, radius: 1.7, height: 5.3, score: 8000, color: 0x2e1065, belly: 0xec4899, eye: 0xf472b6, range: 10.5, dmg: 34, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
+    bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 3000, speed: 1.15, radius: 1.65, height: 4.4, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 3.2, dmg: 36, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true }
+  };
+  function isBossType(t) { return !!(ENEMY_TYPES[t] && ENEMY_TYPES[t].boss); }
+  var SPACE_BOSS_CYCLE = ["bossAstro", "bossWorm", "bossTitan", "bossDragon"];
+  function spaceBossForWave(n) {
+    return SPACE_BOSS_CYCLE[(Math.floor(n / 5) - 1) % SPACE_BOSS_CYCLE.length];
+  }
+  var SPACE_BOSS_BANNER = {
+    bossAstro: "👑 בוס בגל 5 — אסטרונאוט ענק זורק אבני ירח! 🧑‍🚀",
+    bossWorm: "👑 בוס בגל 10 — תולעת ירח ענקית! 🪱",
+    bossTitan: "👑 בוס בגל 15 — טיטן גלקסיה זורק כדורי פלזמה חזקים! 🌌",
+    bossDragon: "👑 בוס בגל 20 — דרקון מגמה ענק! 🐉🌋"
   };
 
+  /* ---------------- 🚀 Space monsters (קובי בחלל) ----------------
+     The ship has its own monsters, nothing like the cinema ones:
+       🌋 מפלצת מגמה — a rock golem with lava cracks; exactly as strong
+          as the red brute in the cinema (same health, same damage), and
+          the floor under it turns to magma as it advances
+       🦂 עקרב גלקסיה — a purple scorpion crawling on six legs
+       🕷️ עכביש גלקסיה — a galaxy spider with stars on its back
+     Bosses: 🧑‍🚀 astronaut (wave 5, throws moon rocks), 🪱 moon worm
+     (10), 🌌 galaxy titan (15, throws strong plasma balls), 🐉 magma
+     dragon (20). Every builder returns the same parts shape as
+     buildEnemyMesh, plus parts.animate(e, dt, moving, lungeAmt). */
+  var SPACE_TYPES = { magma: 1, scorpion: 1, gspider: 1,
+    bossAstro: 1, bossWorm: 1, bossTitan: 1, bossDragon: 1 };
+  function buildSpaceEnemyMesh(type) {
+    var def = ENEMY_TYPES[type];
+    var grp = new THREE.Group(); // origin at the floor
+    function part(parent, geo, mat, x, y, z, rx, ry, rz) {
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+      parent.add(mesh);
+      return mesh;
+    }
+    function glow(hex, intensity) {
+      var m = new THREE.MeshStandardMaterial({ color: 0x140b06, emissive: hex,
+        emissiveIntensity: intensity || 2, roughness: 0.45 });
+      m.toneMapped = false;
+      return m;
+    }
+    var eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: def.eye,
+      emissiveIntensity: 2.8, roughness: 0.3 });
+    eyeMat.toneMapped = false;
+    var boneMat = std(0xe7e0c8, 0.65);
+    var darkMat = std(0x17110e, 0.9);
+    // dummy pivots so the shared animation code always has something
+    var armL = new THREE.Group(), armR = new THREE.Group();
+    var legL = new THREE.Group(), legR = new THREE.Group();
+    var body = new THREE.Group(), head = new THREE.Group();
+    grp.add(body);
+    var hullMat = std(def.color, 0.85);
+    var animate = null, bodyBaseY = 0;
+
+    if (type === "magma") {
+      /* 🌋 rock golem: black cracked rock, lava glowing through */
+      var rockMat = std(0x2b2320, 0.95);
+      var rockMat2 = std(0x3d2f28, 0.95);
+      var lavaMat = glow(0xff6a00, 2.6);
+      var lavaHot = glow(0xffc400, 3);
+      hullMat = rockMat;
+      function makeLeg(side) {
+        var hip = new THREE.Group();
+        hip.position.set(side * 0.26, 0.85, 0);
+        var thigh = part(hip, new THREE.DodecahedronGeometry(0.27, 0), rockMat2, 0, -0.3, 0);
+        thigh.scale.set(0.85, 1.25, 0.9); thigh.castShadow = true;
+        part(hip, new THREE.DodecahedronGeometry(0.21, 0), rockMat, 0, -0.68, 0.03);
+        var foot = part(hip, new THREE.BoxGeometry(0.34, 0.16, 0.52), rockMat2, 0, -0.85, 0.1);
+        foot.castShadow = true;
+        part(hip, new THREE.BoxGeometry(0.05, 0.3, 0.05), lavaMat, side * 0.16, -0.45, 0.16, 0.3, 0, side * 0.4);
+        body.add(hip);
+        return hip;
+      }
+      bodyBaseY = 0;
+      legL = makeLeg(-1); legR = makeLeg(1);
+      var torsoG = new THREE.Group();
+      torsoG.position.y = 0.85;
+      body.add(torsoG);
+      var torso = part(torsoG, new THREE.DodecahedronGeometry(0.62, 0), rockMat, 0, 0.42, 0);
+      torso.scale.set(1.05, 1.1, 0.85); torso.castShadow = true;
+      // molten core in the chest + lava cracks across the rock
+      var core = part(torsoG, new THREE.SphereGeometry(0.24, 16, 12), lavaHot, 0, 0.42, 0.42);
+      core.scale.set(1, 1.25, 0.55);
+      [[-0.34, 0.72, 0.4, 0.7], [0.38, 0.62, 0.38, -0.6], [-0.2, 0.08, 0.46, -0.9],
+       [0.24, 0.16, 0.45, 0.8], [0, 0.86, 0.36, 0.15]].forEach(function (cr) {
+        part(torsoG, new THREE.BoxGeometry(0.045, 0.42, 0.045), lavaMat, cr[0], cr[1], cr[2], 0, 0, cr[3]);
+      });
+      for (var sp = 0; sp < 4; sp++) {
+        part(torsoG, new THREE.ConeGeometry(0.1 - sp * 0.015, 0.42 - sp * 0.05, 7), rockMat2,
+          0, 0.95 - sp * 0.3, -0.42 - sp * 0.03, -0.6);
+      }
+      function makeArm(side) {
+        var shoulder = new THREE.Group();
+        shoulder.position.set(side * 0.62, 1.62, 0);
+        var pad = part(shoulder, new THREE.DodecahedronGeometry(0.34, 0), rockMat2, side * 0.08, 0.08, 0);
+        pad.castShadow = true;
+        part(shoulder, new THREE.ConeGeometry(0.09, 0.4, 7), rockMat, side * 0.2, 0.42, 0, 0, 0, side * -0.35);
+        var upper = part(shoulder, new THREE.DodecahedronGeometry(0.26, 0), rockMat, side * 0.14, -0.42, 0);
+        upper.scale.set(0.85, 1.5, 0.85); upper.castShadow = true;
+        part(shoulder, new THREE.BoxGeometry(0.04, 0.4, 0.04), lavaMat, side * 0.3, -0.42, 0.14, 0, 0, side * 0.3);
+        var fist = part(shoulder, new THREE.DodecahedronGeometry(0.3, 0), rockMat2, side * 0.18, -0.95, 0.05);
+        fist.scale.set(1, 1.15, 1.1); fist.castShadow = true;
+        for (var fg = -1; fg <= 1; fg++) {
+          part(shoulder, new THREE.ConeGeometry(0.05, 0.24, 7), lavaMat,
+            side * 0.18 + fg * 0.13, -1.22, 0.16, Math.PI * 0.85, 0, fg * 0.3);
+        }
+        body.add(shoulder);
+        return shoulder;
+      }
+      armL = makeArm(-1); armR = makeArm(1);
+      head.position.set(0, 1.98, 0.06);
+      body.add(head);
+      var skull = part(head, new THREE.DodecahedronGeometry(0.36, 0), rockMat, 0, 0.1, 0);
+      skull.scale.set(0.95, 1, 0.95); skull.castShadow = true;
+      part(head, new THREE.BoxGeometry(0.56, 0.13, 0.2), rockMat2, 0, 0.3, 0.24, 0.3);
+      [-0.15, 0.15].forEach(function (ex) {
+        var eye = part(head, new THREE.SphereGeometry(0.075, 12, 10), eyeMat, ex, 0.16, 0.3);
+        eye.scale.set(1, 1.3, 0.6);
+      });
+      var mouth = part(head, new THREE.SphereGeometry(0.17, 14, 10), lavaMat, 0, -0.13, 0.28);
+      mouth.scale.set(1.3, 0.55, 0.55);
+      for (var tooth = 0; tooth < 6; tooth++) {
+        var tx = -0.16 + tooth * 0.065;
+        var len = (tooth === 0 || tooth === 5) ? 0.18 : 0.1;
+        part(head, new THREE.ConeGeometry(0.026, len, 7), boneMat, tx, -0.12 - len / 2, 0.38, Math.PI);
+      }
+      [-1, 1].forEach(function (side) {
+        part(head, new THREE.ConeGeometry(0.09, 0.5, 8), rockMat2, side * 0.3, 0.48, -0.04, -0.3, 0, side * -0.5);
+        part(head, new THREE.BoxGeometry(0.04, 0.3, 0.04), lavaMat, side * 0.3, 0.05, 0.2, 0, 0, side * 0.5);
+      });
+      animate = function (e, dt, moving, lungeAmt) {
+        var swing = Math.sin(e.walkPhase);
+        armL.rotation.x = swing * (moving ? 0.55 : 0.14) - 0.25 - lungeAmt * 1.5;
+        armR.rotation.x = -swing * (moving ? 0.55 : 0.14) - 0.25 - lungeAmt * 1.5;
+        armL.rotation.z = 0.22 + lungeAmt * 0.3;
+        armR.rotation.z = -0.22 - lungeAmt * 0.3;
+        legL.rotation.x = -swing * (moving ? 0.6 : 0.05);
+        legR.rotation.x = swing * (moving ? 0.6 : 0.05);
+        body.position.y = Math.abs(Math.sin(e.walkPhase)) * (moving ? 0.06 : 0.02);
+        body.rotation.x = 0.08 + lungeAmt * 0.4;
+        body.rotation.z = swing * 0.045;
+        head.rotation.y = Math.sin(e.t * 1.6) * 0.14;
+        head.rotation.x = lungeAmt * 0.3;
+        lavaMat.emissiveIntensity = 2.4 + Math.sin(time * 5 + e.t * 3) * 0.7;
+        lavaHot.emissiveIntensity = 3 + Math.sin(time * 7 + e.t * 4) * 0.8;
+        core.scale.setScalar(1 + Math.sin(time * 4.4 + e.t * 3) * 0.09);
+        core.scale.z = 0.55;
+      };
+    } else if (type === "scorpion") {
+      /* 🦂 purple galaxy scorpion, crawling on six legs */
+      var shellMat = std(0x6d28a8, 0.55, 0.15);
+      var shellDark = std(0x4c1d95, 0.6, 0.1);
+      var bellyMat = std(0xa78bfa, 0.7);
+      hullMat = shellMat;
+      bodyBaseY = 0.52;
+      body.position.y = bodyBaseY;
+      // segmented body, head at +z
+      var segPos = [[0, 0.06, 0.52, 0.34], [0, 0.1, 0.16, 0.42], [0, 0.1, -0.24, 0.46],
+                    [0, 0.06, -0.62, 0.4], [0, 0.02, -0.95, 0.32]];
+      segPos.forEach(function (sg, si) {
+        var seg = part(body, new THREE.SphereGeometry(sg[3], 18, 14), si % 2 ? shellDark : shellMat, sg[0], sg[1], sg[2]);
+        seg.scale.set(1.05, 0.72, 1.15); seg.castShadow = true;
+        part(body, new THREE.ConeGeometry(0.05, 0.22, 7), bellyMat, 0, sg[1] + sg[3] * 0.72, sg[2] - 0.05, -0.4);
+      });
+      // glowing galaxy spots on the shell
+      for (var gs = 0; gs < 14; gs++) {
+        var spot = part(body, new THREE.SphereGeometry(0.035, 8, 6),
+          glow(gs % 3 === 0 ? 0xf472b6 : 0x67e8f9, 2.2),
+          rand(-0.32, 0.32), rand(0.28, 0.42), rand(-0.95, 0.55));
+        spot.scale.y = 0.5;
+      }
+      head.position.set(0, 0.1, 0.78);
+      body.add(head);
+      [-0.14, 0.14].forEach(function (ex) {
+        var eye = part(head, new THREE.SphereGeometry(0.07, 12, 10), eyeMat, ex, 0.12, 0.2);
+        eye.scale.set(1, 1.2, 0.7);
+      });
+      part(head, new THREE.SphereGeometry(0.045, 10, 8), eyeMat, 0, 0.24, 0.14);
+      // big claws
+      function makeClaw(side) {
+        var claw = new THREE.Group();
+        claw.position.set(side * 0.42, -0.02, 0.72);
+        part(claw, new THREE.CylinderGeometry(0.09, 0.12, 0.5, 10), shellDark, side * 0.12, -0.05, 0.2, Math.PI / 2.4, 0, side * -0.5);
+        var palm = part(claw, new THREE.SphereGeometry(0.24, 14, 12), shellMat, side * 0.28, 0.02, 0.52);
+        palm.scale.set(0.9, 0.85, 1.25); palm.castShadow = true;
+        part(claw, new THREE.ConeGeometry(0.11, 0.5, 10), shellMat, side * 0.34, 0.1, 0.92, Math.PI / 2.15, 0, side * -0.22);
+        part(claw, new THREE.ConeGeometry(0.09, 0.42, 10), shellDark, side * 0.16, -0.04, 0.88, Math.PI / 2.15, 0, side * 0.3);
+        body.add(claw);
+        return claw;
+      }
+      armL = makeClaw(-1); armR = makeClaw(1);
+      // six crawling legs (three a side)
+      var legs = [];
+      [-1, 1].forEach(function (side) {
+        for (var li = 0; li < 3; li++) {
+          var leg = new THREE.Group();
+          leg.position.set(side * 0.34, -0.08, 0.42 - li * 0.48);
+          part(leg, new THREE.CylinderGeometry(0.055, 0.04, 0.62, 8), shellDark,
+            side * 0.3, 0.1, 0, 0, 0, side * 1.05);
+          part(leg, new THREE.CylinderGeometry(0.04, 0.025, 0.66, 8), shellMat,
+            side * 0.62, -0.24, 0, 0, 0, side * 0.35);
+          part(leg, new THREE.ConeGeometry(0.045, 0.2, 7), bellyMat,
+            side * 0.74, -0.5, 0, 0, 0, side * 0.5);
+          body.add(leg);
+          legs.push({ g: leg, side: side, idx: li });
+        }
+      });
+      legL = legs[0].g; legR = legs[3].g;
+      // tail curving up over the back, glowing stinger
+      var tail = new THREE.Group();
+      tail.position.set(0, 0.08, -1.15);
+      body.add(tail);
+      var tailSegs = [];
+      var tp = new THREE.Vector3(0, 0, 0);
+      for (var ts = 0; ts < 5; ts++) {
+        var tSeg = part(tail, new THREE.SphereGeometry(0.17 - ts * 0.018, 12, 10),
+          ts % 2 ? shellDark : shellMat, tp.x, tp.y, tp.z);
+        tSeg.scale.set(0.9, 0.8, 1.2); tSeg.castShadow = true;
+        tailSegs.push(tSeg);
+        tp = tp.clone().add(new THREE.Vector3(0, 0.17 + ts * 0.045, -0.2 + ts * 0.075));
+      }
+      var sting = part(tail, new THREE.ConeGeometry(0.09, 0.42, 9), glow(0xf472b6, 2.6),
+        tp.x, tp.y + 0.12, tp.z + 0.12, 2.5);
+      animate = function (e, dt, moving, lungeAmt) {
+        body.position.y = bodyBaseY + Math.sin(e.walkPhase * 2) * (moving ? 0.035 : 0.015);
+        body.rotation.z = Math.sin(e.walkPhase) * (moving ? 0.06 : 0.02);
+        body.rotation.x = -0.04 - lungeAmt * 0.35;
+        legs.forEach(function (lg) {
+          lg.g.rotation.y = Math.sin(e.walkPhase * 1.7 + lg.idx * 2.1 + (lg.side > 0 ? Math.PI : 0)) * (moving ? 0.5 : 0.08);
+          lg.g.rotation.x = Math.cos(e.walkPhase * 1.7 + lg.idx * 2.1 + (lg.side > 0 ? Math.PI : 0)) * (moving ? 0.16 : 0.03);
+        });
+        armL.rotation.x = -0.15 - lungeAmt * 0.9 + Math.sin(e.t * 3.1) * 0.08;
+        armR.rotation.x = -0.15 - lungeAmt * 0.9 + Math.cos(e.t * 2.7) * 0.08;
+        armL.rotation.y = 0.18 + lungeAmt * 0.3;
+        armR.rotation.y = -0.18 - lungeAmt * 0.3;
+        tail.rotation.x = Math.sin(e.t * 2.2) * 0.14 - lungeAmt * 0.85;
+        tail.rotation.y = Math.sin(e.t * 1.7) * 0.18;
+        head.rotation.y = Math.sin(e.t * 1.9) * 0.16;
+        sting.material.emissiveIntensity = 2.4 + Math.sin(time * 6 + e.t * 4) * 0.9;
+      };
+    } else if (type === "gspider") {
+      /* 🕷️ galaxy spider: starry abdomen, eight long legs */
+      var spiderMat = std(0x312e81, 0.6, 0.1);
+      var spiderDark = std(0x1e1b4b, 0.65);
+      var spiderGlow = glow(0x818cf8, 2);
+      hullMat = spiderMat;
+      bodyBaseY = 0.78;
+      body.position.y = bodyBaseY;
+      var abdomen = part(body, new THREE.SphereGeometry(0.62, 22, 18), spiderMat, 0, 0.18, -0.62);
+      abdomen.scale.set(1, 0.92, 1.18); abdomen.castShadow = true;
+      // a glowing galaxy swirl on its back
+      var swirl = part(body, new THREE.TorusGeometry(0.3, 0.07, 10, 26), glow(0xa855f7, 2.4), 0, 0.66, -0.62, Math.PI / 2.3);
+      var swirlCore = part(body, new THREE.SphereGeometry(0.13, 12, 10), glow(0xf472b6, 2.8), 0, 0.7, -0.62);
+      for (var st2 = 0; st2 < 26; st2++) {
+        var a2 = Math.random() * Math.PI * 2, e2 = rand(-0.4, 1.1);
+        var star = part(body, new THREE.SphereGeometry(0.03, 7, 6),
+          glow(st2 % 4 === 0 ? 0xfde68a : 0xe0e7ff, 2.4),
+          Math.cos(a2) * Math.cos(e2) * 0.6, 0.18 + Math.sin(e2) * 0.55, -0.62 + Math.sin(a2) * Math.cos(e2) * 0.72);
+        star.scale.y = 0.6;
+      }
+      var thorax = part(body, new THREE.SphereGeometry(0.4, 18, 14), spiderDark, 0, 0.05, 0.22);
+      thorax.scale.set(1, 0.85, 1.1); thorax.castShadow = true;
+      head.position.set(0, 0.12, 0.58);
+      body.add(head);
+      // eight eyes
+      [[-0.16, 0.1, 0.16, 0.075], [0.16, 0.1, 0.16, 0.075], [-0.07, 0.2, 0.18, 0.055],
+       [0.07, 0.2, 0.18, 0.055], [-0.26, 0.02, 0.08, 0.05], [0.26, 0.02, 0.08, 0.05],
+       [-0.14, -0.04, 0.2, 0.045], [0.14, -0.04, 0.2, 0.045]].forEach(function (ey) {
+        part(head, new THREE.SphereGeometry(ey[3], 10, 8), eyeMat, ey[0], ey[1], ey[2]);
+      });
+      [-1, 1].forEach(function (side) {
+        part(head, new THREE.ConeGeometry(0.055, 0.34, 8), spiderGlow, side * 0.15, -0.2, 0.22, Math.PI * 0.82, 0, side * 0.25);
+        part(head, new THREE.CylinderGeometry(0.04, 0.03, 0.4, 8), spiderDark, side * 0.34, -0.12, 0.3, 1.1, 0, side * -0.5);
+      });
+      var legs2 = [];
+      [-1, 1].forEach(function (side) {
+        for (var li2 = 0; li2 < 4; li2++) {
+          var leg2 = new THREE.Group();
+          leg2.position.set(side * 0.32, 0.05, 0.42 - li2 * 0.34);
+          var spread = (li2 - 1.5) * 0.42;
+          part(leg2, new THREE.CylinderGeometry(0.055, 0.04, 0.95, 8), spiderDark,
+            side * 0.42, 0.3, spread * 0.4, spread * 0.55, 0, side * 1.15);
+          part(leg2, new THREE.SphereGeometry(0.085, 10, 8), spiderMat, side * 0.82, 0.58, spread * 0.75);
+          part(leg2, new THREE.CylinderGeometry(0.038, 0.02, 1.15, 8), spiderMat,
+            side * 1.02, 0.02, spread * 0.95, spread * 0.4, 0, side * 0.32);
+          part(leg2, new THREE.ConeGeometry(0.04, 0.22, 7), spiderGlow,
+            side * 1.2, -0.58, spread * 1.1, 0, 0, side * 0.3);
+          body.add(leg2);
+          legs2.push({ g: leg2, side: side, idx: li2 });
+        }
+      });
+      legL = legs2[0].g; legR = legs2[4].g;
+      armL = legs2[1].g; armR = legs2[5].g;
+      animate = function (e, dt, moving, lungeAmt) {
+        body.position.y = bodyBaseY + Math.sin(e.walkPhase * 2) * (moving ? 0.05 : 0.02) + lungeAmt * 0.22;
+        body.rotation.x = 0.05 - lungeAmt * 0.3;
+        body.rotation.z = Math.sin(e.walkPhase) * (moving ? 0.05 : 0.02);
+        legs2.forEach(function (lg) {
+          var ph = e.walkPhase * 1.6 + lg.idx * 1.65 + (lg.side > 0 ? Math.PI * 0.5 : 0);
+          lg.g.rotation.y = Math.sin(ph) * (moving ? 0.34 : 0.05);
+          lg.g.rotation.x = Math.cos(ph) * (moving ? 0.13 : 0.03) - lungeAmt * 0.25;
+        });
+        head.rotation.y = Math.sin(e.t * 2.1) * 0.14;
+        head.rotation.x = lungeAmt * 0.35;
+        swirl.rotation.z += dt * 1.6;
+        swirlCore.material.emissiveIntensity = 2.6 + Math.sin(time * 5 + e.t * 3) * 0.9;
+      };
+    } else if (type === "bossAstro") {
+      /* 🧑‍🚀 wave-5 boss: a giant astronaut who throws moon rocks */
+      var suitMat = std(0xe8ecf2, 0.5, 0.15);
+      var suitDark = std(0xb9c1cc, 0.6, 0.2);
+      var trimMat = std(0xc81e2b, 0.5, 0.2);
+      hullMat = suitMat;
+      bodyBaseY = 0;
+      function makeSuitLeg(side) {
+        var hip = new THREE.Group();
+        hip.position.set(side * 0.34, 1.35, 0);
+        part(hip, new THREE.CylinderGeometry(0.24, 0.2, 0.7, 12), suitMat, 0, -0.35, 0).castShadow = true;
+        part(hip, new THREE.CylinderGeometry(0.19, 0.17, 0.62, 12), suitDark, 0, -0.95, 0.02);
+        part(hip, new THREE.TorusGeometry(0.2, 0.045, 8, 16), trimMat, 0, -0.68, 0, Math.PI / 2);
+        var boot = part(hip, new THREE.BoxGeometry(0.36, 0.22, 0.62), std(0x39404b, 0.6, 0.4), 0, -1.3, 0.12);
+        boot.castShadow = true;
+        body.add(hip);
+        return hip;
+      }
+      legL = makeSuitLeg(-1); legR = makeSuitLeg(1);
+      var torsoA = part(body, new THREE.SphereGeometry(0.72, 20, 16), suitMat, 0, 1.95, 0);
+      torsoA.scale.set(1.02, 1.12, 0.82); torsoA.castShadow = true;
+      // chest control pack with coloured buttons
+      part(body, new THREE.BoxGeometry(0.62, 0.52, 0.2), suitDark, 0, 2.05, 0.56);
+      [0xef4444, 0x22c55e, 0x38bdf8, 0xfacc15, 0xa855f7, 0xf472b6].forEach(function (bc, bi) {
+        part(body, new THREE.CylinderGeometry(0.055, 0.055, 0.05, 10), glow(bc, 1.8),
+          -0.18 + (bi % 3) * 0.18, 2.16 - Math.floor(bi / 3) * 0.22, 0.68, Math.PI / 2);
+      });
+      part(body, new THREE.BoxGeometry(0.9, 0.18, 0.7), trimMat, 0, 1.42, 0);
+      // life-support backpack with tanks
+      part(body, new THREE.BoxGeometry(0.95, 1.25, 0.5), suitDark, 0, 2.1, -0.68).castShadow = true;
+      [-0.26, 0.26].forEach(function (tx3) {
+        part(body, new THREE.CylinderGeometry(0.17, 0.17, 1.05, 12), std(0x9fb4c8, 0.35, 0.7), tx3, 2.25, -0.98);
+        part(body, new THREE.SphereGeometry(0.17, 12, 10), std(0x9fb4c8, 0.35, 0.7), tx3, 2.78, -0.98);
+      });
+      part(body, new THREE.SphereGeometry(0.09, 10, 8), glow(0xef4444, 2.4), 0, 2.95, -0.7);
+      function makeSuitArm(side) {
+        var shoulder = new THREE.Group();
+        shoulder.position.set(side * 0.78, 2.42, 0);
+        part(shoulder, new THREE.SphereGeometry(0.3, 14, 12), suitMat, side * 0.06, 0, 0).castShadow = true;
+        part(shoulder, new THREE.CylinderGeometry(0.2, 0.17, 0.66, 12), suitMat, side * 0.14, -0.42, 0, 0, 0, side * 0.16);
+        part(shoulder, new THREE.TorusGeometry(0.19, 0.04, 8, 16), trimMat, side * 0.2, -0.72, 0, Math.PI / 2, 0, side * 0.16);
+        part(shoulder, new THREE.CylinderGeometry(0.16, 0.15, 0.6, 12), suitDark, side * 0.26, -1.02, 0.04, 0.15, 0, side * 0.12);
+        part(shoulder, new THREE.SphereGeometry(0.21, 12, 10), suitMat, side * 0.3, -1.38, 0.1);
+        body.add(shoulder);
+        return shoulder;
+      }
+      armL = makeSuitArm(-1); armR = makeSuitArm(1);
+      // a moon rock ready in the right hand
+      var handRock = part(armR, new THREE.DodecahedronGeometry(0.3, 0), std(0x8d929e, 0.95), 0.32, -1.5, 0.16);
+      handRock.castShadow = true;
+      head.position.set(0, 2.95, 0);
+      body.add(head);
+      part(head, new THREE.SphereGeometry(0.34, 16, 12), std(0xd9a066, 0.75), 0, 0, 0);
+      [-0.13, 0.13].forEach(function (ex) {
+        part(head, new THREE.SphereGeometry(0.05, 10, 8), eyeMat, ex, 0.06, 0.3);
+      });
+      part(head, new THREE.BoxGeometry(0.34, 0.07, 0.08), darkMat, 0, 0.2, 0.29, 0.25);
+      var mouthA = part(head, new THREE.SphereGeometry(0.11, 12, 9), std(0x2a0608, 0.95), 0, -0.16, 0.27);
+      mouthA.scale.set(1.25, 0.6, 0.55);
+      // glass helmet + gold visor rim
+      var helmet = part(head, new THREE.SphereGeometry(0.52, 22, 16),
+        new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.22, roughness: 0.08 }), 0, 0.04, 0);
+      helmet.scale.set(1, 1.05, 1);
+      part(head, new THREE.TorusGeometry(0.42, 0.07, 10, 24), std(0xd9a441, 0.3, 0.85), 0, -0.34, 0, Math.PI / 2);
+      part(head, new THREE.BoxGeometry(0.16, 0.12, 0.1), glow(0xfde68a, 2.2), 0.48, 0.3, 0.2);
+      animate = function (e, dt, moving, lungeAmt) {
+        var swing = Math.sin(e.walkPhase);
+        legL.rotation.x = -swing * (moving ? 0.55 : 0.05);
+        legR.rotation.x = swing * (moving ? 0.55 : 0.05);
+        armL.rotation.x = swing * (moving ? 0.5 : 0.12) - 0.2;
+        // right arm winds up and throws (lunge = the throw)
+        armR.rotation.x = -swing * (moving ? 0.4 : 0.1) - 0.2 - lungeAmt * 2.3;
+        armL.rotation.z = 0.18; armR.rotation.z = -0.18 - lungeAmt * 0.2;
+        body.position.y = Math.abs(Math.sin(e.walkPhase)) * (moving ? 0.07 : 0.025);
+        body.rotation.x = 0.05 + lungeAmt * 0.22;
+        body.rotation.z = swing * 0.04;
+        head.rotation.y = Math.sin(e.t * 1.4) * 0.16;
+        handRock.visible = e.fireTimer > 0.35;
+        handRock.rotation.y += dt * 0.8;
+      };
+    } else if (type === "bossWorm") {
+      /* 🪱 wave-10 boss: a giant moon worm rearing out of the floor */
+      var wormMat = std(0x9aa3ad, 0.85);
+      var wormDark = std(0x6e7681, 0.9);
+      var wormGlow = glow(0xa3e635, 2);
+      hullMat = wormMat;
+      bodyBaseY = 0;
+      var segs = [];
+      // body rises in an arch: tail low behind, head high in front
+      var arch = [[0, 0.42, -2.6, 0.5], [0, 0.5, -1.85, 0.62], [0, 0.72, -1.1, 0.72],
+                  [0, 1.15, -0.45, 0.78], [0, 1.75, 0.05, 0.8], [0, 2.4, 0.42, 0.76]];
+      arch.forEach(function (sg, si) {
+        var seg = part(body, new THREE.SphereGeometry(sg[3], 20, 16), si % 2 ? wormDark : wormMat, sg[0], sg[1], sg[2]);
+        seg.scale.set(1, 0.94, 1.12); seg.castShadow = true;
+        // crater spots + glowing ring between segments
+        part(body, new THREE.TorusGeometry(sg[3] * 0.92, 0.05, 8, 22), wormGlow, sg[0], sg[1], sg[2] - sg[3] * 0.55, 0.5);
+        for (var cr2 = 0; cr2 < 4; cr2++) {
+          var crater = part(body, new THREE.SphereGeometry(rand(0.09, 0.17), 10, 8), wormDark,
+            rand(-0.45, 0.45), sg[1] + rand(0.15, 0.55), sg[2] + rand(-0.3, 0.3));
+          crater.scale.y = 0.45;
+        }
+        segs.push({ mesh: seg, baseY: sg[1], baseZ: sg[2], idx: si });
+      });
+      // spikes along the back
+      arch.forEach(function (sg, si) {
+        part(body, new THREE.ConeGeometry(0.1, 0.42, 8), boneMat, 0, sg[1] + sg[3] * 0.95, sg[2] - 0.1, -0.45);
+      });
+      head.position.set(0, 3.05, 0.72);
+      body.add(head);
+      var skullW = part(head, new THREE.SphereGeometry(0.78, 22, 18), wormMat, 0, 0, 0);
+      skullW.scale.set(1, 0.95, 1.08); skullW.castShadow = true;
+      // huge circular mouth full of teeth
+      var maw = part(head, new THREE.CircleGeometry(0.52, 24), std(0x2a0608, 0.95), 0, -0.08, 0.8);
+      part(head, new THREE.TorusGeometry(0.54, 0.11, 10, 26), wormDark, 0, -0.08, 0.78);
+      for (var tw = 0; tw < 14; tw++) {
+        var ta = (tw / 14) * Math.PI * 2;
+        part(head, new THREE.ConeGeometry(0.055, 0.3, 7), boneMat,
+          Math.cos(ta) * 0.46, -0.08 + Math.sin(ta) * 0.46, 0.86,
+          Math.PI / 2 + Math.sin(ta) * 0.5, 0, -Math.cos(ta) * 0.5);
+      }
+      var throat = part(head, new THREE.SphereGeometry(0.3, 14, 10), glow(0xa3e635, 2.2), 0, -0.08, 0.62);
+      throat.scale.z = 0.5;
+      [-0.42, 0.42].forEach(function (ex) {
+        var eye = part(head, new THREE.SphereGeometry(0.11, 12, 10), eyeMat, ex, 0.42, 0.58);
+        eye.scale.set(1, 1.25, 0.7);
+        part(head, new THREE.ConeGeometry(0.07, 0.4, 8), boneMat, ex * 1.25, 0.72, 0.3, -0.3, 0, ex * -0.7);
+      });
+      animate = function (e, dt, moving, lungeAmt) {
+        segs.forEach(function (sg) {
+          sg.mesh.position.y = sg.baseY + Math.sin(e.t * 2.6 - sg.idx * 0.85) * (moving ? 0.13 : 0.06);
+          sg.mesh.position.x = Math.sin(e.t * 2.1 - sg.idx * 0.7) * 0.09;
+        });
+        body.position.y = Math.sin(e.t * 2.6) * 0.05;
+        body.rotation.x = -lungeAmt * 0.42;
+        head.position.y = 3.05 + Math.sin(e.t * 2.6 - 4.4) * 0.16 - lungeAmt * 0.85;
+        head.position.z = 0.72 + lungeAmt * 1.15;
+        head.rotation.x = 0.25 + lungeAmt * 0.55 + Math.sin(e.t * 1.8) * 0.07;
+        head.rotation.y = Math.sin(e.t * 1.5) * 0.2;
+        maw.scale.setScalar(1 + lungeAmt * 0.35 + Math.sin(time * 4 + e.t * 3) * 0.05);
+        throat.material.emissiveIntensity = 2 + Math.sin(time * 6 + e.t * 4) * 0.8;
+      };
+    } else if (type === "bossTitan") {
+      /* 🌌 wave-15 boss: a galaxy titan hurling strong plasma balls */
+      var titanMat = std(0x2e1065, 0.65, 0.15);
+      var titanDark = std(0x1c0a3d, 0.75);
+      var titanTrim = glow(0xa855f7, 2.1);
+      hullMat = titanMat;
+      bodyBaseY = 0;
+      function makeTitanLeg(side) {
+        var hip = new THREE.Group();
+        hip.position.set(side * 0.52, 2.15, 0);
+        part(hip, new THREE.CylinderGeometry(0.4, 0.32, 1.15, 14), titanMat, 0, -0.55, 0).castShadow = true;
+        part(hip, new THREE.CylinderGeometry(0.3, 0.26, 1.05, 14), titanDark, 0, -1.55, 0.03);
+        part(hip, new THREE.TorusGeometry(0.33, 0.06, 8, 18), titanTrim, 0, -1.1, 0, Math.PI / 2);
+        var foot = part(hip, new THREE.BoxGeometry(0.58, 0.3, 0.95), titanDark, 0, -2.12, 0.18);
+        foot.castShadow = true;
+        body.add(hip);
+        return hip;
+      }
+      legL = makeTitanLeg(-1); legR = makeTitanLeg(1);
+      var torsoT = part(body, new THREE.SphereGeometry(1.05, 24, 18), titanMat, 0, 3.15, 0);
+      torsoT.scale.set(1.08, 1.15, 0.85); torsoT.castShadow = true;
+      // galaxy core burning in its chest
+      var coreT = part(body, new THREE.SphereGeometry(0.42, 18, 14), glow(0xec4899, 3), 0, 3.3, 0.72);
+      coreT.scale.set(1, 1.2, 0.55);
+      var ringT = part(body, new THREE.TorusGeometry(0.58, 0.07, 10, 30), titanTrim, 0, 3.3, 0.78, 0.5, 0.3);
+      for (var st3 = 0; st3 < 30; st3++) {
+        var a3 = Math.random() * Math.PI * 2, e3 = rand(-0.5, 1.2);
+        part(body, new THREE.SphereGeometry(0.04, 7, 6),
+          glow(st3 % 4 === 0 ? 0xfde68a : 0xe0e7ff, 2.4),
+          Math.cos(a3) * Math.cos(e3) * 1.1, 3.15 + Math.sin(e3) * 1.15, Math.sin(a3) * Math.cos(e3) * 0.88);
+      }
+      part(body, new THREE.TorusGeometry(0.95, 0.13, 10, 26), titanDark, 0, 2.25, 0, Math.PI / 2);
+      function makeTitanArm(side) {
+        var shoulder = new THREE.Group();
+        shoulder.position.set(side * 1.22, 3.95, 0);
+        var pad = part(shoulder, new THREE.SphereGeometry(0.52, 16, 12), titanDark, side * 0.12, 0.12, 0);
+        pad.scale.set(1, 0.82, 1); pad.castShadow = true;
+        part(shoulder, new THREE.ConeGeometry(0.13, 0.62, 8), titanTrim, side * 0.34, 0.62, 0, 0, 0, side * -0.4);
+        part(shoulder, new THREE.CylinderGeometry(0.34, 0.27, 1.05, 14), titanMat, side * 0.24, -0.68, 0, 0, 0, side * 0.14).castShadow = true;
+        part(shoulder, new THREE.CylinderGeometry(0.26, 0.23, 0.95, 14), titanDark, side * 0.38, -1.62, 0.05, 0.1, 0, side * 0.1);
+        part(shoulder, new THREE.SphereGeometry(0.34, 14, 12), titanMat, side * 0.44, -2.2, 0.12);
+        for (var fg2 = -1; fg2 <= 1; fg2++) {
+          part(shoulder, new THREE.ConeGeometry(0.06, 0.4, 7), titanTrim,
+            side * 0.44 + fg2 * 0.17, -2.52, 0.2, Math.PI * 0.85, 0, fg2 * 0.3);
+        }
+        // a plasma ball crackling in the hand, ready to throw
+        var orb = part(shoulder, new THREE.SphereGeometry(0.3, 16, 12), glow(0xec4899, 3),
+          side * 0.44, -2.45, 0.35);
+        var orbGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: softSprite(), color: 0xec4899, transparent: true, opacity: 0.85,
+          blending: THREE.AdditiveBlending, depthWrite: false }));
+        orbGlow.scale.set(1.5, 1.5, 1);
+        orb.add(orbGlow);
+        body.add(shoulder);
+        return { g: shoulder, orb: orb };
+      }
+      var armLo = makeTitanArm(-1), armRo = makeTitanArm(1);
+      armL = armLo.g; armR = armRo.g;
+      head.position.set(0, 4.65, 0.05);
+      body.add(head);
+      var skullT = part(head, new THREE.SphereGeometry(0.55, 22, 18), titanMat, 0, 0.1, 0);
+      skullT.scale.set(0.94, 1.05, 0.98); skullT.castShadow = true;
+      part(head, new THREE.BoxGeometry(0.82, 0.16, 0.26), titanDark, 0, 0.42, 0.38, 0.25);
+      [-0.24, 0, 0.24].forEach(function (ex, ei) {
+        var eye = part(head, new THREE.SphereGeometry(ei === 1 ? 0.13 : 0.105, 12, 10), eyeMat,
+          ex, ei === 1 ? 0.52 : 0.26, ei === 1 ? 0.46 : 0.48);
+        eye.scale.set(1, 1.3, 0.6);
+      });
+      var mouthT = part(head, new THREE.SphereGeometry(0.26, 16, 12), glow(0xa855f7, 2.2), 0, -0.18, 0.44);
+      mouthT.scale.set(1.3, 0.55, 0.55);
+      for (var tw2 = 0; tw2 < 7; tw2++) {
+        var tx4 = -0.24 + tw2 * 0.08;
+        var len2 = (tw2 === 0 || tw2 === 6) ? 0.26 : 0.15;
+        part(head, new THREE.ConeGeometry(0.035, len2, 7), boneMat, tx4, -0.16 - len2 / 2, 0.56, Math.PI);
+      }
+      // crown of galaxy horns
+      for (var hi2 = 0; hi2 < 5; hi2++) {
+        var hx2 = (hi2 - 2) * 0.26;
+        part(head, new THREE.ConeGeometry(0.1, 0.72 - Math.abs(hi2 - 2) * 0.12, 8), titanTrim,
+          hx2, 0.78, -0.06, -0.25, 0, hx2 * -0.9);
+      }
+      animate = function (e, dt, moving, lungeAmt) {
+        var swing = Math.sin(e.walkPhase);
+        legL.rotation.x = -swing * (moving ? 0.5 : 0.04);
+        legR.rotation.x = swing * (moving ? 0.5 : 0.04);
+        armL.rotation.x = swing * (moving ? 0.42 : 0.1) - 0.3;
+        armR.rotation.x = -swing * (moving ? 0.42 : 0.1) - 0.3 - lungeAmt * 2.1;
+        armL.rotation.z = 0.2; armR.rotation.z = -0.2 - lungeAmt * 0.25;
+        body.position.y = Math.abs(Math.sin(e.walkPhase)) * (moving ? 0.08 : 0.03);
+        body.rotation.x = 0.06 + lungeAmt * 0.2;
+        body.rotation.z = swing * 0.035;
+        head.rotation.y = Math.sin(e.t * 1.3) * 0.15;
+        ringT.rotation.z += dt * 1.8;
+        coreT.material.emissiveIntensity = 2.9 + Math.sin(time * 5 + e.t * 3) * 0.8;
+        armRo.orb.visible = e.fireTimer > 0.3;
+        armLo.orb.visible = true;
+        armRo.orb.scale.setScalar(1 + Math.sin(time * 9 + e.t * 5) * 0.16);
+        armLo.orb.scale.setScalar(1 + Math.cos(time * 8 + e.t * 5) * 0.16);
+      };
+    } else if (type === "bossDragon") {
+      /* 🐉 wave-20 boss: a huge magma dragon */
+      var dragMat = std(0x33150e, 0.9);
+      var dragDark = std(0x20100c, 0.95);
+      var lavaMat2 = glow(0xff6a00, 2.6);
+      var lavaHot2 = glow(0xffc400, 3);
+      hullMat = dragMat;
+      bodyBaseY = 1.55;
+      body.position.y = bodyBaseY;
+      var chest = part(body, new THREE.SphereGeometry(0.95, 22, 18), dragMat, 0, 0.25, 0.55);
+      chest.scale.set(1.02, 1.05, 1.25); chest.castShadow = true;
+      var bellyD = part(body, new THREE.SphereGeometry(0.8, 20, 16), dragDark, 0, -0.05, -0.75);
+      bellyD.scale.set(0.95, 0.92, 1.5); bellyD.castShadow = true;
+      // lava belly plates + cracks
+      for (var bp2 = 0; bp2 < 5; bp2++) {
+        var plate = part(body, new THREE.SphereGeometry(0.62 - bp2 * 0.05, 16, 12), lavaMat2,
+          0, -0.52, 0.95 - bp2 * 0.62);
+        plate.scale.set(0.95, 0.5, 0.8);
+      }
+      [[-0.7, 0.6, 1.0, 0.7], [0.72, 0.5, 0.9, -0.6], [-0.55, 0.85, 0.1, -0.8], [0.6, 0.8, -0.3, 0.9]].forEach(function (cr3) {
+        part(body, new THREE.BoxGeometry(0.055, 0.6, 0.055), lavaMat2, cr3[0], cr3[1], cr3[2], 0, 0, cr3[3]);
+      });
+      var coreD = part(body, new THREE.SphereGeometry(0.36, 16, 12), lavaHot2, 0, 0.3, 1.55);
+      coreD.scale.set(1, 1.2, 0.55);
+      // back spikes
+      for (var sp2 = 0; sp2 < 7; sp2++) {
+        part(body, new THREE.ConeGeometry(0.13 - sp2 * 0.01, 0.62 - sp2 * 0.04, 8), dragDark,
+          0, 1.15 - sp2 * 0.13, 1.0 - sp2 * 0.55, -0.5);
+      }
+      // tail with a lava tip
+      var tailD = new THREE.Group();
+      tailD.position.set(0, 0.1, -1.85);
+      body.add(tailD);
+      var tpD = new THREE.Vector3(0, 0, 0);
+      for (var ts2 = 0; ts2 < 6; ts2++) {
+        var tSeg2 = part(tailD, new THREE.SphereGeometry(0.52 - ts2 * 0.07, 14, 12),
+          ts2 % 2 ? dragDark : dragMat, tpD.x, tpD.y, tpD.z);
+        tSeg2.scale.set(0.92, 0.85, 1.25); tSeg2.castShadow = true;
+        part(tailD, new THREE.ConeGeometry(0.09, 0.4, 7), dragDark, tpD.x, tpD.y + 0.45 - ts2 * 0.05, tpD.z, -0.5);
+        tpD = tpD.clone().add(new THREE.Vector3(0, 0.1 + ts2 * 0.05, -0.55));
+      }
+      part(tailD, new THREE.ConeGeometry(0.16, 0.7, 8), lavaHot2, tpD.x, tpD.y + 0.25, tpD.z + 0.2, -2.2);
+      // four clawed legs
+      var legsD = [];
+      [[-1, 0.95], [1, 0.95], [-1, -1.25], [1, -1.25]].forEach(function (lp2) {
+        var legD = new THREE.Group();
+        legD.position.set(lp2[0] * 0.78, -0.35, lp2[1]);
+        part(legD, new THREE.CylinderGeometry(0.3, 0.22, 0.85, 12), dragMat, lp2[0] * 0.14, -0.4, 0, 0, 0, lp2[0] * 0.18).castShadow = true;
+        part(legD, new THREE.CylinderGeometry(0.2, 0.16, 0.75, 12), dragDark, lp2[0] * 0.26, -1.05, 0.04);
+        var footD = part(legD, new THREE.BoxGeometry(0.5, 0.22, 0.78), dragDark, lp2[0] * 0.28, -1.48, 0.18);
+        footD.castShadow = true;
+        for (var fg3 = -1; fg3 <= 1; fg3++) {
+          part(legD, new THREE.ConeGeometry(0.06, 0.34, 7), lavaMat2,
+            lp2[0] * 0.28 + fg3 * 0.16, -1.5, 0.66, Math.PI / 2.2, 0, fg3 * 0.25);
+        }
+        body.add(legD);
+        legsD.push({ g: legD, side: lp2[0], front: lp2[1] > 0 });
+      });
+      legL = legsD[0].g; legR = legsD[1].g;
+      armL = legsD[2].g; armR = legsD[3].g;
+      // huge wings with glowing membranes
+      var wingsD = [];
+      [-1, 1].forEach(function (side) {
+        var wing = new THREE.Group();
+        wing.position.set(side * 0.55, 0.95, 0.15);
+        var membrane = part(wing, new THREE.CircleGeometry(1.9, 3),
+          new THREE.MeshStandardMaterial({ color: 0x7c2d12, emissive: 0xea580c,
+            emissiveIntensity: 0.55, roughness: 0.9, side: THREE.DoubleSide }),
+          side * 1.55, 0.75, -0.55, 0, side * 0.45, side * 2.3);
+        membrane.scale.set(1.35, 0.95, 1);
+        part(wing, new THREE.CylinderGeometry(0.09, 0.05, 2.7, 9), dragDark,
+          side * 1.25, 0.85, -0.25, 0, 0, side * -1.02);
+        part(wing, new THREE.ConeGeometry(0.09, 0.55, 8), lavaMat2, side * 0.35, 0.75, 0.05, 0, 0, side * -0.5);
+        body.add(wing);
+        wingsD.push(wing);
+      });
+      // long neck + head
+      var neck = part(body, new THREE.CylinderGeometry(0.42, 0.58, 1.5, 14), dragMat, 0, 1.15, 1.55, 0.62);
+      neck.castShadow = true;
+      head.position.set(0, 2.05, 2.25);
+      body.add(head);
+      var skullD = part(head, new THREE.SphereGeometry(0.55, 20, 16), dragMat, 0, 0.1, 0);
+      skullD.scale.set(0.92, 0.95, 1.15); skullD.castShadow = true;
+      var snoutD = part(head, new THREE.BoxGeometry(0.62, 0.42, 0.95), dragDark, 0, -0.05, 0.62);
+      snoutD.castShadow = true;
+      var jawD = part(head, new THREE.BoxGeometry(0.52, 0.18, 0.9), dragMat, 0, -0.34, 0.55, 0.18);
+      var mouthD = part(head, new THREE.SphereGeometry(0.3, 14, 10), lavaHot2, 0, -0.18, 0.72);
+      mouthD.scale.set(1.05, 0.5, 1.1);
+      for (var tw3 = 0; tw3 < 8; tw3++) {
+        var tx5 = -0.24 + (tw3 % 4) * 0.16;
+        var tz5 = tw3 < 4 ? 1.02 : 0.55;
+        part(head, new THREE.ConeGeometry(0.04, 0.26, 7), boneMat, tx5, -0.32, tz5, Math.PI);
+        part(head, new THREE.ConeGeometry(0.035, 0.2, 7), boneMat, tx5, -0.3, tz5 - 0.12, 0);
+      }
+      [-0.3, 0.3].forEach(function (ex) {
+        var eye = part(head, new THREE.SphereGeometry(0.1, 12, 10), eyeMat, ex, 0.32, 0.42);
+        eye.scale.set(1, 1.3, 0.65);
+        part(head, new THREE.BoxGeometry(0.34, 0.1, 0.2), dragDark, ex, 0.52, 0.4, 0.3, 0, ex * -0.5);
+        // swept-back horns + cheek spikes
+        part(head, new THREE.ConeGeometry(0.11, 0.95, 9), boneMat, ex * 1.35, 0.62, -0.35, -1.05, 0, ex * -0.45);
+        part(head, new THREE.ConeGeometry(0.07, 0.5, 8), dragDark, ex * 1.8, 0.05, -0.15, -0.7, 0, ex * -1.1);
+        part(head, new THREE.SphereGeometry(0.07, 9, 7), lavaMat2, ex * 0.55, 0.12, 1.05);
+      });
+      animate = function (e, dt, moving, lungeAmt) {
+        var swing = Math.sin(e.walkPhase);
+        legsD.forEach(function (lg) {
+          var ph = (lg.front ? 0 : Math.PI) + (lg.side > 0 ? Math.PI : 0);
+          lg.g.rotation.x = Math.sin(e.walkPhase + ph) * (moving ? 0.5 : 0.05);
+        });
+        var flap = Math.sin(e.t * (moving ? 3.4 : 2.2)) * 0.34;
+        wingsD[0].rotation.z = 0.28 + flap;
+        wingsD[1].rotation.z = -0.28 - flap;
+        body.position.y = bodyBaseY + Math.abs(Math.sin(e.walkPhase)) * (moving ? 0.09 : 0.035);
+        body.rotation.x = 0.04 + lungeAmt * 0.24;
+        body.rotation.z = swing * 0.03;
+        head.rotation.x = 0.12 + lungeAmt * 0.5 + Math.sin(e.t * 1.9) * 0.06;
+        head.rotation.y = Math.sin(e.t * 1.4) * 0.16;
+        jawD.rotation.x = 0.18 + lungeAmt * 0.55;
+        tailD.rotation.y = Math.sin(e.t * 2.3) * 0.22;
+        tailD.rotation.x = Math.sin(e.t * 1.8) * 0.08;
+        lavaMat2.emissiveIntensity = 2.5 + Math.sin(time * 5 + e.t * 3) * 0.7;
+        coreD.material.emissiveIntensity = 3 + Math.sin(time * 6 + e.t * 4) * 0.8;
+      };
+      grp.userData.wings = wingsD;
+    }
+    grp.scale.setScalar(def.scale);
+    return { group: grp, body: body, head: head, armL: armL, armR: armR,
+      legL: legL, legR: legR, wings: grp.userData.wings || null,
+      eyeMat: eyeMat, hullMat: hullMat, animate: animate, bodyBaseY: bodyBaseY };
+  }
+
   function buildEnemyMesh(type) {
+    if (SPACE_TYPES[type]) return buildSpaceEnemyMesh(type);
     var def = ENEMY_TYPES[type];
     var grp = new THREE.Group(); // origin at the feet
     var skinMat = std(def.color, 0.85);
@@ -3338,6 +4583,58 @@
 
   var enemies = [];
   var projectiles = [];
+  /* 🌋 The floor under a magma monster (and the magma dragon) turns to
+     magma as it advances: glowing lava pools that cool and fade. */
+  var magmaTrail = [];
+  var magmaGeo = new THREE.CircleGeometry(1, 22);
+  function spawnMagmaPool(x, z, radius) {
+    var mat = new THREE.MeshStandardMaterial({ color: 0x1a0b04, emissive: 0xff5a00,
+      emissiveIntensity: 2.4, roughness: 0.9, transparent: true, opacity: 0.95 });
+    mat.toneMapped = false;
+    var pool = new THREE.Mesh(magmaGeo, mat);
+    pool.rotation.x = -Math.PI / 2;
+    pool.rotation.z = Math.random() * Math.PI * 2;
+    pool.position.set(x + rand(-0.25, 0.25), 0.025, z + rand(-0.25, 0.25));
+    pool.scale.set(radius * rand(0.85, 1.2), radius * rand(0.7, 1), 1);
+    pool.renderOrder = 2;
+    scene.add(pool);
+    var glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: softSprite(), color: 0xff7a1a, transparent: true, opacity: 0.4,
+      blending: THREE.AdditiveBlending, depthWrite: false }));
+    glowSprite.scale.set(radius * 3.2, radius * 1.5, 1);
+    glowSprite.position.set(pool.position.x, 0.22, pool.position.z);
+    scene.add(glowSprite);
+    magmaTrail.push({ mesh: pool, glow: glowSprite, life: 6.5, maxLife: 6.5 });
+    if (magmaTrail.length > 80) {
+      var old = magmaTrail.shift();
+      scene.remove(old.mesh); scene.remove(old.glow);
+      old.mesh.material.dispose(); old.glow.material.dispose();
+    }
+  }
+  function updateMagmaTrail(dt) {
+    for (var i = magmaTrail.length - 1; i >= 0; i--) {
+      var pool = magmaTrail[i];
+      pool.life -= dt;
+      var f = Math.max(0, pool.life / pool.maxLife);
+      // bright orange while fresh, cooling to dark red, then gone
+      pool.mesh.material.emissiveIntensity = 0.25 + f * 2.3 + Math.sin(time * 6 + i) * 0.25 * f;
+      pool.mesh.material.emissive.setHSL(0.045 + f * 0.03, 1, 0.32 + f * 0.2);
+      pool.mesh.material.opacity = Math.min(0.95, f * 2.2);
+      pool.glow.material.opacity = 0.4 * f;
+      if (pool.life <= 0) {
+        scene.remove(pool.mesh); scene.remove(pool.glow);
+        pool.mesh.material.dispose(); pool.glow.material.dispose();
+        magmaTrail.splice(i, 1);
+      }
+    }
+  }
+  function clearMagmaTrail() {
+    magmaTrail.forEach(function (pool) {
+      scene.remove(pool.mesh); scene.remove(pool.glow);
+      pool.mesh.material.dispose(); pool.glow.material.dispose();
+    });
+    magmaTrail = [];
+  }
   var pickups = [];
   var bossRef = null;
   // 👑 The flying boss (wave 10+) hovers this high above the floor and
@@ -3360,8 +4657,11 @@
     built.group.scale.setScalar(defUsed.scale);
     var hpScale = 1 + (wave - 1) * 0.08; // monster health grows gently
     var e = {
-      type: type, def: defUsed, mesh: built.group, parts: built,
-      hp: Math.round(def.hp * (type === "boss" ? 1 + (wave / 5 - 1) * 0.35 : hpScale)),
+      type: type, def: defUsed, mesh: built.group, parts: built, isBoss: isBossType(type),
+      // cinema boss grows every 5 waves; each space boss has its own
+      // health and the whole cycle comes back stronger after wave 20
+      hp: Math.round(def.hp * (type === "boss" ? 1 + (wave / 5 - 1) * 0.35
+        : def.boss ? 1 + Math.floor(Math.max(0, wave - 1) / 20) * 0.6 : hpScale)),
       t: rand(0, Math.PI * 2),
       walkPhase: rand(0, Math.PI * 2),
       fireTimer: rand(1.6, 2.8),
@@ -3378,6 +4678,7 @@
       // the brute and the boss only fit the wide aisles (see navigation)
       navR: type === "boss" ? (flyingBoss ? 0.7 : 0.82) : type === "brute" ? 0.6
         : type === "spitter" ? 0.38 : type === "speeder" ? 0.33 : 0.36,
+      trailTimer: 0,
       path: null, pathFor: null, repathT: Math.random() * 0.4,
       emerge: 1, emergeFrom: null, emergeTo: null
     };
@@ -3385,6 +4686,21 @@
     if (atPos) {
       // placed directly (menu attract scene)
       built.group.position.copy(atPos);
+    } else if (isSpace()) {
+      // 🚀 comes through the giant hangar door at the far end of the ship
+      var mx = e.isBoss ? 0 : rand(-9.5, 9.5);
+      var mz = e.isBoss ? -13.2 : rand(-14.2, -11.8);
+      e.emerge = 0;
+      e.emergeFrom = new THREE.Vector3(mx, e.isBoss ? 2.6 : rand(1.6, 3.2), SHIP.zFront + 0.7);
+      e.emergeTo = new THREE.Vector3(mx, 0, mz);
+      built.group.position.copy(e.emergeFrom);
+      built.group.scale.setScalar(defUsed.scale * 0.22);
+      var portalColor = type === "magma" || type === "bossDragon" ? 0xff6a00 : 0xa855f7;
+      spawnPortal(e.emergeFrom.clone().add(new THREE.Vector3(0, 1.2, 0.4)), portalColor,
+        e.isBoss || type === "magma");
+      spawnBurst(e.emergeFrom, portalColor, e.isBoss ? 70 : 26, 3.4, 0.8, 1.2, 0);
+      if (e.isBoss) sfx.roar();
+      else if (Math.random() < 0.5) sfx.growl(0.045);
     } else {
       // climbs out of the movie screen, then drops onto the stage
       var sx = type === "boss" ? 0 : rand(-6.2, 6.2);
@@ -3401,8 +4717,11 @@
     }
     scene.add(built.group);
     enemies.push(e);
-    if (type === "boss") {
+    if (e.isBoss) {
       bossRef = e;
+      $("bossName").textContent = isSpace()
+        ? "👑 " + def.name + " 👑"
+        : "👑 הבוס — מפלצת־הענק יצאה מהמסך 👑";
       $("bossBar").style.display = "block";
       $("bossFill").style.width = "100%";
     }
@@ -3410,9 +4729,11 @@
   }
 
   var projGeo = new THREE.SphereGeometry(0.14, 12, 10);
-  function enemyShoot(e, spreadAngle, speedMul, targetWorker) {
+  var rockGeo = new THREE.DodecahedronGeometry(0.34, 0);
+  function enemyShoot(e, spreadAngle, speedMul, targetWorker, opts) {
+    opts = opts || {};
     var from = e.mesh.position.clone();
-    from.y += e.def.height * 0.78;
+    from.y += e.def.height * (opts.fromFrac || 0.78);
     var target = targetWorker ? workerCenter(targetWorker) : camera.position.clone();
     if (!targetWorker) target.y -= 0.12;
     // lead the player a little at higher waves, with inaccuracy so dodging works
@@ -3430,19 +4751,39 @@
       dir.applyMatrix4(rot);
     }
     var speed = (11 + Math.min(4, wave * 0.35)) * (speedMul || 1);
-    var gooColor = e.type === "spitter" ? 0xa3e635 : 0xff5d73;
-    var mat = new THREE.MeshBasicMaterial({ color: gooColor, fog: false });
-    mat.toneMapped = false;
-    var mesh = new THREE.Mesh(projGeo, mat);
+    var kind = opts.kind || "goo";
+    var gooColor = opts.color || (e.type === "spitter" ? 0xa3e635 : 0xff5d73);
+    var mesh;
+    if (kind === "rock") {
+      // 🪨 a chunk of moon rock, tumbling through the air
+      mesh = new THREE.Mesh(rockGeo, std(0x8d929e, 0.95));
+      mesh.castShadow = true;
+    } else {
+      var mat = new THREE.MeshBasicMaterial({ color: gooColor, fog: false });
+      mat.toneMapped = false;
+      mesh = new THREE.Mesh(projGeo, mat);
+      if (opts.size) mesh.scale.setScalar(opts.size);
+      var glow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: softSprite(), color: gooColor, transparent: true, opacity: 0.85,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      var glowSize = kind === "plasma" ? 2.1 : 0.85;
+      glow.scale.set(glowSize, glowSize, 1);
+      mesh.add(glow);
+      if (kind === "plasma") {
+        // crackling filaments around the plasma ball, like the photo
+        var coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+        coreMat.toneMapped = false;
+        mesh.add(new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), coreMat));
+      }
+    }
     mesh.position.copy(from);
-    var glow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: softSprite(), color: gooColor, transparent: true, opacity: 0.85,
-      blending: THREE.AdditiveBlending, depthWrite: false
-    }));
-    glow.scale.set(0.85, 0.85, 1);
-    mesh.add(glow);
     scene.add(mesh);
-    projectiles.push({ mesh: mesh, vel: dir.multiplyScalar(speed), dmg: e.def.dmg, life: 4.5, targetWorker: targetWorker || null });
+    var vel = dir.multiplyScalar(speed);
+    if (opts.gravity) vel.y += speed * 0.16; // lobbed, so it arcs down
+    projectiles.push({ mesh: mesh, vel: vel, dmg: opts.dmg || e.def.dmg, life: 4.5,
+      targetWorker: targetWorker || null, gravity: opts.gravity || 0,
+      kind: kind, color: gooColor, spin: rand(4, 9) });
     sfx.enemyShoot();
   }
 
@@ -3518,7 +4859,13 @@
     { id: "freeze",  name: "רובה הקפאה", dmg: 12, interval: 0.5,  mag: 10, reload: 1.7, pellets: 1, spread: 0.006, kick: 0.35, recoil: 0.008, tracer: 0x67e8f9 },
     { id: "lightning", name: "רובה ברק", dmg: 34, interval: 0.55, mag: 10, reload: 1.7, pellets: 1, spread: 0.004, kick: 0.5,  recoil: 0.012, tracer: 0xfde047 },
     { id: "flamethrower", name: "להביור", dmg: 12, interval: 0.14, mag: 90, reload: 2.2, pellets: 1, spread: 0,     kick: 0.08, recoil: 0.001, tracer: 0xfb923c, range: 7.5 },
-    { id: "rpg",     name: "RPG",    dmg: 130, interval: 1.6, mag: 3,  reload: 2.6, pellets: 1, spread: 0.003, kick: 1.3,  recoil: 0.03,  tracer: 0xa855f7, knock: 3.2, splash: 3.8 }
+    { id: "rpg",     name: "RPG",    dmg: 130, interval: 1.6, mag: 3,  reload: 2.6, pellets: 1, spread: 0.003, kick: 1.3,  recoil: 0.03,  tracer: 0xa855f7, knock: 3.2, splash: 3.8 },
+    // 🚀 קובי בחלל only — the cinema weapons stay in the cinema:
+    // רובה לייזר shoots a laser beam forever (infinite, never reloads)
+    // but each beam is weak; רובה פלזמה fires a strong crackling plasma
+    // ball (like the photo) but its fire rate is slow.
+    { id: "laser",   name: "רובה לייזר",  dmg: 6,  interval: 0.09, mag: 999, reload: 0,   pellets: 1, spread: 0.001, kick: 0.05, recoil: 0.0005, tracer: 0x22d3ee, world: "space", infinite: true },
+    { id: "plasma",  name: "רובה פלזמה",  dmg: 55, interval: 0.85, mag: 6,   reload: 1.8, pellets: 1, spread: 0.004, kick: 0.8,  recoil: 0.02,   tracer: 0xec4899, knock: 1.6, splash: 2.2, world: "space" }
   ];
   // Base stats, so permanent weapon upgrades (שידרוגים) can be applied
   // on top: damage +2/+3/+5 and fire rate +2/+3/+3 bullets a second,
@@ -3538,6 +4885,8 @@
     else if (w.id === "lightning") dmgText = "נזק " + w.dmg + " וקופץ לעוד 3 מפלצות";
     else if (w.id === "flamethrower") dmgText = "נזק " + w.dmg + " לכל להבה · טווח קצר";
     else if (w.id === "rpg") dmgText = "נזק " + w.dmg + " בפיצוץ גדול";
+    else if (w.id === "laser") dmgText = "נזק " + w.dmg + " לכל קרן לייזר · יורה בלי סוף ∞";
+    else if (w.id === "plasma") dmgText = "נזק " + w.dmg + " בכדור פלזמה · ירי איטי";
     return dmgText + " · " + rateText + " יריות בשנייה";
   }
 
@@ -3559,8 +4908,13 @@
   // Shop inventory, saved on the server: bought weapons are owned for
   // good; bombs are counts you spend in the game.
   var savedInventory = (savedProfile && savedProfile.inventory) || null;
+  // 🚀 the space world and the world you left off in, saved per user
+  spaceUnlocked = !!(savedProfile && (savedProfile.spaceUnlocked || achStats.bestWave >= 25));
+  world = savedProfile && savedProfile.world === "space" && spaceUnlocked ? "space" : "cinema";
   var owned = WEAPONS.map(function (w, i) {
-    return i === 0 || !!(savedInventory && savedInventory.weapons.indexOf(w.id) !== -1);
+    // popcorn starts the cinema, the laser rifle starts the ship
+    return i === 0 || w.id === "laser" ||
+      !!(savedInventory && savedInventory.weapons.indexOf(w.id) !== -1);
   });
   var bombs = {
     small: savedInventory ? savedInventory.bombs.small : 0,
@@ -3640,7 +4994,11 @@
     });
   }
   var shieldTimer = 0, invisibleTimer = 0, shieldFlash = 0, teleportFlash = 0;
-  var currentWeapon = 0;
+  var currentWeapon = world === "space" ? 11 : 0;
+  // the weapon you were holding in each world, so switching worlds
+  // hands you back the right one (never a weapon from the other world)
+  var lastWeaponByWorld = { cinema: 0, space: 11 };
+  function worldStarterIdx() { return isSpace() ? 11 : 0; }
   var weaponAmmo = WEAPONS.map(function (w) { return w.mag; });
   var maxHp = 100; // ❤️ the red bar (100 + the ❤️ חיים upgrades, up to 125)
   var hp = 100;
@@ -3683,10 +5041,13 @@
     shieldVal.textContent = Math.max(0, Math.ceil(shieldBarHp));
     shieldFill.style.width = clamp((shieldBarHp / shieldBarMax) * 100, 0, 100) + "%";
     hpBox.classList.toggle("low", hp <= maxHp * 0.3 && state === "playing");
-    $("weaponName").textContent = (currentWeapon === 0 ? "🍿 " : "") + curWeapon().name;
+    $("weaponName").textContent = (currentWeapon === 0 ? "🍿 "
+      : curWeapon().id === "laser" ? "🔆 "
+      : curWeapon().id === "plasma" ? "🟣 " : "") + curWeapon().name;
     $("fireBtn").textContent = currentWeapon === 0 ? "זרוק 🍿" : "ירי";
-    ammoVal.innerHTML = ammo + "<small> / ∞</small>";
-    reloadHint.textContent = reloading > 0 ? (currentWeapon === 0 ? "ממלא פופקורן…" : "טוען…") : (ammo === 0 ? (isTouch ? "לחץ טעינה" : "R לטעינה") : (ammo <= Math.max(2, curWeapon().mag * 0.2) ? "מחסנית כמעט ריקה" : ""));
+    ammoVal.innerHTML = curWeapon().infinite ? "∞" : ammo + "<small> / ∞</small>";
+    reloadHint.textContent = curWeapon().infinite ? "בלי סוף ∞"
+      : reloading > 0 ? (currentWeapon === 0 ? "ממלא פופקורן…" : "טוען…") : (ammo === 0 ? (isTouch ? "לחץ טעינה" : "R לטעינה") : (ammo <= Math.max(2, curWeapon().mag * 0.2) ? "מחסנית כמעט ריקה" : ""));
     rapidChip.style.display = rapidTimer > 0 && state === "playing" ? "block" : "none";
     if (rapidTimer > 0) rapidChip.textContent = "★ ירי מהיר " + Math.ceil(rapidTimer);
     var bombTotal = bombs.small + bombs.medium + bombs.big;
@@ -3770,6 +5131,7 @@
     updateWheelUI();
     updateShopUI();
     updateUpgradesUI();
+    updateWorldsUI();
     // save: persist everything whenever it changes (held during a
     // wheel spin so a half-finished spin is never saved).
     queueSave();
@@ -3833,6 +5195,18 @@
 
   /* ---------------- Waves ---------------- */
   function pickType() {
+    if (isSpace()) {
+      // 🚀 the ship's own monsters: scorpions and galaxy spiders first,
+      // the magma monster (as strong as the red brute) from wave 3
+      var spool = ["scorpion", "gspider", "scorpion"];
+      if (wave >= 2) spool.push("gspider");
+      if (wave >= 3) spool.push("magma");
+      if (wave >= 5) spool.push("scorpion", "gspider");
+      if (wave >= 7) spool.push("magma", "gspider");
+      if (wave >= 9) spool.push("magma", "scorpion", "gspider");
+      if (wave >= 12) spool.push("magma");
+      return spool[Math.floor(Math.random() * spool.length)];
+    }
     // the strong kinds show up later than they used to — easier waves
     var pool = ["monster", "monster", "monster"];
     if (wave >= 2) pool.push("speeder", "speeder");
@@ -3846,6 +5220,14 @@
   function startWave(n) {
     wave = n;
     if (n > achStats.bestWave) achStats.bestWave = n;
+    // 🚀 reaching wave 25 in the cinema opens קובי בחלל forever
+    if (n >= 25 && !isSpace() && !spaceUnlocked) {
+      spaceUnlocked = true;
+      setTimeout(function () {
+        showWeaponToast("🚀 נפתח עולם חדש: קובי בחלל! לחץ 🌍 עולמות במסך הבית", 4200);
+        sfx.fanfare();
+      }, 1900);
+    }
     if (n >= 10 && !workersUnlocked) {
       workersUnlocked = true; // 👷 open forever from now on
       showWeaponToast("👷 קטגוריית הפועלים נפתחה לתמיד!");
@@ -3856,18 +5238,30 @@
     if (n % 5 === 0) {
       // 👑 BOSS WAVE — first at wave 5, then every 5 waves, stronger each
       // time. The boss comes ALONE: no other monsters in a boss wave.
+      // 🚀 In the ship each boss wave has its own boss: astronaut (5),
+      // moon worm (10), galaxy titan (15), magma dragon (20).
       spawnQueue = 0;
-      spawnEnemy("boss");
-      showBanner(n === 5 ? "👑 בוס בגל 5! 👑" : n === 10 ? "👑 הבוס חזר — קטן יותר, עף ולא יורד למטה!" : "👑 הבוס חזר — גל " + n + "!");
+      if (isSpace()) {
+        var bossType = spaceBossForWave(n);
+        spawnEnemy(bossType);
+        showBanner(n <= 20 ? SPACE_BOSS_BANNER[bossType]
+          : "👑 " + ENEMY_TYPES[bossType].name + " חזר — חזק יותר! גל " + n);
+      } else {
+        spawnEnemy("boss");
+        showBanner(n === 5 ? "👑 בוס בגל 5! 👑" : n === 10 ? "👑 הבוס חזר — קטן יותר, עף ולא יורד למטה!" : "👑 הבוס חזר — גל " + n + "!");
+      }
       sfx.alarm();
     } else {
       spawnQueue = 5 + Math.ceil(n * 1.5); // fewer monsters per wave
-      showBanner(n === 1 ? "המפלצות באות!" : "גל " + n);
+      showBanner(n === 1
+        ? (isSpace() ? "המפלצות פורצות לחללית! 🚀" : "המפלצות באות!")
+        : "גל " + n);
     }
     checkAchievements();
     updateHUD();
   }
   function clearEntities() {
+    clearMagmaTrail();
     enemies.forEach(function (e) { scene.remove(e.mesh); });
     enemies = [];
     projectiles.forEach(function (p) { scene.remove(p.mesh); });
@@ -3894,7 +5288,8 @@
     shieldTimer = 0; invisibleTimer = 0; shieldFlash = 0;
     forceField.visible = false;
     yaw = 0; pitch = -0.02;
-    playerPos.set(0, tierTopAt(9.8), 9.8);
+    if (isSpace()) playerPos.set(0, 0, 10);
+    else playerPos.set(0, tierTopAt(9.8), 9.8);
     playerVel.set(0, 0, 0);
     jumpY = 0; jumpVel = 0; grounded = true;
     shake = 0; dmgFlash = 0; healFlash = 0; teleportFlash = 0; firing = false;
@@ -3942,7 +5337,7 @@
       }
       // head sphere 🎯
       _center.copy(e.mesh.position);
-      _center.y += e.def.height * 0.98;
+      _center.y += e.def.height * (e.def.headFrac || 0.98);
       _toEnemy.copy(_center).sub(origin);
       var tHead = _toEnemy.dot(dir);
       var headHit = false, headPoint = null;
@@ -3973,6 +5368,17 @@
   // Where a ray that hit nobody ends: the screen / walls, so the tracer
   // (or the popcorn) stops somewhere believable.
   function rayEndPoint(origin, dir) {
+    if (isSpace()) {
+      // the hangar walls stop the beam, like the cinema walls do
+      var tShip = 60;
+      if (dir.z < -0.001) tShip = Math.min(tShip, (SHIP.zFront + 0.3 - origin.z) / dir.z);
+      if (dir.z > 0.001) tShip = Math.min(tShip, (SHIP.zBack - 0.1 - origin.z) / dir.z);
+      if (dir.x > 0.001) tShip = Math.min(tShip, (SHIP.x - 0.1 - origin.x) / dir.x);
+      if (dir.x < -0.001) tShip = Math.min(tShip, (-SHIP.x + 0.1 - origin.x) / dir.x);
+      if (dir.y > 0.001) tShip = Math.min(tShip, (SHIP.h - 0.1 - origin.y) / dir.y);
+      if (dir.y < -0.001) tShip = Math.min(tShip, (0.05 - origin.y) / dir.y);
+      return origin.clone().addScaledVector(dir, Math.max(1.2, tShip));
+    }
     var tEnd = 46;
     if (dir.z < -0.001) tEnd = Math.min(tEnd, (ROOM.zFront + 0.25 - origin.z) / dir.z);
     if (dir.z > 0.001) tEnd = Math.min(tEnd, (ROOM.zBack - 0.1 - origin.z) / dir.z);
@@ -3999,11 +5405,13 @@
   var playerProjectiles = [];
   function explodeSplash(pos, w) {
     var rocket = w.id === "rpg";
+    var plasma = w.id === "plasma";
     sfx.boom(rocket);
-    spawnBurst(pos, rocket ? 0xfb923c : 0xfde9b8, rocket ? 62 : 46, rocket ? 6.4 : 5.2, 0.95, 6.5, 0.55);
-    spawnBurst(pos, rocket ? 0xdc2626 : 0xf6c453, rocket ? 44 : 34, rocket ? 5.2 : 4.2, 0.85, 5.5, 0.45);
-    spawnBurst(pos, rocket ? 0x9ca3af : 0xffffff, rocket ? 22 : 14, 3.2, 0.55, 4, 0.4);
-    if (!reducedMotion && !w.worker) shake = Math.max(shake, rocket ? 0.3 : 0.16);
+    if (plasma) sfx.zap();
+    spawnBurst(pos, plasma ? 0xec4899 : rocket ? 0xfb923c : 0xfde9b8, rocket ? 62 : 46, rocket ? 6.4 : 5.2, 0.95, 6.5, 0.55);
+    spawnBurst(pos, plasma ? 0xa855f7 : rocket ? 0xdc2626 : 0xf6c453, rocket ? 44 : 34, rocket ? 5.2 : 4.2, 0.85, 5.5, 0.45);
+    spawnBurst(pos, plasma ? 0x818cf8 : rocket ? 0x9ca3af : 0xffffff, rocket ? 22 : 14, 3.2, 0.55, 4, 0.4);
+    if (!reducedMotion && !w.worker) shake = Math.max(shake, rocket ? 0.3 : plasma ? 0.14 : 0.16);
     var snapshot = enemies.slice();
     snapshot.forEach(function (e) {
       if (e.dead || e.emerge < 0.55) return;
@@ -4077,11 +5485,54 @@
     spawnBurst(_muzzleWorld.clone(), 0x9ca3af, 10, 2.6, 0.6, 1.5, 0.4);
     spawnBurst(_muzzleWorld.clone(), 0xfb923c, 6, 3, 0.35, 3, 0.3);
   }
+  /* 🟣 רובה פלזמה: a crackling plasma ball like the photo — pink core,
+     purple filaments reaching out — flying straight and strong, but
+     the rifle fires it slowly (see WEAPONS). */
+  function launchPlasma(dir, w) {
+    var grp = new THREE.Group();
+    var coreMat = new THREE.MeshBasicMaterial({ color: 0xfbcfe8, fog: false });
+    coreMat.toneMapped = false;
+    grp.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), coreMat));
+    var shellMat = new THREE.MeshBasicMaterial({
+      color: 0xec4899, transparent: true, opacity: 0.4,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+    });
+    grp.add(new THREE.Mesh(new THREE.SphereGeometry(0.27, 18, 14), shellMat));
+    for (var fil = 0; fil < 9; fil++) {
+      var fa = (fil / 9) * Math.PI * 2;
+      var filMat = new THREE.MeshBasicMaterial({
+        color: fil % 2 ? 0x818cf8 : 0xf472b6, transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      });
+      var filament = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.002, 0.42, 5), filMat);
+      filament.position.set(Math.cos(fa) * 0.2, Math.sin(fa) * 0.2, rand(-0.08, 0.08));
+      filament.rotation.z = fa + Math.PI / 2;
+      filament.rotation.y = rand(-0.5, 0.5);
+      grp.add(filament);
+    }
+    var glow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: softSprite(), color: 0xec4899, transparent: true, opacity: 0.9,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+    }));
+    glow.scale.set(1.25, 1.25, 1);
+    grp.add(glow);
+    var light = new THREE.PointLight(0xec4899, 14, 7, 1.8);
+    grp.add(light);
+    grp.position.copy(camera.position).addScaledVector(dir, 0.8);
+    grp.position.y -= 0.1;
+    scene.add(grp);
+    playerProjectiles.push({
+      mesh: grp, vel: dir.clone().multiplyScalar(17.5), life: 3.6, w: w, kind: "plasma",
+      spinX: rand(-6, 6), spinZ: rand(-6, 6)
+    });
+    spawnBurst(_muzzleWorld.clone(), 0xec4899, 10, 2.4, 0.45, 1, 0.3);
+    spawnBurst(_muzzleWorld.clone(), 0xa855f7, 8, 2, 0.4, 1, 0.3);
+  }
   function updatePlayerProjectiles(dt) {
     for (var i = playerProjectiles.length - 1; i >= 0; i--) {
       var p = playerProjectiles[i];
       p.life -= dt;
-      if (p.kind !== "rocket") p.vel.y -= 5.5 * dt; // popcorn arcs; the rocket flies straight
+      if (p.kind === "popcorn") p.vel.y -= 5.5 * dt; // popcorn arcs; rocket + plasma fly straight
       p.mesh.position.addScaledVector(p.vel, dt);
       if (p.kind === "rocket") {
         p.mesh.lookAt(p.mesh.position.clone().add(p.vel));
@@ -4090,21 +5541,25 @@
         p.mesh.rotation.z += p.spinZ * dt;
       }
       var pos = p.mesh.position;
-      var hit = p.life <= 0 ||
-        pos.z < ROOM.zFront + 0.4 || pos.z > ROOM.zBack - 0.2 ||
-        Math.abs(pos.x) > ROOM.x - 0.2 || pos.y > ROOM.h - 0.2 ||
-        pos.y < tierTopAt(pos.z) + 0.25;
+      var hit = p.life <= 0 || (isSpace()
+        ? pos.z < SHIP.zFront + 0.4 || pos.z > SHIP.zBack - 0.2 ||
+          Math.abs(pos.x) > SHIP.x - 0.2 || pos.y > SHIP.h - 0.2 || pos.y < 0.18
+        : pos.z < ROOM.zFront + 0.4 || pos.z > ROOM.zBack - 0.2 ||
+          Math.abs(pos.x) > ROOM.x - 0.2 || pos.y > ROOM.h - 0.2 ||
+          pos.y < tierTopAt(pos.z) + 0.25);
       if (!hit) {
         for (var j = 0; j < enemies.length; j++) {
           var e = enemies[j];
           if (e.dead || e.emerge < 0.55) continue;
-          if (pos.distanceTo(enemyCenter(e)) < e.def.radius + (p.kind === "rocket" ? 0.3 : 0.38)) { hit = true; break; }
+          if (pos.distanceTo(enemyCenter(e)) < e.def.radius + (p.kind === "rocket" ? 0.3 : p.kind === "plasma" ? 0.45 : 0.38)) { hit = true; break; }
         }
       }
-      // a trail behind it: loose kernels, or rocket smoke and flame
-      if (Math.random() < 0.75) {
+      // a trail behind it: loose kernels, rocket smoke, or plasma sparks
+      if (Math.random() < 0.8) {
         if (p.kind === "rocket") {
           spawnBurst(pos, Math.random() < 0.6 ? 0x9ca3af : 0xfb923c, 2, 0.8, 0.5, 1, 0.3);
+        } else if (p.kind === "plasma") {
+          spawnBurst(pos, Math.random() < 0.5 ? 0xec4899 : 0xa855f7, 3, 1.1, 0.45, 0.4, 0.2);
         } else {
           spawnBurst(pos, Math.random() < 0.5 ? 0xfde9b8 : 0xf6c453, 1, 0.7, 0.45, 5, 0.2);
         }
@@ -4216,7 +5671,7 @@
       var dz = e.mesh.position.z - playerPos.z;
       var d = Math.hypot(dx, dz);
       if (d < 0.01) { dx = 0; dz = -1; d = 1; }
-      var mass = e.type === "boss" ? 0.55 : e.type === "brute" ? 0.75 : 1;
+      var mass = e.isBoss ? 0.55 : (e.type === "brute" || e.type === "magma") ? 0.75 : 1;
       e.knockX += (dx / d) * 52 * mass;
       e.knockZ += (dz / d) * 52 * mass;
       e.knockY = Math.max(e.knockY, 7.5 * mass + 1);
@@ -4258,8 +5713,13 @@
     var knockSpeed = Math.hypot(e.knockX, e.knockZ);
     if (knockSpeed <= 0.5 && e.airY <= 0 && e.knockY === 0) return;
     var pos = e.mesh.position;
-    pos.x = clamp(pos.x + e.knockX * dt, -ROOM.x + 1.0, ROOM.x - 1.0);
-    pos.z = clamp(pos.z + e.knockZ * dt, ROOM.zFront + 1.2, ROOM.zBack - 0.9);
+    if (isSpace()) {
+      pos.x = clamp(pos.x + e.knockX * dt, -SHIP.x + 0.7, SHIP.x - 0.7);
+      pos.z = clamp(pos.z + e.knockZ * dt, SHIP.zFront + 0.9, SHIP.zBack - 0.7);
+    } else {
+      pos.x = clamp(pos.x + e.knockX * dt, -ROOM.x + 1.0, ROOM.x - 1.0);
+      pos.z = clamp(pos.z + e.knockZ * dt, ROOM.zFront + 1.2, ROOM.zBack - 0.9);
+    }
     if (e.airY > 0 || e.knockY !== 0) {
       if (e.flyingBoss) {
         // 👑 the flying boss NEVER goes down: it rises, slows to a
@@ -4275,7 +5735,7 @@
         if (e.airY <= 0) { e.airY = 0; e.knockY = 0; e.slamming = false; }
       }
     }
-    pos.y = tierTopAt(pos.z) + e.airY +
+    pos.y = (isSpace() ? 0 : tierTopAt(pos.z)) + e.airY +
       (e.airY <= 0 && knockSpeed > 6 ? Math.min(1.2, knockSpeed * 0.04) : 0);
   }
   function shoot() {
@@ -4284,14 +5744,16 @@
       fireCooldown = Math.max(fireCooldown, 0.05);
       return;
     }
-    if (ammo <= 0) {
+    if (!w.infinite && ammo <= 0) {
       sfx.dryFire();
       startReload();
       fireCooldown = 0.3;
       return;
     }
-    ammo--;
-    weaponAmmo[currentWeapon] = ammo;
+    if (!w.infinite) { // 🔆 the laser rifle shoots forever
+      ammo--;
+      weaponAmmo[currentWeapon] = ammo;
+    }
     // Keep the frame overshoot so the true fire rate holds even when it
     // is faster than the frame rate (minigun: 25/sec) — but a fresh
     // first shot after idling never bursts to catch up.
@@ -4308,10 +5770,12 @@
       // the special weapons flash in their own colour; the regular guns
       // keep the original warm flash
       var special = w.id === "popcornCannon" || w.id === "freeze" ||
-        w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg";
+        w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" ||
+        w.id === "laser" || w.id === "plasma";
       muzzleFlash.material.color.setHex(special ? w.tracer : 0xffd27a);
       var fs = rand(0.34, 0.5) * (w.id === "shotgun" ? 1.5 : w.id === "ak47" ? 1.2
         : w.id === "popcornCannon" ? 1.7 : w.id === "flamethrower" ? 1.35 : w.id === "rpg" ? 1.9
+        : w.id === "plasma" ? 1.6 : w.id === "laser" ? 0.8
         : 1);
       muzzleFlash.scale.set(fs, fs, 1);
       muzzleLight.intensity = w.id === "shotgun" ? 40 : 26;
@@ -4321,14 +5785,15 @@
     muzzle.getWorldPosition(_muzzleWorld);
     var origin = camera.position;
     // the special weapons don't fire pellets like the regular guns
-    if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg") {
-      if (w.id === "popcornCannon" || w.id === "rpg") {
+    if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" || w.id === "plasma") {
+      if (w.id === "popcornCannon" || w.id === "rpg" || w.id === "plasma") {
         camera.getWorldDirection(_rayDir);
         _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
         _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
         _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
         _rayDir.normalize();
         if (w.id === "rpg") launchRocket(_rayDir.clone(), w);
+        else if (w.id === "plasma") launchPlasma(_rayDir.clone(), w);
         else launchPopcorn(_rayDir.clone(), w);
       } else if (w.id === "lightning") {
         shootLightning(w);
@@ -4353,23 +5818,23 @@
       if (hits.length) {
         end = hits[Math.min(hits.length, maxHits) - 1].point;
       } else {
-        // stop the tracer at the screen / walls for a believable impact
-        var tEnd = 46;
-        if (_rayDir.z < -0.001) tEnd = Math.min(tEnd, (ROOM.zFront + 0.25 - origin.z) / _rayDir.z);
-        if (_rayDir.z > 0.001) tEnd = Math.min(tEnd, (ROOM.zBack - 0.1 - origin.z) / _rayDir.z);
-        if (_rayDir.x > 0.001) tEnd = Math.min(tEnd, (ROOM.x - 0.1 - origin.x) / _rayDir.x);
-        if (_rayDir.x < -0.001) tEnd = Math.min(tEnd, (-ROOM.x + 0.1 - origin.x) / _rayDir.x);
-        if (_rayDir.y > 0.001) tEnd = Math.min(tEnd, (ROOM.h - 0.1 - origin.y) / _rayDir.y);
-        if (_rayDir.y < -0.001) tEnd = Math.min(tEnd, (0.05 - origin.y) / _rayDir.y);
-        end = origin.clone().addScaledVector(_rayDir, Math.max(1.2, tEnd));
+        // stop the tracer at the screen / walls
+        end = rayEndPoint(origin, _rayDir);
         if (w.id === "popcorn") spawnBurst(end, pellet % 2 ? 0xfde9b8 : 0xf6c453, 4, 1.5, 0.55, 6.5, 0.5);
-        else if (pellet === 0) spawnBurst(end, w.id === "freeze" ? 0x67e8f9 : 0xfbbf24, 7, 1.7, 0.4, 5, 0.4);
+        else if (pellet === 0) spawnBurst(end, w.id === "freeze" || w.id === "laser" ? 0x67e8f9 : 0xfbbf24, 7, 1.7, 0.4, 5, 0.4);
       }
       if (w.id === "popcorn") {
         // kernels bursting out of the bucket toward the monster
         spawnBurst(_muzzleWorld.clone(), pellet % 2 ? 0xfde9b8 : 0xf6c453, 3, 2.2, 0.5, 5.5, 0.6);
       }
-      spawnTracer(_muzzleWorld.clone(), end.clone(), w.tracer);
+      if (w.id === "laser") {
+        // 🔆 a real beam: fat cyan glow with a white-hot core
+        spawnTracer(_muzzleWorld.clone(), end.clone(), 0x0891b2, 3.2, 0.1);
+        spawnTracer(_muzzleWorld.clone(), end.clone(), 0xecfeff, 1.3, 0.1);
+        spawnBurst(end, 0x67e8f9, 3, 1.6, 0.3, 1.5, 0.2);
+      } else {
+        spawnTracer(_muzzleWorld.clone(), end.clone(), w.tracer);
+      }
       for (var hi = 0; hi < Math.min(hits.length, maxHits); hi++) {
         var hit = hits[hi];
         if (w.knock) {
@@ -4387,6 +5852,7 @@
     updateHUD();
   }
   function startReload() {
+    if (curWeapon().infinite) return; // 🔆 the laser never reloads
     if (reloading > 0 || ammo === curWeapon().mag || state !== "playing") return;
     reloading = reloadTotal = curWeapon().reload;
     sfx.reload();
@@ -4412,8 +5878,11 @@
     if (idx !== -1) enemies.splice(idx, 1);
     scene.remove(e.mesh);
     kills++;
-    if (state === "playing") achStats.kills[e.type] = (achStats.kills[e.type] || 0) + 1; // 🏆 lifetime, per kind
-    var big = e.type === "brute" || e.type === "boss";
+    if (state === "playing") {
+      var achKey = e.def.achKey || e.type;
+      achStats.kills[achKey] = (achStats.kills[achKey] || 0) + 1; // 🏆 lifetime, per kind
+    }
+    var big = e.type === "brute" || e.type === "magma" || e.isBoss;
     var center = e.mesh.position.clone();
     center.y += e.def.height * 0.55;
     spawnBurst(center, 0x991b1b, big ? 110 : 42, big ? 6.5 : 4.4, 1.0, 4.2, 0.25);
@@ -4437,15 +5906,15 @@
       addFloater(center.clone().add(new THREE.Vector3(0, 0.7, 0)), "+" + gained, big ? "#fde047" : "#fff7e8");
       // Coin rewards: green monster 5, purple speeder 10, fire-spitter 20
       // (brute and boss unchanged).
-      var coinReward = { monster: 5, speeder: 10, spitter: 20, brute: 45, boss: 300 }[e.type] || 10;
+      var coinReward = e.def.coins || { monster: 5, speeder: 10, spitter: 20, brute: 45, boss: 300 }[e.type] || 10;
       coins += coinReward;
       addFloater(center.clone().add(new THREE.Vector3(0, 1.3, 0)), "+" + coinReward + " 🪙", "#fde047");
-      if (e.type === "boss") {
+      if (e.isBoss) {
         showWeaponToast("👑 הבוס הובס! +300 ₪");
         sfx.fanfare();
       }
     }
-    if (e.type === "boss") {
+    if (e.isBoss) {
       bossRef = null;
       $("bossBar").style.display = "none";
       spawnPickup(center.clone().add(new THREE.Vector3(0, -0.4, 1.2)));
@@ -4461,8 +5930,8 @@
      boss and the brute thaw much faster, so they can't be locked down.
      A burning monster keeps taking small fire damage for 2 seconds. */
   function freezeEnemy(e) {
-    var duration = e.type === "boss" ? 0.8 : e.type === "brute" ? 1.3 : 2.6;
-    var shatter = e.type === "boss" ? 35 : e.type === "brute" ? 40 : 45;
+    var duration = e.isBoss ? 0.8 : (e.type === "brute" || e.type === "magma") ? 1.3 : 2.6;
+    var shatter = e.isBoss ? 35 : (e.type === "brute" || e.type === "magma") ? 40 : 45;
     e.freezeTimer = Math.max(e.freezeTimer, duration);
     e.shatterDmg = Math.max(e.shatterDmg, shatter);
     if (!e.iceShell) {
@@ -4819,8 +6288,8 @@
     }
     var slot = WORKER_SLOTS[slotIdx];
     var built = buildWorkerMesh(def);
-    built.group.position.set(slot[0], tierTopAt(slot[1]), slot[1]);
-    built.group.rotation.y = Math.PI; // face the screen
+    built.group.position.set(slot[0], isSpace() ? 0 : tierTopAt(slot[1]), slot[1]);
+    built.group.rotation.y = Math.PI; // face the screen / the craters
     scene.add(built.group);
     // a little health bar floating over his head, always facing you
     var bar = new THREE.Group();
@@ -5002,9 +6471,11 @@
         }
       }
       pos.addScaledVector(p.vel, dt);
-      var hit = p.life <= 0 || pos.z < ROOM.zFront + 0.4 || pos.z > ROOM.zBack - 0.2 ||
-        Math.abs(pos.x) > ROOM.x - 0.2 || pos.y > ROOM.h - 0.2 ||
-        pos.y < tierTopAt(pos.z) + 0.2;
+      var hit = p.life <= 0 || (isSpace()
+        ? Math.hypot(pos.x, pos.z) > 30 || pos.y > 26 || pos.y < 0.2
+        : pos.z < ROOM.zFront + 0.4 || pos.z > ROOM.zBack - 0.2 ||
+          Math.abs(pos.x) > ROOM.x - 0.2 || pos.y > ROOM.h - 0.2 ||
+          pos.y < tierTopAt(pos.z) + 0.2);
       var hitEnemy = null;
       if (!hit) {
         for (var j = 0; j < enemies.length; j++) {
@@ -5069,7 +6540,7 @@
       while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
       w.mesh.rotation.y += yawDiff * Math.min(1, dt * 7);
       // idle bounce + arm recoil when he fires
-      w.mesh.position.y = tierTopAt(w.mesh.position.z) +
+      w.mesh.position.y = (isSpace() ? 0 : tierTopAt(w.mesh.position.z)) +
         Math.abs(Math.sin(w.t * 2.4)) * 0.045 + w.recoil * 0.03;
       w.parts.armL.rotation.x = -w.recoil * 0.5 + Math.sin(w.t * 2.4) * 0.06;
       w.parts.armR.rotation.x = -w.recoil * 0.5 - Math.sin(w.t * 2.4) * 0.06;
@@ -5173,9 +6644,15 @@
       // back corner of the room — the one on the opposite side, so it
       // always whisks you somewhere else — facing back into the hall.
       spawnBurst(camera.position.clone(), 0xc084fc, 42, 3.2, 0.8, 1.2, 0.4);
-      var cornerX = playerPos.x <= 0 ? ROOM.x - 0.65 : -ROOM.x + 0.65;
-      var cornerZ = ROOM.zBack - 0.8;
-      playerPos.set(cornerX, tierTopAt(cornerZ), cornerZ);
+      if (isSpace()) {
+        // 🌀 to the far corner of the hangar, opposite where you stand
+        playerPos.set(playerPos.x <= 0 ? SHIP.x - 1.4 : -SHIP.x + 1.4, 0,
+          playerPos.z > -2 ? SHIP.zFront + 2.2 : SHIP.zBack - 1.4);
+      } else {
+        var cornerX = playerPos.x <= 0 ? ROOM.x - 0.65 : -ROOM.x + 0.65;
+        var cornerZ = ROOM.zBack - 0.8;
+        playerPos.set(cornerX, tierTopAt(cornerZ), cornerZ);
+      }
       playerVel.set(0, 0, 0);
       jumpY = 0; jumpVel = 0; grounded = true;
       collidePlayer();
@@ -5184,7 +6661,7 @@
       teleportFlash = 1;
       spawnBurst(new THREE.Vector3(playerPos.x, playerPos.y + 1.4, playerPos.z),
         0xc084fc, 42, 3.2, 0.8, 1.2, 0.4);
-      showWeaponToast("🌀 טלפורטציה! שוגרת לפינה של החדר");
+      showWeaponToast(isSpace() ? "🌀 טלפורטציה! שוגרת לצד השני של החללית" : "🌀 טלפורטציה! שוגרת לפינה של החדר");
     } else {
       invisibleTimer = def.duration;
       showWeaponToast("👻 אתה בלתי נראה! המפלצות לא רואות אותך");
@@ -5252,7 +6729,7 @@
   function applyInventory(inv) {
     if (!inv) return;
     owned = WEAPONS.map(function (w, i) {
-      return i === 0 || inv.weapons.indexOf(w.id) !== -1;
+      return i === 0 || w.id === "laser" || inv.weapons.indexOf(w.id) !== -1;
     });
     bombs = { small: inv.bombs.small, medium: inv.bombs.medium, big: inv.bombs.big };
     if (inv.powers) {
@@ -5263,7 +6740,9 @@
     applyUpgrades();
     if (state === "menu") hp = maxHp;
     setWaitingWorkers(inv.workers || []);
-    if (!owned[currentWeapon]) equipWeapon(0, true);
+    if (!owned[currentWeapon] || weaponWorld(curWeapon()) !== world) {
+      equipWeapon(worldStarterIdx(), true);
+    }
   }
   function cycleBomb() {
     var ids = BOMB_TYPES.map(function (b) { return b.id; });
@@ -5312,7 +6791,7 @@
       snapshot.forEach(function (e) {
         var d = Math.hypot(e.mesh.position.x - playerPos.x, e.mesh.position.z - playerPos.z);
         if (d > 5.5) return;
-        if (e.type === "boss") damageEnemy(e, 150, e.mesh.position.clone().add(new THREE.Vector3(0, 2, 0)), false);
+        if (e.isBoss) damageEnemy(e, 150, e.mesh.position.clone().add(new THREE.Vector3(0, 2, 0)), false);
         else killEnemy(e, true);
       });
     } else if (type === "medium") {
@@ -5388,6 +6867,7 @@
      tolerance is a little climb assist: a jump that nearly clears the
      cushion still lands on it instead of sliding off. */
   function surfaceYAt(x, z) {
+    if (isSpace()) return 0; // flat hangar floor
     var y = tierTopAt(z);
     for (var i = 0; i < seatColliders.length; i++) {
       var c = seatColliders[i];
@@ -5397,6 +6877,13 @@
     return y;
   }
   function collidePlayer() {
+    if (isSpace()) {
+      // inside the hangar hall of the spaceship
+      playerPos.x = clamp(playerPos.x, -SHIP.x + 0.85, SHIP.x - 0.85);
+      playerPos.z = clamp(playerPos.z, SHIP.zFront + 1.3, SHIP.zBack - 0.85);
+      resolveShip(playerPos, 0.38);
+      return;
+    }
     playerPos.x = clamp(playerPos.x, -ROOM.x + 0.65, ROOM.x - 0.65);
     playerPos.z = clamp(playerPos.z, ROOM.zFront + 1.5, ROOM.zBack - 0.8);
     var r = 0.33; // slim enough to shuffle between seat rows
@@ -5452,7 +6939,7 @@
       else playerPos.y += (floorY - playerPos.y) * Math.min(1, dt * 9);
     }
     if (!grounded) {
-      jumpVel -= 15.5 * dt;
+      jumpVel -= 15.5 * dt; // gravity — the ship has its own, like Earth
       playerPos.y += jumpVel * dt;
       floorY = surfaceYAt(playerPos.x, playerPos.z);
       if (jumpVel <= 0 && playerPos.y <= floorY) {
@@ -5697,7 +7184,7 @@
 
       /* climbing out of the screen */
       if (e.emerge < 1) {
-        e.emerge = Math.min(1, e.emerge + dt / (e.type === "boss" ? 1.6 : 1.05));
+        e.emerge = Math.min(1, e.emerge + dt / (e.isBoss ? 1.6 : 1.05));
         var f = e.emerge;
         var ease = f * f * (3 - 2 * f);
         pos.lerpVectors(e.emergeFrom, e.emergeTo, ease);
@@ -5708,12 +7195,13 @@
         parts.legL.rotation.x = Math.sin(e.t * 7) * 0.4 * (1 - ease);
         parts.legR.rotation.x = -Math.sin(e.t * 7) * 0.4 * (1 - ease);
         parts.head.rotation.x = -0.35 * (1 - ease);
+        if (parts.animate) parts.animate(e, dt, true, 0);
         if (e.emerge >= 1) {
           e.mesh.scale.setScalar(e.def.scale);
           parts.head.rotation.x = 0;
           var dust = pos.clone(); dust.y += 0.4;
           spawnBurst(dust, e.def.color, 18, 2.4, 0.6, 3.5, 0.3);
-          if (e.type === "boss" && !reducedMotion) shake = Math.max(shake, 0.4);
+          if (e.isBoss && !reducedMotion) shake = Math.max(shake, 0.4);
         }
         continue;
       }
@@ -5749,6 +7237,7 @@
           parts.wings[1].rotation.z = -0.2 - idleFlap;
         }
         parts.eyeMat.emissiveIntensity = 1.1 + Math.sin(time * 3 + e.t * 2) * 0.35;
+        if (parts.animate) parts.animate(e, dt, false, 0);
         continue;
       }
 
@@ -5775,10 +7264,10 @@
       var dirZ = distXZ > 0.001 ? _v1.z / distXZ : 0;
       // A melee monster also keeps coming when a seat row is between it
       // and its target, even inside its range — it has to walk around.
-      var clearToPlayer = e.type === "spitter" ? true
+      var clearToPlayer = e.type === "spitter" || isSpace() ? true
         : segmentClear(pos.x, pos.z, targetX, targetZ, 0.02);
       var approach;
-      if (e.type === "spitter") {
+      if (e.type === "spitter" || e.def.ranged) {
         approach = distXZ > e.def.range ? 1 : (distXZ < e.def.range * 0.66 ? -0.6 : 0);
       } else {
         approach = (distXZ > e.def.range || !clearToPlayer) ? 1 : 0;
@@ -5795,7 +7284,11 @@
 
       /* route through the aisles / legroom strips, never through seats */
       var moveX = 0, moveZ = 0;
-      if (approach > 0) {
+      if (approach > 0 && isSpace()) {
+        // open hangar floor: straight at you across the ship
+        moveX = dirX;
+        moveZ = dirZ;
+      } else if (approach > 0) {
         e.repathT -= dt;
         var playerMoved = !e.pathFor ||
           Math.hypot(targetX - e.pathFor.x, targetZ - e.pathFor.z) > 1.4;
@@ -5845,16 +7338,35 @@
       var blown = knockSpeed > 6 || e.flyingBoss;
       var prevX = pos.x, prevZ = pos.z;
       pos.x += vx * dt;
-      if (!blown) resolveSeats(pos, e.navR);
+      if (!blown && !isSpace()) resolveSeats(pos, e.navR);
+      if (!blown && isSpace()) resolveShip(pos, Math.min(e.def.radius, 0.85));
       pos.z += vz * dt;
-      if (!blown) resolveSeats(pos, e.navR);
+      if (!blown && !isSpace()) resolveSeats(pos, e.navR);
+      if (!blown && isSpace()) resolveShip(pos, Math.min(e.def.radius, 0.85));
       e.knockX *= Math.max(0, 1 - dt * 5.5);
       e.knockZ *= Math.max(0, 1 - dt * 5.5);
-      pos.x = clamp(pos.x, -ROOM.x + 1.0, ROOM.x - 1.0);
-      pos.z = clamp(pos.z, ROOM.zFront + 1.2, ROOM.zBack - 0.9);
+      if (isSpace()) {
+        pos.x = clamp(pos.x, -SHIP.x + 0.7, SHIP.x - 0.7);
+        pos.z = clamp(pos.z, SHIP.zFront + 0.9, SHIP.zBack - 0.7);
+        // 🌋 the floor beside the magma monster turns to magma
+        if (e.def.magmaTrail && e.airY <= 0.05) {
+          e.trailTimer -= dt;
+          if (e.trailTimer <= 0) {
+            e.trailTimer = 0.14;
+            spawnMagmaPool(pos.x, pos.z, e.type === "bossDragon" ? 1.7 : 1.15);
+            if (Math.random() < 0.6) {
+              var ember = pos.clone(); ember.y += 0.25;
+              spawnBurst(ember, 0xff8a2a, 3, 1.1, 0.55, -1.5, 0.8);
+            }
+          }
+        }
+      } else {
+        pos.x = clamp(pos.x, -ROOM.x + 1.0, ROOM.x - 1.0);
+        pos.z = clamp(pos.z, ROOM.zFront + 1.2, ROOM.zBack - 0.9);
+      }
       // climb the tiered rows toward the player (lifted while blown);
       // a monster launched into the air flies an arc and lands again
-      var baseFloorY = tierTopAt(pos.z);
+      var baseFloorY = isSpace() ? 0 : tierTopAt(pos.z);
       if (e.airY > 0 || e.knockY !== 0) {
         if (e.flyingBoss) {
           // 👑 the flying boss NEVER goes down: after darting up it
@@ -5896,6 +7408,12 @@
       e.lunge = Math.max(0, e.lunge - dt * 2.4);
       var lungeAmt = Math.sin(clamp(e.lunge, 0, 1) * Math.PI);
       var armSwing = moving ? 0.78 : 0.24;
+      if (parts.animate) {
+        // 🚀 space creatures move their own way (six legs, eight legs,
+        // a rearing worm, flapping dragon wings…)
+        parts.animate(e, dt, moving, lungeAmt);
+        parts.eyeMat.emissiveIntensity = 2.5 + Math.sin(time * 5 + e.t * 3) * 0.8;
+      } else {
       parts.armL.rotation.x = swing * armSwing - 0.4 - lungeAmt * 1.45;
       parts.armR.rotation.x = -swing * armSwing - 0.4 - lungeAmt * 1.45;
       parts.armL.rotation.z = 0.16 + lungeAmt * 0.35;
@@ -5913,6 +7431,7 @@
         parts.wings[1].rotation.z = -0.2 - flap;
       }
       parts.eyeMat.emissiveIntensity = 2.5 + Math.sin(time * 5 + e.t * 3) * 0.8;
+      }
 
       /* growls */
       e.growlTimer -= dt;
@@ -5926,7 +7445,60 @@
 
       /* attacks */
       e.attackTimer -= dt;
-      if (e.type === "spitter") {
+      if (e.type === "bossAstro" || e.type === "bossTitan") {
+        /* 🧑‍🚀 the astronaut throws moon rocks · 🌌 the titan hurls
+           strong plasma balls — both also swat you if you get close */
+        e.fireTimer -= dt;
+        if (e.fireTimer <= 0 && distXZ < 24 && distXZ > 2.2) {
+          e.lunge = 1;
+          if (e.type === "bossAstro") {
+            enemyShoot(e, 0, 0.92, targetWorker,
+              { kind: "rock", dmg: 22, gravity: 7.5, fromFrac: 0.82 });
+            if (e.hp < e.maxHp * 0.5) {
+              enemyShoot(e, rand(-0.14, 0.14), 0.88, targetWorker,
+                { kind: "rock", dmg: 22, gravity: 7.5, fromFrac: 0.82 });
+            }
+            e.fireTimer = e.hp < e.maxHp * 0.5 ? rand(1.7, 2.2) : rand(2.2, 2.9);
+          } else {
+            // strong plasma balls: big, crackling, heavy damage
+            enemyShoot(e, 0, 0.8, targetWorker,
+              { kind: "plasma", dmg: 34, size: 2.6, color: 0xec4899, fromFrac: 0.62 });
+            if (e.hp < e.maxHp * 0.45) {
+              enemyShoot(e, -0.13, 0.78, targetWorker,
+                { kind: "plasma", dmg: 34, size: 2.6, color: 0xa855f7, fromFrac: 0.62 });
+              enemyShoot(e, 0.13, 0.78, targetWorker,
+                { kind: "plasma", dmg: 34, size: 2.6, color: 0xa855f7, fromFrac: 0.62 });
+            }
+            e.fireTimer = e.hp < e.maxHp * 0.45 ? rand(2.0, 2.6) : rand(2.6, 3.3);
+          }
+        }
+        if (distXZ <= 2.9 && e.attackTimer <= 0 && knockSpeed <= 6) {
+          e.attackTimer = 1.15;
+          e.lunge = 1;
+          sfx.growl(0.11);
+          if (targetWorker) hurtWorker(targetWorker, e.def.dmg);
+          else hurtPlayer(e.def.dmg);
+        }
+      } else if (e.type === "bossDragon") {
+        /* 🐉 the magma dragon bites — and breathes fireballs */
+        e.fireTimer -= dt;
+        if (e.fireTimer <= 0 && distXZ > 4.5 && distXZ < 24) {
+          e.lunge = 1;
+          for (var fb = -1; fb <= 1; fb++) {
+            enemyShoot(e, fb * 0.11, 0.95, targetWorker,
+              { kind: "fire", dmg: 26, size: 2, color: 0xff6a00, fromFrac: 0.72 });
+          }
+          sfx.roar();
+          e.fireTimer = e.hp < e.maxHp * 0.4 ? rand(2.6, 3.4) : rand(3.4, 4.4);
+        }
+        if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && knockSpeed <= 6 && e.airY < 0.6) {
+          e.attackTimer = 1.15;
+          e.lunge = 1;
+          sfx.growl(0.11);
+          if (targetWorker) hurtWorker(targetWorker, e.def.dmg);
+          else hurtPlayer(e.def.dmg);
+        }
+      } else if (e.type === "spitter") {
         e.fireTimer -= dt;
         if (e.fireTimer <= 0 && distXZ < 21) {
           // the spitter's fire flies a little slower (×0.85) — easier to dodge;
@@ -5937,7 +7509,7 @@
       } else if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && clearToPlayer && knockSpeed <= 6 && (e.airY < 0.6 || e.flyingBoss)) {
         // (a monster flying backward from the wind cannon can't hit you;
         // the flying boss strikes from its hover, since it never lands)
-        e.attackTimer = e.type === "boss" ? 1.15 : 0.95;
+        e.attackTimer = e.isBoss ? 1.15 : 0.95;
         e.lunge = 1;
         sfx.growl(0.11);
         if (targetWorker) hurtWorker(targetWorker, e.def.dmg);
@@ -5949,6 +7521,8 @@
           for (var b = -2; b <= 2; b++) enemyShoot(e, b * 0.15, 0.95, targetWorker);
           e.burstTimer = e.hp < e.maxHp * 0.4 ? 3.4 : 4.6;
         }
+      }
+      if (e.isBoss) {
         // The boss fights alone — it no longer summons other monsters.
         if (bossRef === e) $("bossFill").style.width = clamp((e.hp / e.maxHp) * 100, 0, 100) + "%";
       }
@@ -5958,17 +7532,25 @@
     for (var i = projectiles.length - 1; i >= 0; i--) {
       var p = projectiles[i];
       p.life -= dt;
+      if (p.gravity) p.vel.y -= p.gravity * dt; // 🪨 moon rocks arc down
       p.mesh.position.addScaledVector(p.vel, dt);
+      if (p.kind === "rock") { p.mesh.rotation.x += p.spin * dt; p.mesh.rotation.z += p.spin * 0.7 * dt; }
+      if (p.kind === "plasma" && Math.random() < 0.85) {
+        spawnBurst(p.mesh.position, Math.random() < 0.5 ? 0xec4899 : 0xa855f7, 2, 1, 0.4, 0.3, 0.2);
+      }
       var pos = p.mesh.position;
-      var hitWall = pos.z < ROOM.zFront + 0.35 || pos.z > ROOM.zBack - 0.15 ||
-        Math.abs(pos.x) > ROOM.x - 0.15 || pos.y > ROOM.h - 0.15 || pos.y < 0.08;
-      var hitPlayer = pos.distanceTo(camera.position) < 0.62;
+      var hitWall = isSpace()
+        ? pos.z < SHIP.zFront + 0.35 || pos.z > SHIP.zBack - 0.15 ||
+          Math.abs(pos.x) > SHIP.x - 0.15 || pos.y > SHIP.h - 0.15 || pos.y < 0.1
+        : pos.z < ROOM.zFront + 0.35 || pos.z > ROOM.zBack - 0.15 ||
+          Math.abs(pos.x) > ROOM.x - 0.15 || pos.y > ROOM.h - 0.15 || pos.y < 0.08;
+      var hitPlayer = pos.distanceTo(camera.position) < (p.kind === "plasma" ? 0.85 : p.kind === "rock" ? 0.78 : 0.62);
       var hitWorker = null;
       for (var wi2 = 0; wi2 < workers.length; wi2++) {
         if (pos.distanceTo(workerCenter(workers[wi2])) < 0.78) { hitWorker = workers[wi2]; break; }
       }
       if (hitWorker && !hitPlayer) {
-        spawnBurst(pos, 0xf43f5e, 16, 2.6, 0.5, 3, 0);
+        spawnBurst(pos, p.kind === "rock" ? 0x9aa3ad : (p.color || 0xf43f5e), 16, 2.6, 0.5, 3, 0);
         scene.remove(p.mesh);
         projectiles.splice(i, 1);
         hurtWorker(hitWorker, p.dmg);
@@ -5976,14 +7558,14 @@
       }
       if (hitPlayer) {
         // goo splats cyan against the force field, violet past the ghost
-        spawnBurst(pos, shieldTimer > 0 ? 0x22d3ee : invisibleTimer > 0 ? 0xa78bfa : 0xf43f5e, 18, 2.6, 0.5, 3, 0);
+        spawnBurst(pos, shieldTimer > 0 ? 0x22d3ee : invisibleTimer > 0 ? 0xa78bfa : (p.kind === "rock" ? 0x9aa3ad : (p.color || 0xf43f5e)), 18, 2.6, 0.5, 3, 0);
         scene.remove(p.mesh);
         projectiles.splice(i, 1);
         hurtPlayer(p.dmg);
         continue;
       }
       if (hitWall || p.life <= 0) {
-        spawnBurst(pos, 0xf43f5e, 10, 1.8, 0.45, 3.5, 0.2);
+        spawnBurst(pos, p.kind === "rock" ? 0x9aa3ad : (p.color || 0xf43f5e), 10, 1.8, 0.45, 3.5, 0.2);
         scene.remove(p.mesh);
         projectiles.splice(i, 1);
       }
@@ -6041,7 +7623,18 @@
       l.intensity = 21 + Math.sin(time * 7 + i * 2.4) * 1.1 + (Math.random() < 0.015 ? -9 : 0);
     });
     // horror-movie light spilling from the screen, with lightning pops
-    screenLight.intensity = 540 + Math.sin(time * 9) * 24 + (Math.random() < 0.02 ? 170 : 0);
+    // (off in the ship — there is no cinema screen in there)
+    screenLight.intensity = isSpace() ? 0
+      : 540 + Math.sin(time * 9) * 24 + (Math.random() < 0.02 ? 170 : 0);
+    if (isSpace()) {
+      // 🚨 red alert lights over the hangar door pulse; the planet
+      // outside the windows slowly turns
+      var alertPulse = 1.4 + Math.sin(time * 4.2) * 1.3;
+      shipFx.alertMats.forEach(function (m) { m.emissiveIntensity = alertPulse; });
+      if (shipFx.doorGlow) shipFx.doorGlow.emissiveIntensity = 2.1 + Math.sin(time * 3.1) * 0.7;
+      if (shipFx.planet) shipFx.planet.rotation.y += dt * 0.01;
+    }
+    updateMagmaTrail(dt);
     updateParticles(dt);
     updateTracers(dt);
     updatePortals(dt);
@@ -6055,10 +7648,16 @@
 
     var cinematic = state === "menu" || state === "over";
     if (cinematic) {
-      // slow cinematic pan across the auditorium behind the overlay
+      // slow cinematic pan behind the overlay: across the auditorium in
+      // the cinema, across the hangar hall in the spaceship
       var panYaw = Math.sin(time * 0.16) * 0.15;
-      camera.position.set(Math.sin(time * 0.1) * 0.8, tierTopAt(9.8) + 1.85 + Math.sin(time * 0.23) * 0.12, 9.8);
-      camera.rotation.set(-0.03 + Math.sin(time * 0.13) * 0.035, panYaw, 0);
+      if (isSpace()) {
+        camera.position.set(Math.sin(time * 0.1) * 0.8, 1.95 + Math.sin(time * 0.23) * 0.12, 10.6);
+        camera.rotation.set(0.02 + Math.sin(time * 0.13) * 0.035, panYaw, 0);
+      } else {
+        camera.position.set(Math.sin(time * 0.1) * 0.8, tierTopAt(9.8) + 1.85 + Math.sin(time * 0.23) * 0.12, 9.8);
+        camera.rotation.set(-0.03 + Math.sin(time * 0.13) * 0.035, panYaw, 0);
+      }
       gun.visible = false;
       // idle monsters swaying on the stage behind the title (no attacks)
       enemies.forEach(function (e) {
@@ -6067,8 +7666,10 @@
         e.parts.armL.rotation.x = -0.4 + Math.sin(e.t * 1.6) * 0.24;
         e.parts.armR.rotation.x = -0.4 + Math.sin(e.t * 1.6 + Math.PI) * 0.24;
         e.parts.head.rotation.y = Math.sin(e.t * 0.9) * 0.28;
-        e.parts.body.position.y = 0.82 + Math.sin(e.t * 2.1) * 0.03;
+        e.parts.body.position.y = (e.parts.bodyBaseY !== undefined && e.parts.animate
+          ? e.parts.bodyBaseY : 0.82) + Math.sin(e.t * 2.1) * 0.03;
         e.parts.eyeMat.emissiveIntensity = 2.5 + Math.sin(time * 4 + e.t * 3) * 0.8;
+        if (e.parts.animate) e.parts.animate(e, dt, false, 0);
       });
       updateWorkers(dt); // your workers stand with you behind the title
       return;
@@ -6279,6 +7880,10 @@
     ShiftLeft: "sprint", ShiftRight: "sprint"
   };
   window.addEventListener("keydown", function (ev) {
+    if (!$("worldsOverlay").hidden) {
+      if (ev.code === "Escape") closeWorlds();
+      return;
+    }
     if (!$("shopOverlay").hidden) {
       if (ev.code === "Escape" || ev.code === "KeyB") closeShop();
       return;
@@ -6314,7 +7919,9 @@
       else if (state === "playing") tryJump();
     } else if (ev.code.indexOf("Digit") === 0) {
       var digit = Number(ev.code.slice(5));
-      var idx = digit === 0 ? 9 : digit - 1; // 1–9, then 0 for the tenth weapon
+      // cinema: 1–9, then 0 for the tenth weapon; ship: 1 = laser, 2 = plasma
+      var idx = isSpace() ? (digit === 1 ? 11 : digit === 2 ? 12 : -1)
+        : (digit === 0 ? 9 : digit - 1);
       if (idx >= 0 && idx < WEAPONS.length && state === "playing") {
         ensureAudio();
         if (owned[idx]) equipWeapon(idx);
@@ -6412,16 +8019,18 @@
 
   /* ---------------- Weapon switching ---------------- */
   var toastTimer = 0;
-  function showWeaponToast(text) {
+  function showWeaponToast(text, ms) {
     var el = $("weaponToast");
     el.textContent = text;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1500);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, ms || 1500);
   }
   function equipWeapon(idx, silent) {
     if (!owned[idx]) return false;
+    if (weaponWorld(WEAPONS[idx]) !== world) return false; // 🌍 each world, its own weapons
     currentWeapon = idx;
+    lastWeaponByWorld[world] = idx;
     ammo = weaponAmmo[idx];
     reloading = 0;
     weaponGroups.forEach(function (grp, i) { grp.visible = i === idx; });
@@ -6437,9 +8046,13 @@
   }
   function cycleWeapon(dir) {
     var ownedIdx = [];
-    owned.forEach(function (o, i) { if (o) ownedIdx.push(i); });
+    owned.forEach(function (o, i) {
+      if (o && weaponWorld(WEAPONS[i]) === world) ownedIdx.push(i);
+    });
     if (ownedIdx.length < 2) {
-      if (ownedIdx.length === 1) showWeaponToast("יש לך רק פופקורן — קנה נשק בחנות 🛒");
+      if (ownedIdx.length === 1) showWeaponToast(isSpace()
+        ? "יש לך רק רובה לייזר — קנה רובה פלזמה בחנות 🛒"
+        : "יש לך רק פופקורן — קנה נשק בחנות 🛒");
       return;
     }
     var pos = ownedIdx.indexOf(currentWeapon);
@@ -6448,6 +8061,13 @@
   }
   function spawnAttract() {
     if (enemies.length) return;
+    if (isSpace()) {
+      // the ship's monsters swaying in the hangar behind the title 🚀
+      spawnEnemy("gspider", new THREE.Vector3(-4.2, 0, -10.5));
+      spawnEnemy("magma", new THREE.Vector3(0.2, 0, -11.4));
+      spawnEnemy("scorpion", new THREE.Vector3(4.4, 0, -10.8));
+      return;
+    }
     spawnEnemy("monster", new THREE.Vector3(-3.4, tierTopAt(-15.3), -15.3));
     spawnEnemy("speeder", new THREE.Vector3(0.6, tierTopAt(-14.9), -14.9));
     spawnEnemy("brute", new THREE.Vector3(3.9, tierTopAt(-15.6), -15.6));
@@ -6468,6 +8088,7 @@
     shopReturn = null;
     $("upgradesOverlay").hidden = true;
     $("achievementsOverlay").hidden = true;
+    $("worldsOverlay").hidden = true;
     cancelResumeCountdown(false);
     $("startOverlay").hidden = false;
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
@@ -6477,6 +8098,121 @@
     forceField.visible = false;
     spawnAttract();
     updateHUD();
+  }
+
+  /* ---------------- 🌍 עולמות: קובי בקולנוע / קובי בחלל ----------------
+     The 🌍 עולמות button on the home screen opens the worlds panel.
+     קובי בקולנוע is always open; קובי בחלל (inside a huge grey
+     spaceship) opens forever once you reach wave 25 in the cinema.
+     Switching worlds swaps the whole scene (cinema hall <-> spaceship
+     hangar), the home-screen texts and the weapons in your hand —
+     cinema weapons can't be used in the ship and the laser / plasma
+     rifles can't be used in the cinema. */
+  function updateWorldsUI() {
+    var btn = $("homeWorldsBtn");
+    if (!btn) return;
+    btn.textContent = spaceUnlocked ? "🌍 עולמות 🚀" : "🌍 עולמות";
+    var cinemaCard = $("worldCinemaCard"), spaceCard = $("worldSpaceCard");
+    if (!cinemaCard || !spaceCard) return;
+    cinemaCard.classList.toggle("current", !isSpace());
+    spaceCard.classList.toggle("current", isSpace());
+    spaceCard.classList.toggle("locked", !spaceUnlocked);
+    spaceCard.disabled = !spaceUnlocked;
+    $("worldCinemaStatus").textContent = !isSpace()
+      ? "✓ אתה כאן עכשיו" : "▶ חזור לקולנוע";
+    var best = achStats ? achStats.bestWave : 0;
+    $("worldSpaceStatus").textContent = !spaceUnlocked
+      ? "🔒 נעול — הגע לגל 25 בקובי בקולנוע (הגעת לגל " + Math.min(best, 25) + ")"
+      : isSpace() ? "✓ אתה כאן עכשיו — בתוך החללית 🚀" : "▶ טוס לחללית!";
+    $("worldSpaceProgress").style.display = spaceUnlocked ? "none" : "block";
+    $("worldSpaceProgressFill").style.width =
+      Math.min(100, (best / 25) * 100) + "%";
+  }
+  function openWorlds() {
+    if (state !== "menu") return;
+    if (!$("worldsOverlay").hidden || !$("shopOverlay").hidden ||
+        !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden ||
+        !$("achievementsOverlay").hidden) return;
+    ensureAudio();
+    updateWorldsUI();
+    $("worldsOverlay").hidden = false;
+    updateHUD();
+  }
+  function closeWorlds() {
+    $("worldsOverlay").hidden = true;
+    updateHUD();
+  }
+  function applyWorld(next, silent) {
+    if (next === "space" && !spaceUnlocked) return false;
+    world = next === "space" ? "space" : "cinema";
+    var space = isSpace();
+    cinemaGroup.visible = !space;
+    shipGroup.visible = space;
+    scene.background.setHex(space ? 0x02030a : 0x07050a);
+    scene.fog.color.setHex(space ? 0x0a0f1e : 0x07050a);
+    scene.fog.density = space ? 0.006 : 0.011;
+    hemiLight.color.setHex(space ? 0x93c5fd : 0x9db4dd);
+    hemiLight.groundColor.setHex(space ? 0x3f4656 : 0x3a1420);
+    hemiLight.intensity = space ? 0.55 : 0.95;
+    ambientLight.color.setHex(space ? 0x64748b : 0x7a5a6e);
+    ambientLight.intensity = space ? 0.55 : 0.8;
+    if (warmFill) warmFill.visible = !space;
+    if (screenLight) screenLight.visible = !space;
+    document.body.classList.toggle("space-world", space);
+    document.title = space
+      ? "קובי בחלל — מפלצות בתוך החללית"
+      : "קובי בקולנוע — סרט אימה תלת־ממדי";
+    // home screen texts for this world
+    $("homeKicker").textContent = space
+      ? "🚀 בתוך חללית ענקית · גוף ראשון · תלת־ממד"
+      : "🎬 סרט אימה · גוף ראשון · תלת־ממד";
+    $("homeTitle").textContent = space ? "קובי בחלל" : "קובי בקולנוע";
+    $("homeDesc").innerHTML = space
+      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — מתחילים עם <b>רובה לייזר</b> שיורה בלי סוף אבל לא חזק, וב<b>חנות</b> מחכה <b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · טיטן גלקסיה בגל 15 · דרקון מגמה בגל 20!</b>"
+      : "אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b> ו<b>🚀 בגל 25 נפתח קובי בחלל!</b>";
+    $("homeWeaponChip").innerHTML = (space ? "🚀" : "🍿") +
+      " הנשק שלך: <b id=\"homeWeapon\"></b>";
+    $("homeBossChip").textContent = space
+      ? "🚀 אתה בחללית · 👑 בוסים בגלים 5·10·15·20" : "👑 בוס בגל 5";
+    var legendD = document.querySelectorAll("#legendDesktop span");
+    if (legendD.length > 3) {
+      legendD[0].textContent = space ? "WASD — תנועה בחללית" : "WASD — תנועה בין הכיסאות";
+      legendD[3].textContent = space ? "1–2 — החלפת נשק" : "1–0 — החלפת נשק";
+    }
+    var legendT = document.querySelectorAll("#legendTouch span");
+    if (legendT.length) {
+      legendT[0].textContent = space ? "ג׳ויסטיק שמאלי — תנועה בחללית" : "ג׳ויסטיק שמאלי — תנועה בין הכיסאות";
+    }
+    // hand back this world's weapon (never the other world's)
+    var want = lastWeaponByWorld[world];
+    if (!owned[want] || weaponWorld(WEAPONS[want]) !== world) want = worldStarterIdx();
+    equipWeapon(want, true);
+    if (state === "menu") {
+      clearEntities();
+      yaw = 0; pitch = -0.02;
+      if (space) playerPos.set(0, 0, 10);
+      else playerPos.set(0, tierTopAt(9.8), 9.8);
+      spawnAttract();
+    }
+    updateWorldsUI();
+    updateHUD(); // also saves the world you are in
+    if (!silent) {
+      sfx.fanfare();
+      showWeaponToast(space
+        ? "🚀 הגעת לקובי בחלל — אתה בתוך החללית!"
+        : "🎬 חזרת לקובי בקולנוע!", 2600);
+    }
+    return true;
+  }
+  function chooseWorld(next) {
+    ensureAudio();
+    if (next === "space" && !spaceUnlocked) {
+      sfx.deny();
+      showWeaponToast("🔒 קובי בחלל נעול — הגע לגל 25 בקולנוע!", 2600);
+      return;
+    }
+    closeWorlds();
+    if (next !== world) applyWorld(next);
   }
 
   /* ---------------- Daily reward + leaderboard (home screen) ---------------- */
@@ -6633,7 +8369,7 @@
   }
   function openWheel() {
     if (countingDown) return;
-    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden) return;
+    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
     ensureAudio();
     if (state === "playing") {
       // freeze the monsters while the wheel is open
@@ -6730,6 +8466,7 @@
       window.__kobiSaveHold = false; // save: spin settled, persist it
       res.textContent = wonFlame
         ? (flameDuplicate ? "🔥 כבר יש לך להביור — קיבלת 500 ₪ במקום!"
+                        : isSpace() ? "🎉🎉 זכית בלהביור! 🔥 הוא מחכה לך בקובי בקולנוע 🎬"
                         : "🎉🎉 זכית בלהביור! 🔥 הנשק שלך לתמיד!")
         : prize >= 500 ? "🎉🎉 הפרס הגדול! זכית ב־500 ₪!"
         : prize >= 400 ? "🎉 זכית ב־400 ₪!"
@@ -6762,7 +8499,10 @@
     { idx: 6, icon: "🍿", price: 1100, desc: "יורה פופקורן ענק שמתפוצץ ופוגע בכמה מפלצות ביחד" },
     { idx: 7, icon: "❄️", price: 1250, desc: "מקפיא מפלצת לכמה שניות — ואז היא נשברת" },
     { idx: 8, icon: "🌩️", price: 1400, desc: "הברק פוגע במפלצת וקופץ למפלצות קרובות" },
-    { idx: 10, icon: "🚀", price: 5000, desc: "רקטה שמתפוצצת ופוגעת בכמה מפלצות ביחד" }
+    { idx: 10, icon: "🚀", price: 5000, desc: "רקטה שמתפוצצת ופוגעת בכמה מפלצות ביחד" },
+    // 🚀 קובי בחלל weapons (shown only in the ship)
+    { idx: 11, icon: "🔆", price: 0, desc: "קרן לייזר בלי סוף — לא חזקה, אבל אף פעם לא נגמרת ולא צריך לטעון" },
+    { idx: 12, icon: "🟣", price: 1200, desc: "כדורי פלזמה ורודים וחזקים שמתפוצצים על המפלצות — אבל מהירות הירי לא גבוהה" }
   ];
   var shopCategory = "weapons", shopReturn = null;
   function shopSay(text) {
@@ -6806,10 +8546,13 @@
     var wrap = $("shopItems");
     wrap.innerHTML = "";
     if (shopCategory === "weapons") {
-      SHOP_WEAPONS.forEach(function (item) {
+      SHOP_WEAPONS.filter(function (item) {
+        return weaponWorld(WEAPONS[item.idx]) === world;
+      }).forEach(function (item) {
         var w = WEAPONS[item.idx];
         var card = shopItem(item.icon, w.name,
-          item.desc + " · " + weaponStatsText(w) + " · מחסנית " + w.mag,
+          item.desc + " · " + weaponStatsText(w) +
+            (w.infinite ? " · בלי סוף ∞" : " · מחסנית " + w.mag),
           owned[item.idx] ? "✓ יש לך את הנשק הזה" : "");
         var btn = document.createElement("button");
         btn.className = "shop-buy" + (owned[item.idx] ? " owned" : "");
@@ -6956,7 +8699,7 @@
   function openShop() {
     // No shop in the middle of a game — only from home, pause or game over.
     if (state === "playing" || countingDown) return;
-    if (!$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden) return;
+    if (!$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
     ensureAudio();
     if (state === "paused") {
       shopReturn = "paused";
@@ -7010,8 +8753,9 @@
   function weaponBasePrice(idx) {
     for (var i = 0; i < SHOP_WEAPONS.length; i++)
       if (SHOP_WEAPONS[i].idx === idx) return SHOP_WEAPONS[i].price;
-    // popcorn is the starting weapon; the flamethrower only comes
-    // from the lucky wheel, so it is priced like a strong weapon
+    // popcorn / laser are the starting weapons; the flamethrower only
+    // comes from the lucky wheel, so it is priced like a strong weapon
+    if (WEAPONS[idx].id === "laser") return 300;
     return WEAPONS[idx].id === "flamethrower" ? 1600 : 100;
   }
   function weaponIcon(idx) {
@@ -7063,6 +8807,7 @@
       wrap.appendChild(card);
     } else if (upgradesCategory === "weapons") {
       WEAPONS.forEach(function (w, idx) {
+        if (weaponWorld(w) !== world) return; // 🌍 this world's weapons only
         var u = upgrades.weapons[w.id];
         var card = shopItem(weaponIcon(idx), w.name, weaponStatsText(w),
           owned[idx] ? "✓ יש לך את הנשק הזה" : "🔒 אין לך עדיין — קנה אותו בחנות");
@@ -7173,7 +8918,7 @@
   function openUpgrades() {
     // ⬆️ שידרוגים lives on the home screen only — not in pause/game over.
     if (state !== "menu") return;
-    if (!$("upgradesOverlay").hidden || !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("achievementsOverlay").hidden) return;
+    if (!$("upgradesOverlay").hidden || !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
     ensureAudio();
     $("upgradeMsg").textContent = "";
     $("upgradesOverlay").hidden = false;
@@ -7196,6 +8941,7 @@
   function queueSave() {
     if (!window.__kobiSaveHold && window.__kobiQueueSave) {
       window.__kobiQueueSave({
+        world: world, spaceUnlocked: spaceUnlocked,
         coins: coins, best: best, dailyClaimedOn: dailyClaimedOn,
         leaderboard: leaderboard.slice(), inventory: inventorySnapshot(),
         stats: JSON.parse(JSON.stringify(achStats))
@@ -7343,7 +9089,7 @@
     // 🏆 הישגים lives on the home screen, like שידרוגים.
     if (state !== "menu") return;
     if (!$("achievementsOverlay").hidden ||
-        !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden) return;
+        !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden || !$("worldsOverlay").hidden) return;
     ensureAudio();
     renderAchievements();
     $("achievementsOverlay").hidden = false;
@@ -7409,6 +9155,7 @@
     shopReturn = null;
     $("upgradesOverlay").hidden = true;
     $("achievementsOverlay").hidden = true;
+    $("worldsOverlay").hidden = true;
     cancelResumeCountdown(false);
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
     state = "playing";
@@ -7418,11 +9165,14 @@
     updateHUD();
     showWeaponToast(waitingWorkers.length > 0
       ? "👷 יש לך פועל שמחכה — לחץ על כפתור 👷 פועל כדי לזמן אותו!"
-      : currentWeapon === 0 ? "🍿 זורקים פופקורן על המפלצות!" : "🔫 " + curWeapon().name + " — בהצלחה!");
+      : currentWeapon === 0 ? "🍿 זורקים פופקורן על המפלצות!"
+      : curWeapon().id === "laser" ? "🔆 רובה לייזר — יורה בלי סוף!"
+      : curWeapon().id === "plasma" ? "🟣 רובה פלזמה — חזק, אבל יורה לאט!"
+      : "🔫 " + curWeapon().name + " — בהצלחה!");
   }
   function togglePause(fromLockLoss) {
     if (countingDown) { cancelResumeCountdown(true); updateHUD(); return; }
-    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden) return;
+    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
     if (state === "playing") {
       state = "paused";
       firing = false;
@@ -7498,6 +9248,10 @@
   $("upTabWorkers").addEventListener("click", function () { upgradesCategory = "workers"; updateUpgradesUI(); });
   $("soundBtn").addEventListener("click", toggleSound);
   $("homeAchBtn").addEventListener("click", openAchievements);
+  $("homeWorldsBtn").addEventListener("click", openWorlds);
+  $("worldsClose").addEventListener("click", function () { ensureAudio(); closeWorlds(); });
+  $("worldCinemaCard").addEventListener("click", function () { chooseWorld("cinema"); });
+  $("worldSpaceCard").addEventListener("click", function () { chooseWorld("space"); });
   $("achClose").addEventListener("click", closeAchievements);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && countingDown) cancelResumeCountdown(true);
@@ -7514,8 +9268,14 @@
     if (s.leaderboard) leaderboard = s.leaderboard.slice();
     if (s.inventory) applyInventory(s.inventory);
     if (s.stats) achStats = s.stats;
+    // 🌍 this user's world: קובי בחלל if he opened it and left off there
+    spaceUnlocked = !!s.spaceUnlocked || (achStats && achStats.bestWave >= 25);
     updateBoardUI();
-    updateHUD();
+    if (state === "menu") {
+      applyWorld(s.world === "space" && spaceUnlocked ? "space" : "cinema", true);
+    } else {
+      updateHUD();
+    }
   };
   if (window.__kobiSaveReady) window.__kobiSaveReady();
   resize();
@@ -7525,7 +9285,9 @@
   // your saved workers wait off-stage with the health they had left —
   // they only come in when you summon them with the 👷 פועל button
   if (savedInventory) setWaitingWorkers(savedInventory.workers || []);
-  // attract-mode monsters standing on the stage behind the title
+  // 🌍 open in the world you left off in (cinema or the ship), with
+  // attract-mode monsters standing behind the title
+  applyWorld(world, true);
   spawnAttract();
   updateHUD();
   requestAnimationFrame(frame);
