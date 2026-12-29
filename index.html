@@ -1292,7 +1292,7 @@
   "use strict";
   var KEY = "kobi-cinema-save-v1";
   var OLD_USERS_KEY = "kobi-cinema-users-v1";
-  var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg","laser","plasma","blackhole","sun"];
+  var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg","laser","plasma","sun"];
   function num(v, max) { v = Math.floor(Number(v)); return isFinite(v) ? Math.min(max, Math.max(0, v)) : 0; }
   function clean(s) {
     if (!s || typeof s !== "object") return null;
@@ -2043,11 +2043,6 @@
         tone(120, 0.3, "sine", 0.16, 45);
         noiseBurst(0.2, 0.08, 3600);
         for (var pz = 0; pz < 3; pz++) tone(rand(1500, 2600), 0.05, "square", 0.02, 500, pz * 0.035);
-      } else if (kind === "blackhole") {
-        // a deep gravitational whoosh, pitch collapsing inward
-        tone(520, 0.55, "sawtooth", 0.07, 45);
-        tone(180, 0.6, "sine", 0.18, 32);
-        noiseBurst(0.5, 0.12, 900);
       } else if (kind === "sun") {
         // a searing solar sizzle
         tone(1500, 0.24, "sawtooth", 0.05, 420);
@@ -3344,7 +3339,6 @@
     new THREE.Vector3(0, 0.05, -0.88),   // RPG
     new THREE.Vector3(0, 0.045, -0.74),  // laser rifle (קובי בחלל)
     new THREE.Vector3(0, 0.05, -0.78),   // plasma rifle (קובי בחלל)
-    new THREE.Vector3(0, 0.05, -0.82),   // black hole cannon (קובי בחלל)
     new THREE.Vector3(0, 0.05, -0.8)     // sun rifle (קובי בחלל)
   ];
   (function buildWeapons() {
@@ -3652,36 +3646,7 @@
     plasmaGun.position.set(0, 0, 0.1);
     weaponGroups.push(plasmaGun);
 
-    /* 13 — תותח חור שחור (black hole cannon, קובי בחלל): a fat dark
-       cannon whose muzzle is a tiny black hole with a glowing
-       accretion ring spinning around it */
-    var bhGun = new THREE.Group();
-    var bhDark = std(0x17131f, 0.45, 0.6);
-    part(bhGun, new THREE.BoxGeometry(0.1, 0.15, 0.4), bhDark, 0, 0.01, 0.04);            // receiver
-    part(bhGun, new THREE.CylinderGeometry(0.055, 0.075, 0.36, 16), bodyMat, 0, 0.05, -0.4, Math.PI / 2); // fat barrel
-    for (var bring = 0; bring < 3; bring++) {
-      part(bhGun, new THREE.TorusGeometry(0.082 - bring * 0.008, 0.016, 10, 24),
-        accent(bring % 2 ? 0xa855f7 : 0xf97316), 0, 0.05, -0.3 - bring * 0.13);
-    }
-    // the mini black hole in the muzzle: black core + accretion ring
-    var bhCore = part(bhGun, new THREE.SphereGeometry(0.062, 18, 14),
-      new THREE.MeshBasicMaterial({ color: 0x000000 }), 0, 0.05, -0.72);
-    bhCore.scale.set(1, 1, 0.7);
-    part(bhGun, new THREE.TorusGeometry(0.105, 0.02, 10, 30), accent(0xf97316), 0, 0.05, -0.72, 0.5, 0.25, 0);
-    part(bhGun, new THREE.TorusGeometry(0.085, 0.013, 10, 28), accent(0xa855f7), 0, 0.05, -0.72, -0.4, -0.3, 0);
-    part(bhGun, new THREE.CylinderGeometry(0.06, 0.06, 0.3, 14), bhDark, 0, -0.17, 0.04, Math.PI / 2); // gravity tank
-    part(bhGun, new THREE.TorusGeometry(0.062, 0.011, 8, 20), accent(0xa855f7), 0, -0.17, -0.06);
-    part(bhGun, new THREE.BoxGeometry(0.014, 0.018, 0.28), accent(0xa855f7), 0.055, 0.02, 0.02);
-    part(bhGun, new THREE.BoxGeometry(0.014, 0.018, 0.28), accent(0xa855f7), -0.055, 0.02, 0.02);
-    part(bhGun, new THREE.BoxGeometry(0.07, 0.18, 0.09), gripMat, 0, -0.14, 0.18, 0.3);   // grip
-    part(bhGun, new THREE.BoxGeometry(0.075, 0.13, 0.24), bhDark, 0, -0.01, 0.34, 0.1);  // stock
-    sight(bhGun, 0.12, -0.3);
-    hand(bhGun, 0, -0.15, 0.19);
-    hand(bhGun, 0, -0.07, -0.38);
-    bhGun.position.set(0, 0, 0.1);
-    weaponGroups.push(bhGun);
-
-    /* 14 — רובה שמש (sun rifle, קובי בחלל): a golden rifle with a
+    /* 13 — רובה שמש (sun rifle, קובי בחלל): a golden rifle with a
        little burning sun in a glass chamber and sun rays at the muzzle */
     var sunGun = new THREE.Group();
     var goldMat = std(0xb45309, 0.35, 0.75);
@@ -5433,9 +5398,6 @@
     // ball (like the photo) but its fire rate is slow.
     { id: "laser",   name: "רובה לייזר",  dmg: 6,  interval: 0.09, mag: 999, reload: 0,   pellets: 1, spread: 0.001, kick: 0.05, recoil: 0.0005, tracer: 0x22d3ee, world: "space", infinite: true },
     { id: "plasma",  name: "רובה פלזמה",  dmg: 55, interval: 0.85, mag: 6,   reload: 1.8, pellets: 1, spread: 0.004, kick: 0.8,  recoil: 0.02,   tracer: 0xec4899, knock: 1.6, splash: 2.2, world: "space" },
-    // 🕳️ תותח חור שחור: fires a mini black hole that sucks every
-    // monster around it into one point and crushes them there
-    { id: "blackhole", name: "תותח חור שחור", dmg: 18, interval: 1.4, mag: 3, reload: 2.4, pellets: 1, spread: 0.003, kick: 1.1, recoil: 0.026, tracer: 0xa855f7, world: "space" },
     // ☀️ רובה שמש: a searing sun beam that sets monsters on fire —
     // they keep burning after the hit (and nearby ones catch fire too)
     { id: "sun",     name: "רובה שמש",    dmg: 26, interval: 0.42, mag: 8,   reload: 1.9, pellets: 1, spread: 0.002, kick: 0.45, recoil: 0.01,   tracer: 0xf59e0b, world: "space" }
@@ -5460,7 +5422,6 @@
     else if (w.id === "rpg") dmgText = "נזק " + w.dmg + " בפיצוץ גדול";
     else if (w.id === "laser") dmgText = "נזק " + w.dmg + " לכל קרן לייזר · יורה בלי סוף ∞";
     else if (w.id === "plasma") dmgText = "נזק " + w.dmg + " בכדור פלזמה · ירי איטי";
-    else if (w.id === "blackhole") dmgText = "שואב את כל המפלצות לנקודה אחת ומועך אותן שם · נזק " + w.dmg + " שוב ושוב";
     else if (w.id === "sun") dmgText = "נזק " + w.dmg + " בקרן שמש + שורף את המפלצות";
     return dmgText + " · " + rateText + " יריות בשנייה";
   }
@@ -5620,7 +5581,6 @@
     $("weaponName").textContent = (currentWeapon === 0 ? "🍿 "
       : curWeapon().id === "laser" ? "🔆 "
       : curWeapon().id === "plasma" ? "🟣 "
-      : curWeapon().id === "blackhole" ? "🕳️ "
       : curWeapon().id === "sun" ? "☀️ " : "") + curWeapon().name;
     $("fireBtn").textContent = currentWeapon === 0 ? "זרוק 🍿" : "ירי";
     ammoVal.innerHTML = curWeapon().infinite ? "∞" : ammo + "<small> / ∞</small>";
@@ -5864,7 +5824,6 @@
     removeBoaz();
     clearMagmaTrail();
     clearAcidPools();
-    clearBlackHoles();
     enemies.forEach(function (e) { scene.remove(e.mesh); });
     enemies = [];
     projectiles.forEach(function (p) { scene.remove(p.mesh); });
@@ -6131,142 +6090,6 @@
     spawnBurst(_muzzleWorld.clone(), 0xec4899, 10, 2.4, 0.45, 1, 0.3);
     spawnBurst(_muzzleWorld.clone(), 0xa855f7, 8, 2, 0.4, 1, 0.3);
   }
-  /* 🕳️ תותח חור שחור: fires a mini black hole; where it lands it
-     opens a vortex for a few seconds that sucks every monster
-     around it into one point and crushes them there. */
-  var blackHoles = [];
-  function launchBlackHole(dir, w) {
-    var grp = new THREE.Group();
-    grp.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 16),
-      new THREE.MeshBasicMaterial({ color: 0x000000, fog: false })));
-    var ringMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true,
-      opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-    ringMat.toneMapped = false;
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.055, 10, 32), ringMat);
-    ring.rotation.x = Math.PI / 2.4;
-    grp.add(ring);
-    var ring2Mat = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true,
-      opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-    ring2Mat.toneMapped = false;
-    var ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.04, 10, 28), ring2Mat);
-    ring2.rotation.x = Math.PI / 1.8;
-    ring2.rotation.y = 0.5;
-    grp.add(ring2);
-    var glow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: softSprite(), color: 0xa855f7, transparent: true, opacity: 0.85,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    glow.scale.set(1.5, 1.5, 1);
-    grp.add(glow);
-    grp.add(new THREE.PointLight(0xa855f7, 16, 8, 1.8));
-    grp.position.copy(camera.position).addScaledVector(dir, 0.85);
-    grp.position.y -= 0.08;
-    scene.add(grp);
-    playerProjectiles.push({
-      mesh: grp, vel: dir.clone().multiplyScalar(16), life: 2.6, w: w, kind: "blackhole",
-      spinX: rand(5, 8), spinZ: rand(5, 8)
-    });
-    spawnBurst(_muzzleWorld.clone(), 0xa855f7, 12, 2.2, 0.5, 0.5, 0.2);
-    spawnBurst(_muzzleWorld.clone(), 0xf97316, 8, 1.8, 0.45, 0.5, 0.2);
-  }
-  function spawnBlackHole(pos, w) {
-    var grp = new THREE.Group();
-    grp.position.copy(pos);
-    grp.position.y = clamp(pos.y, 0.9, 3.2);
-    var core = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 18),
-      new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
-    grp.add(core);
-    function accRing(radius, tube, color, rx, ry) {
-      var m = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.95,
-        blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-      m.toneMapped = false;
-      var r = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 10, 44), m);
-      r.rotation.set(rx, ry, 0);
-      grp.add(r);
-      return r;
-    }
-    var rings = [
-      accRing(0.95, 0.1, 0xf97316, Math.PI / 2.3, 0.2),
-      accRing(0.78, 0.07, 0xfbbf24, Math.PI / 1.85, -0.4),
-      accRing(1.15, 0.05, 0xa855f7, Math.PI / 2.6, 0.7)
-    ];
-    var glow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: softSprite(), color: 0xa855f7, transparent: true, opacity: 0.8,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    glow.scale.set(3.6, 3.6, 1);
-    grp.add(glow);
-    grp.add(new THREE.PointLight(0xa855f7, 30, 11, 1.8));
-    scene.add(grp);
-    blackHoles.push({ mesh: grp, core: core, rings: rings, glow: glow,
-      pos: grp.position.clone(), life: 2.8, maxLife: 2.8, tick: 0.25, w: w });
-    sfx.boom(false);
-    spawnBurst(grp.position, 0xa855f7, 34, 3.4, 0.7, 0.5, 0.2);
-    spawnBurst(grp.position, 0xf97316, 24, 2.8, 0.65, 0.5, 0.2);
-    addFloater(grp.position.clone().add(new THREE.Vector3(0, 1, 0)), "🕳️ חור שחור!", "#c084fc");
-  }
-  function updateBlackHoles(dt) {
-    for (var i = blackHoles.length - 1; i >= 0; i--) {
-      var bh = blackHoles[i];
-      bh.life -= dt;
-      var f = clamp(bh.life / bh.maxLife, 0, 1);
-      var grow = Math.min(1, (bh.maxLife - bh.life) * 4) * (0.35 + 0.65 * f);
-      bh.mesh.scale.setScalar(Math.max(0.05, grow) * (1 + Math.sin(time * 9) * 0.05));
-      bh.rings[0].rotation.z += dt * 5.5;
-      bh.rings[1].rotation.z -= dt * 7;
-      bh.rings[2].rotation.z += dt * 3.6;
-      bh.glow.material.opacity = 0.8 * f;
-      // streaks of light spiralling in
-      if (Math.random() < 0.85) {
-        var sa = rand(0, Math.PI * 2), sr = rand(1.4, 3.2);
-        spawnBurst(new THREE.Vector3(bh.pos.x + Math.cos(sa) * sr,
-          bh.pos.y + rand(-0.5, 0.5), bh.pos.z + Math.sin(sa) * sr),
-          Math.random() < 0.5 ? 0xa855f7 : 0xf97316, 2, 0.6, 0.42, -0.5, 0);
-      }
-      // 🕳️ suck every monster around into the one point
-      bh.tick -= dt;
-      var snapshot = enemies.slice();
-      snapshot.forEach(function (e) {
-        if (e.dead || e.emerge < 0.55) return;
-        var p = e.mesh.position;
-        var dx = bh.pos.x - p.x, dz = bh.pos.z - p.z;
-        var dist = Math.hypot(dx, dz);
-        if (dist > 7.5) return;
-        var mass = e.isBoss ? 0.22 : (e.type === "magma" || e.type === "brute") ? 0.5 : 1;
-        var pull = (2.2 + 5.2 * (1 - dist / 8.5)) * mass;
-        var step = Math.min(Math.max(0, dist - 0.45), pull * dt);
-        if (dist > 0.01) {
-          p.x += (dx / dist) * step;
-          p.z += (dz / dist) * step;
-          // a little swirl around the point, like a vortex
-          var swirl = Math.min(1.6 * dt * mass, dist * 0.4);
-          p.x += (-dz / dist) * swirl;
-          p.z += (dx / dist) * swirl;
-        }
-        // lift them off the floor into the hole
-        e.airY = Math.min(1.7, e.airY + dt * 2.4 * mass);
-        e.knockY = 0;
-        e.slamming = false;
-        p.y = (isSpace() ? 0 : tierTopAt(p.z)) + e.airY;
-        e.knockX *= Math.max(0, 1 - dt * 4);
-        e.knockZ *= Math.max(0, 1 - dt * 4);
-        // crushed at the centre
-        if (bh.tick <= 0 && dist < 3.4) {
-          damageEnemy(e, bh.w.dmg, enemyCenter(e), false);
-        }
-      });
-      if (bh.tick <= 0) bh.tick = 0.45;
-      if (bh.life <= 0) {
-        spawnBurst(bh.pos, 0xa855f7, 30, 4, 0.7, 1, 0.3);
-        spawnBurst(bh.pos, 0xffffff, 14, 3, 0.5, 1, 0.3);
-        sfx.zap();
-        scene.remove(bh.mesh);
-        blackHoles.splice(i, 1);
-      }
-    }
-  }
-  function clearBlackHoles() {
-    blackHoles.forEach(function (bh) { scene.remove(bh.mesh); });
-    blackHoles = [];
-  }
   function updatePlayerProjectiles(dt) {
     for (var i = playerProjectiles.length - 1; i >= 0; i--) {
       var p = playerProjectiles[i];
@@ -6290,7 +6113,7 @@
         for (var j = 0; j < enemies.length; j++) {
           var e = enemies[j];
           if (e.dead || e.emerge < 0.55) continue;
-          if (pos.distanceTo(enemyCenter(e)) < e.def.radius + (p.kind === "rocket" ? 0.3 : (p.kind === "plasma" || p.kind === "blackhole") ? 0.45 : 0.38)) { hit = true; break; }
+          if (pos.distanceTo(enemyCenter(e)) < e.def.radius + (p.kind === "rocket" ? 0.3 : p.kind === "plasma" ? 0.45 : 0.38)) { hit = true; break; }
         }
       }
       // a trail behind it: loose kernels, rocket smoke, or plasma sparks
@@ -6299,16 +6122,12 @@
           spawnBurst(pos, Math.random() < 0.6 ? 0x9ca3af : 0xfb923c, 2, 0.8, 0.5, 1, 0.3);
         } else if (p.kind === "plasma") {
           spawnBurst(pos, Math.random() < 0.5 ? 0xec4899 : 0xa855f7, 3, 1.1, 0.45, 0.4, 0.2);
-        } else if (p.kind === "blackhole") {
-          spawnBurst(pos, Math.random() < 0.5 ? 0xa855f7 : 0xf97316, 3, 0.9, 0.5, 0.2, 0.1);
         } else {
           spawnBurst(pos, Math.random() < 0.5 ? 0xfde9b8 : 0xf6c453, 1, 0.7, 0.45, 5, 0.2);
         }
       }
       if (hit) {
-        // 🕳️ the black hole doesn't explode — it opens and sucks
-        if (p.kind === "blackhole") spawnBlackHole(pos.clone(), p.w);
-        else explodeSplash(pos.clone(), p.w);
+        explodeSplash(pos.clone(), p.w);
         scene.remove(p.mesh);
         playerProjectiles.splice(i, 1);
       }
@@ -6515,12 +6334,12 @@
       // keep the original warm flash
       var special = w.id === "popcornCannon" || w.id === "freeze" ||
         w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" ||
-        w.id === "laser" || w.id === "plasma" || w.id === "blackhole" || w.id === "sun";
+        w.id === "laser" || w.id === "plasma" || w.id === "sun";
       muzzleFlash.material.color.setHex(special ? w.tracer : 0xffd27a);
       var fs = rand(0.34, 0.5) * (w.id === "shotgun" ? 1.5 : w.id === "ak47" ? 1.2
         : w.id === "popcornCannon" ? 1.7 : w.id === "flamethrower" ? 1.35 : w.id === "rpg" ? 1.9
         : w.id === "plasma" ? 1.6 : w.id === "laser" ? 0.8
-        : w.id === "blackhole" ? 1.8 : w.id === "sun" ? 1.4
+        : w.id === "sun" ? 1.4
         : 1);
       muzzleFlash.scale.set(fs, fs, 1);
       muzzleLight.intensity = w.id === "shotgun" ? 40 : 26;
@@ -6530,8 +6349,8 @@
     muzzle.getWorldPosition(_muzzleWorld);
     var origin = camera.position;
     // the special weapons don't fire pellets like the regular guns
-    if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" || w.id === "plasma" || w.id === "blackhole") {
-      if (w.id === "popcornCannon" || w.id === "rpg" || w.id === "plasma" || w.id === "blackhole") {
+    if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" || w.id === "plasma") {
+      if (w.id === "popcornCannon" || w.id === "rpg" || w.id === "plasma") {
         camera.getWorldDirection(_rayDir);
         _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
         _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
@@ -6539,7 +6358,6 @@
         _rayDir.normalize();
         if (w.id === "rpg") launchRocket(_rayDir.clone(), w);
         else if (w.id === "plasma") launchPlasma(_rayDir.clone(), w);
-        else if (w.id === "blackhole") launchBlackHole(_rayDir.clone(), w);
         else launchPopcorn(_rayDir.clone(), w);
       } else if (w.id === "lightning") {
         shootLightning(w);
@@ -9199,7 +9017,6 @@
     updateBoaz(dt); // 🧑‍🚀 Boaz fights at your side (waves 15–25)
     updateProjectiles(dt);
     updatePlayerProjectiles(dt);
-    updateBlackHoles(dt);
     updatePickups(dt);
   }
 
@@ -9351,8 +9168,8 @@
     } else if (ev.code.indexOf("Digit") === 0) {
       var digit = Number(ev.code.slice(5));
       // cinema: 1–9, then 0 for the tenth weapon;
-      // ship: 1 = laser, 2 = plasma, 3 = black hole, 4 = sun
-      var idx = isSpace() ? (digit === 1 ? 11 : digit === 2 ? 12 : digit === 3 ? 13 : digit === 4 ? 14 : -1)
+      // ship: 1 = laser, 2 = plasma, 3 = sun
+      var idx = isSpace() ? (digit === 1 ? 11 : digit === 2 ? 12 : digit === 3 ? 13 : -1)
         : (digit === 0 ? 9 : digit - 1);
       if (idx >= 0 && idx < WEAPONS.length && state === "playing") {
         ensureAudio();
@@ -9935,8 +9752,7 @@
     // 🚀 קובי בחלל weapons (shown only in the ship)
     { idx: 11, icon: "🔆", price: 0, desc: "קרן לייזר בלי סוף — לא חזקה, אבל אף פעם לא נגמרת ולא צריך לטעון" },
     { idx: 12, icon: "🟣", price: 1200, desc: "כדורי פלזמה ורודים וחזקים שמתפוצצים על המפלצות — אבל מהירות הירי לא גבוהה" },
-    { idx: 13, icon: "🕳️", price: 1800, desc: "יורה חור שחור קטן ששואב את כל המפלצות שמסביב לנקודה אחת ומועך אותן שם!" },
-    { idx: 14, icon: "☀️", price: 1600, desc: "קרן שמש לוהטת ששורפת את המפלצות — הן ממשיכות לבעור גם אחרי הפגיעה!" }
+    { idx: 13, icon: "☀️", price: 1600, desc: "קרן שמש לוהטת ששורפת את המפלצות — הן ממשיכות לבעור גם אחרי הפגיעה!" }
   ];
   var shopCategory = "weapons", shopReturn = null;
   function shopSay(text) {
@@ -10602,7 +10418,6 @@
       : currentWeapon === 0 ? "🍿 זורקים פופקורן על המפלצות!"
       : curWeapon().id === "laser" ? "🔆 רובה לייזר — יורה בלי סוף!"
       : curWeapon().id === "plasma" ? "🟣 רובה פלזמה — חזק, אבל יורה לאט!"
-      : curWeapon().id === "blackhole" ? "🕳️ תותח חור שחור — שואב את המפלצות לנקודה אחת!"
       : curWeapon().id === "sun" ? "☀️ רובה שמש — שורף את המפלצות!"
       : "🔫 " + curWeapon().name + " — בהצלחה!");
   }
