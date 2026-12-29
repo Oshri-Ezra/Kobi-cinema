@@ -4294,127 +4294,297 @@
         armLo.orb.scale.setScalar(1 + Math.cos(time * 8 + e.t * 5) * 0.16);
       };
     } else if (type === "bossDragon") {
-      /* 🐉 wave-20 boss: a huge magma dragon */
-      var dragMat = std(0x33150e, 0.9);
-      var dragDark = std(0x20100c, 0.95);
-      var lavaMat2 = glow(0xff6a00, 2.6);
-      var lavaHot2 = glow(0xffc400, 3);
+      /* 🐉 wave-20 boss: a towering magma dragon standing on two legs,
+         like the reference picture — black-red volcanic rock body with
+         glowing lava cracks, a bright molten core down its chest, big
+         curved horns, huge spread wings with hook claws at the tips,
+         long clawed arms, spikes everywhere and a curled tail. */
+      var dragMat = std(0x2e130c, 0.92);
+      var dragDark = std(0x180b07, 0.95);
+      var dragRed = std(0x571f10, 0.9);
+      var lavaMat2 = glow(0xff5a00, 2.6);
+      var lavaHot2 = glow(0xffc400, 3.2);
+      var coreWhite = glow(0xffedb0, 3.6);
+      var flameMat = glow(0xff7a00, 2.4);
+      flameMat.transparent = true; flameMat.opacity = 0.85;
+      var flameMatY = glow(0xffd23f, 2.8);
+      flameMatY.transparent = true; flameMatY.opacity = 0.9;
       hullMat = dragMat;
-      bodyBaseY = 1.55;
-      body.position.y = bodyBaseY;
-      var chest = part(body, new THREE.SphereGeometry(0.95, 22, 18), dragMat, 0, 0.25, 0.55);
-      chest.scale.set(1.02, 1.05, 1.25); chest.castShadow = true;
-      var bellyD = part(body, new THREE.SphereGeometry(0.8, 20, 16), dragDark, 0, -0.05, -0.75);
-      bellyD.scale.set(0.95, 0.92, 1.5); bellyD.castShadow = true;
-      // lava belly plates + cracks
-      for (var bp2 = 0; bp2 < 5; bp2++) {
-        var plate = part(body, new THREE.SphereGeometry(0.62 - bp2 * 0.05, 16, 12), lavaMat2,
-          0, -0.52, 0.95 - bp2 * 0.62);
-        plate.scale.set(0.95, 0.5, 0.8);
+      bodyBaseY = 0;
+      body.position.y = 0;
+      function rock(parent, r, x, y, z, sx, sy, sz, mat) {
+        var m = part(parent, new THREE.DodecahedronGeometry(r, 0), mat || dragMat, x, y, z);
+        m.scale.set(sx, sy, sz); m.castShadow = true;
+        return m;
       }
-      [[-0.7, 0.6, 1.0, 0.7], [0.72, 0.5, 0.9, -0.6], [-0.55, 0.85, 0.1, -0.8], [0.6, 0.8, -0.3, 0.9]].forEach(function (cr3) {
-        part(body, new THREE.BoxGeometry(0.055, 0.6, 0.055), lavaMat2, cr3[0], cr3[1], cr3[2], 0, 0, cr3[3]);
-      });
-      var coreD = part(body, new THREE.SphereGeometry(0.36, 16, 12), lavaHot2, 0, 0.3, 1.55);
-      coreD.scale.set(1, 1.2, 0.55);
-      // back spikes
-      for (var sp2 = 0; sp2 < 7; sp2++) {
-        part(body, new THREE.ConeGeometry(0.13 - sp2 * 0.01, 0.62 - sp2 * 0.04, 8), dragDark,
-          0, 1.15 - sp2 * 0.13, 1.0 - sp2 * 0.55, -0.5);
+      function spike(parent, len, rad, x, y, z, rx, ry, rz, mat) {
+        return part(parent, new THREE.ConeGeometry(rad, len, 8), mat || dragDark, x, y, z, rx, ry, rz);
       }
-      // tail with a lava tip
-      var tailD = new THREE.Group();
-      tailD.position.set(0, 0.1, -1.85);
-      body.add(tailD);
-      var tpD = new THREE.Vector3(0, 0, 0);
-      for (var ts2 = 0; ts2 < 6; ts2++) {
-        var tSeg2 = part(tailD, new THREE.SphereGeometry(0.52 - ts2 * 0.07, 14, 12),
-          ts2 % 2 ? dragDark : dragMat, tpD.x, tpD.y, tpD.z);
-        tSeg2.scale.set(0.92, 0.85, 1.25); tSeg2.castShadow = true;
-        part(tailD, new THREE.ConeGeometry(0.09, 0.4, 7), dragDark, tpD.x, tpD.y + 0.45 - ts2 * 0.05, tpD.z, -0.5);
-        tpD = tpD.clone().add(new THREE.Vector3(0, 0.1 + ts2 * 0.05, -0.55));
+      function crack(parent, len, x, y, z, rz, rx) {
+        return part(parent, new THREE.BoxGeometry(0.045, len, 0.045), lavaMat2, x, y, z, rx || 0, 0, rz || 0);
       }
-      part(tailD, new THREE.ConeGeometry(0.16, 0.7, 8), lavaHot2, tpD.x, tpD.y + 0.25, tpD.z + 0.2, -2.2);
-      // four clawed legs
-      var legsD = [];
-      [[-1, 0.95], [1, 0.95], [-1, -1.25], [1, -1.25]].forEach(function (lp2) {
-        var legD = new THREE.Group();
-        legD.position.set(lp2[0] * 0.78, -0.35, lp2[1]);
-        part(legD, new THREE.CylinderGeometry(0.3, 0.22, 0.85, 12), dragMat, lp2[0] * 0.14, -0.4, 0, 0, 0, lp2[0] * 0.18).castShadow = true;
-        part(legD, new THREE.CylinderGeometry(0.2, 0.16, 0.75, 12), dragDark, lp2[0] * 0.26, -1.05, 0.04);
-        var footD = part(legD, new THREE.BoxGeometry(0.5, 0.22, 0.78), dragDark, lp2[0] * 0.28, -1.48, 0.18);
-        footD.castShadow = true;
-        for (var fg3 = -1; fg3 <= 1; fg3++) {
-          part(legD, new THREE.ConeGeometry(0.06, 0.34, 7), lavaMat2,
-            lp2[0] * 0.28 + fg3 * 0.16, -1.5, 0.66, Math.PI / 2.2, 0, fg3 * 0.25);
+      /* a tapered bone/segment stretched between two points */
+      function limb(parent, ax, ay, az, bx, by, bz, r1, r2, mat) {
+        var a = new THREE.Vector3(ax, ay, az), b = new THREE.Vector3(bx, by, bz);
+        var dir = b.clone().sub(a), len = dir.length();
+        var m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, len, 9), mat || dragMat);
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        m.castShadow = true;
+        parent.add(m);
+        return m;
+      }
+      var flames = [];
+      function flame(parent, x, y, z, s, rz) {
+        var f = part(parent, new THREE.ConeGeometry(0.13 * s, 0.55 * s, 7),
+          flames.length % 2 ? flameMatY : flameMat, x, y, z, -0.35, 0, rz || 0);
+        f.userData.s = s;
+        flames.push(f);
+        return f;
+      }
+
+      /* ---- two massive digitigrade legs with clawed feet ---- */
+      function makeDragonLeg(side) {
+        var hip = new THREE.Group();
+        hip.position.set(side * 0.44, 1.62, 0);
+        rock(hip, 0.36, side * 0.07, -0.36, 0.03, 0.92, 1.45, 1.02);
+        rock(hip, 0.27, side * 0.16, -0.52, 0.22, 0.8, 1.1, 0.8, dragRed);
+        spike(hip, 0.42, 0.09, side * 0.1, -0.78, 0.3, 1.15, 0, 0, dragDark);
+        rock(hip, 0.24, side * 0.11, -1.04, -0.05, 0.82, 1.5, 0.88, dragDark);
+        crack(hip, 0.5, side * 0.3, -0.42, 0.3, side * 0.45);
+        crack(hip, 0.42, side * 0.26, -1.05, 0.14, side * -0.35);
+        spike(hip, 0.36, 0.08, side * 0.12, -1.02, -0.3, -1.0, 0, 0, dragRed);
+        var foot = part(hip, new THREE.BoxGeometry(0.48, 0.2, 0.88), dragDark, side * 0.13, -1.52, 0.2);
+        foot.castShadow = true;
+        for (var toe = -1; toe <= 1; toe++) {
+          spike(hip, 0.42, 0.07, side * 0.13 + toe * 0.17, -1.55, 0.72, 1.85, 0, toe * -0.28, boneMat);
         }
-        body.add(legD);
-        legsD.push({ g: legD, side: lp2[0], front: lp2[1] > 0 });
+        spike(hip, 0.3, 0.06, side * 0.13, -1.48, -0.32, -1.9, 0, 0, boneMat);
+        body.add(hip);
+        return hip;
+      }
+      legL = makeDragonLeg(-1); legR = makeDragonLeg(1);
+
+      /* ---- torso: layered volcanic rock plates ---- */
+      rock(body, 0.56, 0, 1.8, -0.02, 1.18, 0.82, 0.92);
+      rock(body, 0.5, 0, 2.28, 0.02, 0.98, 1.08, 0.88, dragRed);
+      var chest = rock(body, 0.74, 0, 2.98, 0, 1.28, 1.06, 0.94);
+      rock(body, 0.44, -0.44, 3.1, 0.4, 1.0, 0.95, 0.55, dragRed);
+      rock(body, 0.44, 0.44, 3.1, 0.4, 1.0, 0.95, 0.55, dragRed);
+      rock(body, 0.34, -0.36, 2.42, 0.38, 0.95, 0.8, 0.5);
+      rock(body, 0.34, 0.36, 2.42, 0.38, 0.95, 0.8, 0.5);
+      /* the bright molten core running down the chest, like the picture */
+      var coreD = part(body, new THREE.SphereGeometry(0.3, 18, 14), lavaHot2, 0, 3.02, 0.58);
+      coreD.scale.set(0.72, 1.25, 0.5);
+      var coreIn = part(body, new THREE.SphereGeometry(0.19, 16, 12), coreWhite, 0, 3.02, 0.68);
+      coreIn.scale.set(0.62, 1.5, 0.45);
+      [[2.55, 0.52], [2.22, 0.46], [1.95, 0.38]].forEach(function (seg, i) {
+        var s = part(body, new THREE.SphereGeometry(0.17 - i * 0.03, 14, 10), lavaHot2, 0, seg[0], seg[1]);
+        s.scale.set(0.6, 1.35, 0.45);
+        var w = part(body, new THREE.SphereGeometry(0.1 - i * 0.02, 12, 9), coreWhite, 0, seg[0], seg[1] + 0.07);
+        w.scale.set(0.55, 1.5, 0.4);
       });
-      legL = legsD[0].g; legR = legsD[1].g;
-      armL = legsD[2].g; armR = legsD[3].g;
-      // huge wings with glowing membranes
+      /* lava cracks radiating from the core */
+      [[-0.55, 3.3, 0.55, 0.85], [0.58, 3.28, 0.55, -0.8], [-0.72, 2.85, 0.42, 1.25],
+       [0.74, 2.82, 0.42, -1.2], [-0.42, 2.35, 0.52, 0.6], [0.45, 2.32, 0.52, -0.65],
+       [-0.3, 3.5, 0.42, 0.35], [0.32, 3.52, 0.42, -0.4]].forEach(function (cr) {
+        crack(body, 0.55, cr[0], cr[1], cr[2], cr[3]);
+      });
+      /* spine spikes + side spikes */
+      for (var sp2 = 0; sp2 < 7; sp2++) {
+        spike(body, 0.62 - sp2 * 0.045, 0.12 - sp2 * 0.008, 0, 3.62 - sp2 * 0.3, -0.52 - sp2 * 0.02, -0.6, 0, 0, sp2 % 2 ? dragRed : dragDark);
+      }
+      [-1, 1].forEach(function (side) {
+        spike(body, 0.44, 0.09, side * 0.82, 2.62, -0.18, -0.4, 0, side * -0.9, dragDark);
+        spike(body, 0.36, 0.08, side * 0.68, 2.08, -0.12, -0.3, 0, side * -1.0, dragRed);
+        flame(body, side * 0.72, 3.55, -0.3, 1.15, side * -0.5);
+        flame(body, side * 0.45, 3.72, -0.42, 1.35, side * -0.25);
+      });
+      flame(body, 0, 3.85, -0.48, 1.6, 0);
+
+      /* ---- curled tail with a glowing spade tip ---- */
+      var tailD = new THREE.Group();
+      tailD.position.set(0, 1.78, -0.48);
+      body.add(tailD);
+      var tailPts = [[0, 0, -0.3], [0.08, -0.2, -0.88], [0.32, -0.44, -1.38],
+        [0.66, -0.62, -1.78], [1.04, -0.7, -2.02], [1.42, -0.62, -2.12], [1.72, -0.4, -2.06]];
+      tailPts.forEach(function (p, i) {
+        var seg = rock(tailD, 0.36 - i * 0.035, p[0], p[1], p[2], 0.95, 0.88, 1.3, i % 2 ? dragDark : dragMat);
+        spike(tailD, 0.4 - i * 0.03, 0.08, p[0], p[1] + 0.34 - i * 0.03, p[2], -0.55, 0, 0, dragRed);
+        if (i % 2 === 0) crack(tailD, 0.34, p[0] + 0.2, p[1] + 0.05, p[2] + 0.18, 0.7);
+      });
+      var spade = spike(tailD, 0.72, 0.2, 1.92, -0.08, -1.98, -0.5, 0, -0.55, lavaHot2);
+      spade.scale.set(1, 1, 0.45);
+      spike(tailD, 0.42, 0.09, 1.8, -0.28, -2.2, -1.2, 0, -0.4, dragDark);
+
+      /* ---- long clawed arms under huge spiked shoulder pads ---- */
+      function makeDragonArm(side) {
+        var shoulder = new THREE.Group();
+        shoulder.position.set(side * 1.0, 3.3, 0.02);
+        rock(shoulder, 0.47, side * 0.06, 0.1, 0, 1.08, 0.92, 1.02, dragRed);
+        spike(shoulder, 0.58, 0.11, side * 0.22, 0.55, -0.05, -0.25, 0, side * -0.45, dragDark);
+        spike(shoulder, 0.44, 0.09, side * 0.48, 0.34, 0.1, 0, 0, side * -1.0, dragDark);
+        spike(shoulder, 0.4, 0.08, side * -0.05, 0.52, 0.28, 0.5, 0, side * 0.3, dragRed);
+        crack(shoulder, 0.42, side * 0.34, 0.16, 0.36, side * 0.7);
+        limb(shoulder, side * 0.1, -0.1, 0.02, side * 0.46, -0.78, 0.1, 0.25, 0.18);
+        rock(shoulder, 0.28, side * 0.3, -0.45, 0.06, 0.85, 1.3, 0.9);
+        spike(shoulder, 0.4, 0.08, side * 0.5, -0.82, -0.14, -1.15, 0, side * -0.3, dragDark);
+        limb(shoulder, side * 0.46, -0.78, 0.1, side * 0.6, -1.5, 0.26, 0.18, 0.13, dragDark);
+        rock(shoulder, 0.21, side * 0.54, -1.16, 0.18, 0.8, 1.35, 0.85, dragRed);
+        crack(shoulder, 0.46, side * 0.68, -1.14, 0.32, side * 0.3);
+        rock(shoulder, 0.21, side * 0.62, -1.64, 0.3, 0.95, 1.1, 1.05);
+        for (var fg = 0; fg < 4; fg++) {
+          spike(shoulder, 0.52, 0.055, side * 0.62 + (fg - 1.5) * 0.13, -1.94, 0.42,
+            2.55, 0, (fg - 1.5) * -0.34 + side * 0.12, boneMat);
+        }
+        spike(shoulder, 0.4, 0.05, side * 0.4, -1.78, 0.34, 2.3, 0, side * 0.75, boneMat);
+        body.add(shoulder);
+        return shoulder;
+      }
+      armL = makeDragonArm(-1); armR = makeDragonArm(1);
+
+      /* ---- huge spread wings, hook claws at the tips ---- */
       var wingsD = [];
+      var wingMat = new THREE.MeshStandardMaterial({ color: 0x300f08, emissive: 0xa63a00,
+        emissiveIntensity: 0.42, roughness: 0.9, side: THREE.DoubleSide });
       [-1, 1].forEach(function (side) {
         var wing = new THREE.Group();
-        wing.position.set(side * 0.55, 0.95, 0.15);
-        var membrane = part(wing, new THREE.CircleGeometry(1.9, 3),
-          new THREE.MeshStandardMaterial({ color: 0x7c2d12, emissive: 0xea580c,
-            emissiveIntensity: 0.55, roughness: 0.9, side: THREE.DoubleSide }),
-          side * 1.55, 0.75, -0.55, 0, side * 0.45, side * 2.3);
-        membrane.scale.set(1.35, 0.95, 1);
-        part(wing, new THREE.CylinderGeometry(0.09, 0.05, 2.7, 9), dragDark,
-          side * 1.25, 0.85, -0.25, 0, 0, side * -1.02);
-        part(wing, new THREE.ConeGeometry(0.09, 0.55, 8), lavaMat2, side * 0.35, 0.75, 0.05, 0, 0, side * -0.5);
+        wing.position.set(side * 0.52, 3.38, -0.4);
+        var S = [0, 0, 0], E = [side * 1.55, 1.5, -0.28], W = [side * 2.95, 1.95, -0.58],
+            T = [side * 3.9, 1.35, -0.85];
+        var fingers = [[side * 3.4, 0.05, -0.88], [side * 2.6, -0.8, -0.78],
+          [side * 1.65, -1.3, -0.62], [side * 0.78, -1.38, -0.46]];
+        /* scalloped membrane: triangle fan with pulled-in edges */
+        var center = [side * 1.4, 0.12, -0.58];
+        var rim = [S, E, W, T];
+        var prev = T;
+        fingers.forEach(function (f) {
+          rim.push([prev[0] + (f[0] - prev[0]) * 0.5 + (center[0] - prev[0]) * 0.22,
+            prev[1] + (f[1] - prev[1]) * 0.5 + (center[1] - prev[1]) * 0.22,
+            prev[2] + (f[2] - prev[2]) * 0.5]);
+          rim.push(f);
+          prev = f;
+        });
+        var posArr = [];
+        for (var ri = 0; ri < rim.length; ri++) {
+          var p1 = rim[ri], p2 = rim[(ri + 1) % rim.length];
+          posArr.push(center[0], center[1], center[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
+        }
+        var memGeo = new THREE.BufferGeometry();
+        memGeo.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
+        memGeo.computeVertexNormals();
+        var membrane = new THREE.Mesh(memGeo, wingMat);
+        wing.add(membrane);
+        /* wing bones + glowing veins */
+        limb(wing, S[0], S[1], S[2], E[0], E[1], E[2], 0.14, 0.1, dragDark);
+        limb(wing, E[0], E[1], E[2], W[0], W[1], W[2], 0.1, 0.07, dragDark);
+        limb(wing, W[0], W[1], W[2], T[0], T[1], T[2], 0.07, 0.04, dragDark);
+        fingers.forEach(function (f, fi) {
+          var from = fi < 3 ? W : E;
+          limb(wing, from[0], from[1], from[2], f[0], f[1], f[2], 0.04, 0.018, dragDark);
+          limb(wing, from[0], from[1], from[2] + 0.035, f[0], f[1], f[2] + 0.035, 0.016, 0.008, lavaMat2);
+          spike(wing, 0.3, 0.045, f[0], f[1] - 0.1, f[2], 2.7, 0, side * 0.3, boneMat);
+        });
+        rock(wing, 0.24, E[0], E[1], E[2], 1, 0.9, 0.9, dragRed);
+        /* the big hook claw at the wingtip, like the picture */
+        spike(wing, 0.78, 0.11, T[0] + side * 0.14, T[1] + 0.18, T[2], 0.5, 0, side * -2.25, boneMat);
+        spike(wing, 0.52, 0.08, W[0] + side * 0.1, W[1] + 0.22, W[2], 0.35, 0, side * -1.9, boneMat);
+        spike(wing, 0.46, 0.08, E[0] + side * 0.08, E[1] + 0.3, E[2], -0.2, 0, side * -0.7, dragDark);
+        crack(wing, 0.5, side * 0.85, 0.85, -0.05, side * -0.95);
         body.add(wing);
         wingsD.push(wing);
       });
-      // long neck + head
-      var neck = part(body, new THREE.CylinderGeometry(0.42, 0.58, 1.5, 14), dragMat, 0, 1.15, 1.55, 0.62);
+
+      /* ---- neck + head with big curved horns ---- */
+      var neck = part(body, new THREE.CylinderGeometry(0.34, 0.5, 0.72, 12), dragMat, 0, 3.66, 0.1, 0.28);
       neck.castShadow = true;
-      head.position.set(0, 2.05, 2.25);
+      crack(body, 0.4, 0, 3.62, 0.46, 0.1);
+      head.position.set(0, 3.98, 0.22);
       body.add(head);
-      var skullD = part(head, new THREE.SphereGeometry(0.55, 20, 16), dragMat, 0, 0.1, 0);
-      skullD.scale.set(0.92, 0.95, 1.15); skullD.castShadow = true;
-      var snoutD = part(head, new THREE.BoxGeometry(0.62, 0.42, 0.95), dragDark, 0, -0.05, 0.62);
-      snoutD.castShadow = true;
-      var jawD = part(head, new THREE.BoxGeometry(0.52, 0.18, 0.9), dragMat, 0, -0.34, 0.55, 0.18);
-      var mouthD = part(head, new THREE.SphereGeometry(0.3, 14, 10), lavaHot2, 0, -0.18, 0.72);
-      mouthD.scale.set(1.05, 0.5, 1.1);
-      for (var tw3 = 0; tw3 < 8; tw3++) {
-        var tx5 = -0.24 + (tw3 % 4) * 0.16;
-        var tz5 = tw3 < 4 ? 1.02 : 0.55;
-        part(head, new THREE.ConeGeometry(0.04, 0.26, 7), boneMat, tx5, -0.32, tz5, Math.PI);
-        part(head, new THREE.ConeGeometry(0.035, 0.2, 7), boneMat, tx5, -0.3, tz5 - 0.12, 0);
+      var skullD = rock(head, 0.43, 0, 0.06, 0, 0.94, 1.0, 1.08);
+      part(head, new THREE.BoxGeometry(0.64, 0.15, 0.26), dragRed, 0, 0.26, 0.3, 0.38);
+      var snoutD = rock(head, 0.3, 0, -0.1, 0.4, 0.98, 0.74, 1.3, dragDark);
+      spike(head, 0.34, 0.07, 0, 0.14, 0.66, 0.55, 0, 0, boneMat);
+      var mouthD = part(head, new THREE.SphereGeometry(0.26, 14, 10), lavaHot2, 0, -0.24, 0.44);
+      mouthD.scale.set(1.05, 0.5, 1.25);
+      var jawD = new THREE.Group();
+      jawD.position.set(0, -0.3, 0.08);
+      head.add(jawD);
+      part(jawD, new THREE.BoxGeometry(0.46, 0.14, 0.72), dragMat, 0, -0.04, 0.28);
+      for (var tw3 = 0; tw3 < 5; tw3++) {
+        var tx5 = -0.17 + tw3 * 0.085;
+        spike(head, tw3 === 0 || tw3 === 4 ? 0.3 : 0.19, 0.038, tx5, -0.3, 0.68, Math.PI, 0, 0, boneMat);
+        spike(jawD, 0.16, 0.03, tx5, 0.06, 0.58, 0, 0, 0, boneMat);
       }
-      [-0.3, 0.3].forEach(function (ex) {
-        var eye = part(head, new THREE.SphereGeometry(0.1, 12, 10), eyeMat, ex, 0.32, 0.42);
-        eye.scale.set(1, 1.3, 0.65);
-        part(head, new THREE.BoxGeometry(0.34, 0.1, 0.2), dragDark, ex, 0.52, 0.4, 0.3, 0, ex * -0.5);
-        // swept-back horns + cheek spikes
-        part(head, new THREE.ConeGeometry(0.11, 0.95, 9), boneMat, ex * 1.35, 0.62, -0.35, -1.05, 0, ex * -0.45);
-        part(head, new THREE.ConeGeometry(0.07, 0.5, 8), dragDark, ex * 1.8, 0.05, -0.15, -0.7, 0, ex * -1.1);
-        part(head, new THREE.SphereGeometry(0.07, 9, 7), lavaMat2, ex * 0.55, 0.12, 1.05);
+      spike(head, 0.3, 0.05, -0.14, -0.52, 0.3, 2.7, 0, 0.35, dragDark);
+      spike(head, 0.34, 0.055, 0, -0.56, 0.24, 2.85, 0, 0, dragRed);
+      spike(head, 0.3, 0.05, 0.14, -0.52, 0.3, 2.7, 0, -0.35, dragDark);
+      [-1, 1].forEach(function (side) {
+        var eye = part(head, new THREE.SphereGeometry(0.08, 12, 10), eyeMat, side * 0.2, 0.12, 0.38);
+        eye.scale.set(1, 1.35, 0.6);
+        part(head, new THREE.SphereGeometry(0.04, 9, 7), lavaMat2, side * 0.12, -0.04, 0.74);
+        crack(head, 0.3, side * 0.34, -0.05, 0.28, side * 0.55);
+        /* big crescent horn sweeping up and curling forward */
+        limb(head, side * 0.3, 0.34, -0.06, side * 0.54, 0.8, -0.3, 0.12, 0.085, dragDark);
+        limb(head, side * 0.54, 0.8, -0.3, side * 0.62, 1.16, -0.2, 0.085, 0.052, dragDark);
+        limb(head, side * 0.62, 1.16, -0.2, side * 0.52, 1.42, 0.06, 0.052, 0.012, boneMat);
+        /* smaller horn behind it + cheek spikes */
+        limb(head, side * 0.36, 0.26, -0.26, side * 0.58, 0.6, -0.48, 0.08, 0.05, dragRed);
+        limb(head, side * 0.58, 0.6, -0.48, side * 0.6, 0.92, -0.42, 0.05, 0.014, dragDark);
+        spike(head, 0.52, 0.08, side * 0.48, -0.08, -0.18, -0.75, 0, side * -1.15, dragDark);
+        spike(head, 0.38, 0.06, side * 0.44, -0.3, 0.05, -0.4, 0, side * -1.35, dragRed);
+        flame(head, side * 0.34, 0.42, -0.34, 0.95, side * -0.55);
       });
+      spike(head, 0.44, 0.08, 0, 0.58, -0.18, -0.55, 0, 0, dragRed);
+      spike(head, 0.36, 0.07, -0.16, 0.52, -0.24, -0.6, 0, 0.3, dragDark);
+      spike(head, 0.36, 0.07, 0.16, 0.52, -0.24, -0.6, 0, -0.3, dragDark);
+
+      /* ---- embers drifting up around it, like the picture ---- */
+      var embers = [];
+      for (var em = 0; em < 26; em++) {
+        var ember = part(grp, new THREE.SphereGeometry(0.025 + (em % 4) * 0.012, 7, 6),
+          em % 3 ? lavaMat2 : lavaHot2, 0, 0, 0);
+        embers.push({ m: ember, ang: em * 2.4, rad: 1.1 + (em % 5) * 0.42,
+          y: 0.3 + (em % 9) * 0.52, spd: 0.35 + (em % 4) * 0.14 });
+      }
+
       animate = function (e, dt, moving, lungeAmt) {
         var swing = Math.sin(e.walkPhase);
-        legsD.forEach(function (lg) {
-          var ph = (lg.front ? 0 : Math.PI) + (lg.side > 0 ? Math.PI : 0);
-          lg.g.rotation.x = Math.sin(e.walkPhase + ph) * (moving ? 0.5 : 0.05);
-        });
-        var flap = Math.sin(e.t * (moving ? 3.4 : 2.2)) * 0.34;
-        wingsD[0].rotation.z = 0.28 + flap;
-        wingsD[1].rotation.z = -0.28 - flap;
-        body.position.y = bodyBaseY + Math.abs(Math.sin(e.walkPhase)) * (moving ? 0.09 : 0.035);
-        body.rotation.x = 0.04 + lungeAmt * 0.24;
+        legL.rotation.x = -swing * (moving ? 0.55 : 0.04);
+        legR.rotation.x = swing * (moving ? 0.55 : 0.04);
+        armL.rotation.x = swing * (moving ? 0.42 : 0.08) - 0.14 - lungeAmt * 1.2;
+        armR.rotation.x = -swing * (moving ? 0.42 : 0.08) - 0.14 - lungeAmt * 1.2;
+        armL.rotation.z = -(0.16 + lungeAmt * 0.32);
+        armR.rotation.z = 0.16 + lungeAmt * 0.32;
+        var flap = 0.1 + Math.sin(e.t * (moving ? 2.7 : 1.8)) * 0.17 + lungeAmt * 0.3;
+        wingsD[0].rotation.z = -flap;
+        wingsD[1].rotation.z = flap;
+        wingsD[0].rotation.y = Math.sin(e.t * 1.8) * 0.05;
+        wingsD[1].rotation.y = -Math.sin(e.t * 1.8) * 0.05;
+        body.position.y = Math.abs(Math.sin(e.walkPhase)) * (moving ? 0.07 : 0.03);
+        body.rotation.x = 0.05 + lungeAmt * 0.22;
         body.rotation.z = swing * 0.03;
-        head.rotation.x = 0.12 + lungeAmt * 0.5 + Math.sin(e.t * 1.9) * 0.06;
-        head.rotation.y = Math.sin(e.t * 1.4) * 0.16;
-        jawD.rotation.x = 0.18 + lungeAmt * 0.55;
-        tailD.rotation.y = Math.sin(e.t * 2.3) * 0.22;
-        tailD.rotation.x = Math.sin(e.t * 1.8) * 0.08;
+        head.rotation.x = 0.1 + lungeAmt * 0.45 + Math.sin(e.t * 1.9) * 0.05;
+        head.rotation.y = Math.sin(e.t * 1.35) * 0.15;
+        jawD.rotation.x = lungeAmt * 0.62;
+        tailD.rotation.y = Math.sin(e.t * 1.9) * 0.18;
+        tailD.rotation.x = Math.sin(e.t * 1.5) * 0.05;
         lavaMat2.emissiveIntensity = 2.5 + Math.sin(time * 5 + e.t * 3) * 0.7;
-        coreD.material.emissiveIntensity = 3 + Math.sin(time * 6 + e.t * 4) * 0.8;
+        lavaHot2.emissiveIntensity = 3.1 + Math.sin(time * 6.4 + e.t * 4) * 0.8;
+        coreWhite.emissiveIntensity = 3.5 + Math.sin(time * 7.2 + e.t * 5) * 0.7;
+        var pulse = 1 + Math.sin(time * 4.6 + e.t * 3) * 0.08;
+        coreD.scale.set(0.72 * pulse, 1.25 * pulse, 0.5);
+        coreIn.scale.set(0.62 * pulse, 1.5 * pulse, 0.45);
+        flames.forEach(function (f, fi) {
+          var fl = f.userData.s * (1 + Math.sin(time * 11 + fi * 1.7 + e.t * 6) * 0.22);
+          f.scale.set(1, fl / f.userData.s, 1);
+        });
+        embers.forEach(function (eb) {
+          eb.y += dt * eb.spd;
+          if (eb.y > 5.1) eb.y = 0.25;
+          eb.ang += dt * 0.55;
+          eb.m.position.set(Math.cos(eb.ang) * eb.rad, eb.y, Math.sin(eb.ang) * eb.rad);
+        });
       };
       grp.userData.wings = wingsD;
     }
