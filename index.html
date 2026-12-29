@@ -1118,7 +1118,8 @@
    the session, the account and its progress always stay saved on
    this device. The first user
    registered on the device is the creator 👑 and gets a creator
-   panel to give money to any user. Progress saved before accounts
+   panel to give money to any user — except the user "קובי", who
+   never gets the admin panel. Progress saved before accounts
    existed goes to that first user, so nothing is lost. */
 (function () {
   "use strict";
@@ -1221,10 +1222,16 @@
      upper/lower case: if "king" exists, "King" cannot register.
      The password is typed twice at registration and stored only as
      a salted hash. The first user registered on this device is the
-     creator 👑. Logging out only clears "current" (who is logged
+     creator 👑, except "קובי", who never gets the admin panel.
+     Logging out only clears "current" (who is logged
      in): the user record itself is never deleted, so the same user
      can always log back in with the same password and progress. */
   var USERS_KEY = "kobi-cinema-users-v2";
+  // 🚫 The user "קובי" (also spelled "kobi") never gets the admin
+  // (creator) panel — not when registering first on the device, and
+  // not from an account that was already saved as the creator.
+  var NO_ADMIN_KEYS = ["קובי", "kobi"];
+  function canBeCreator(u) { return NO_ADMIN_KEYS.indexOf(u.key) === -1; }
   function loadStore() {
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(USERS_KEY) || "null"); } catch (e) { raw = null; }
@@ -1248,13 +1255,19 @@
         }));
       });
     }
-    // 👑 Exactly one creator: the stored one, otherwise the first user.
+    // 👑 At most one creator: the stored one, otherwise the first
+    // user — except "קובי", who never gets the admin panel. If he was
+    // the creator, the panel is simply gone; it is not handed over
+    // to another user on its own.
     var creatorSeen = false;
+    var hadCreator = users.some(function (u) { return u.creator; });
     users.forEach(function (u) {
-      if (u.creator && !creatorSeen) creatorSeen = true;
+      if (u.creator && canBeCreator(u) && !creatorSeen) creatorSeen = true;
       else u.creator = false;
     });
-    if (!creatorSeen && users.length) users[0].creator = true;
+    if (!creatorSeen && !hadCreator && users.length && canBeCreator(users[0])) {
+      users[0].creator = true;
+    }
     function knownKey(k) {
       return typeof k === "string" && users.some(function (x) { return x.key === k; }) ? k : null;
     }
@@ -1483,7 +1496,9 @@
         var isFirst = store.users.length === 0;
         var user = {
           name: name, key: key, salt: salt, hash: hash,
-          creator: isFirst,
+          // First on the device is the creator — unless it's "קובי",
+          // who never gets the admin panel.
+          creator: isFirst && canBeCreator({ key: key }),
           save: (isFirst && legacySave) ? cloneSave(legacySave) : cloneSave(DEFAULTS),
           createdAt: Date.now()
         };
