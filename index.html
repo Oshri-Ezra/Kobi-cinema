@@ -177,6 +177,52 @@
     text-shadow: 0 0 26px rgba(220,38,38,.95), 0 4px 0 rgba(69,10,10,.85); padding: 0 16px;
   }
   #waveBanner.show { animation: banner 1.8s ease forwards; }
+
+  /* ---------- 🧑‍🚀 Boaz dialogue: the rectangle at the bottom ---------- */
+  #dialogueBox {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 16px);
+    width: min(720px, calc(100% - 24px)); z-index: 9;
+    background: rgba(8, 12, 22, .92);
+    border: 2px solid rgba(56, 189, 248, .75); border-radius: 18px;
+    box-shadow: 0 10px 34px rgba(0,0,0,.65), 0 0 22px rgba(56,189,248,.25);
+    padding: 14px 20px 16px; text-align: start;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  #dialogueBox[hidden] { display: none !important; }
+  #dialogueSpeaker {
+    display: inline-block; font-size: 15px; font-weight: 900; color: #082f3a;
+    background: linear-gradient(180deg, #a5f3fc, #38bdf8);
+    border-radius: 99px; padding: 3px 14px; margin-bottom: 8px;
+  }
+  #dialogueText {
+    font-size: clamp(19px, 3.4vw, 25px); font-weight: 800; line-height: 1.45;
+    color: #fff7e8; text-shadow: 0 2px 6px #000; min-height: 1.45em;
+  }
+  #dialogueChoices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 13px; }
+  .dialogue-choice {
+    flex: 1 1 200px; min-height: 54px; padding: 10px 18px; cursor: pointer;
+    font-family: inherit; font-size: 19px; font-weight: 900; color: #fff7e8;
+    background: linear-gradient(180deg, rgba(30,64,175,.9), rgba(30,58,138,.9));
+    border: 2px solid rgba(125,211,252,.8); border-radius: 14px;
+    touch-action: manipulation;
+  }
+  .dialogue-choice:active { transform: scale(.97); }
+  .dialogue-choice[hidden] { display: none !important; }
+  .dialogue-choice.alien {
+    background: linear-gradient(180deg, rgba(153,27,27,.92), rgba(127,29,29,.92));
+    border-color: rgba(248,113,113,.85);
+  }
+  body.dialogue #touchUI, body.dialogue #ammoBox, body.dialogue #bombChip,
+  body.dialogue #powerBtn, body.dialogue #workerBtn, body.dialogue #crosshair {
+    display: none !important;
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    #dialogueBox { bottom: 10px; padding: 9px 16px 11px; width: min(640px, calc(100% - 20px)); }
+    #dialogueText { font-size: 18px; }
+    #dialogueChoices { margin-top: 8px; }
+    .dialogue-choice { min-height: 44px; font-size: 17px; padding: 7px 14px; }
+  }
   @keyframes banner {
     0% { opacity: 0; transform: scale(.82); }
     18% { opacity: 1; transform: scale(1.04); }
@@ -955,6 +1001,15 @@
     <button class="touch-btn" id="bombBtn">פופקורן</button>
     <button class="touch-btn" id="reloadBtn">טעינה</button>
     <button class="touch-btn" id="swapBtn">החלף נשק</button>
+  </div>
+
+  <div id="dialogueBox" hidden role="dialog" aria-live="polite">
+    <div id="dialogueSpeaker">🧑‍🚀 אסטרונאוט מסתורי</div>
+    <div id="dialogueText"></div>
+    <div id="dialogueChoices">
+      <button class="dialogue-choice" id="dialogueChoiceA"></button>
+      <button class="dialogue-choice" id="dialogueChoiceB"></button>
+    </div>
   </div>
 
   <div class="overlay" id="startOverlay">
@@ -2821,7 +2876,25 @@
      into shipGroup; applyWorld() shows one and hides the other. */
   var cinemaGroup = new THREE.Group();
   var shipGroup = new THREE.Group();
-  var shipFx = { alertMats: [], planet: null, doorGlow: null };
+  var shipFx = { alertMats: [], planet: null, doorGlow: null,
+    doorParts: [], doorOpen: 0, doorTarget: 0, doorSlit: null };
+  // 🚪 the hangar doors slide open (wave 15: Boaz comes out) and shut again
+  function setHangarDoor(open) {
+    shipFx.doorOpen = open;
+    shipFx.doorParts.forEach(function (d) {
+      d.group.position.x = d.baseX + d.dir * open * 3.6;
+      d.group.position.y = d.dir === 0 ? -open * 6.6 : 0; // centre slab sinks
+    });
+    if (shipFx.doorSlit) shipFx.doorSlit.visible = open < 0.04;
+  }
+  function updateHangarDoor(dt) {
+    if (shipFx.doorOpen === shipFx.doorTarget) return;
+    var step = dt / 1.5;
+    var next = shipFx.doorTarget > shipFx.doorOpen
+      ? Math.min(shipFx.doorTarget, shipFx.doorOpen + step)
+      : Math.max(shipFx.doorTarget, shipFx.doorOpen - step);
+    setHangarDoor(next);
+  }
   // the hangar hall: side walls x=±13.2, hangar door z=-16, back z=13
   var SHIP = { x: 13.2, zFront: -16, zBack: 13, h: 9 };
   var shipColliders = []; // crates / consoles / shuttle you can't walk through
@@ -2987,17 +3060,37 @@
     var frontWall = new THREE.Mesh(new THREE.PlaneGeometry(SHIP.x * 2, SHIP.h), wallMat);
     frontWall.position.set(0, SHIP.h / 2, SHIP.zFront);
     shipGroup.add(frontWall);
-    // the door itself: segmented grey slabs with a glowing centre slit
+    // the dark opening behind the doors (revealed when they slide open)
+    var doorDark = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 6.4),
+      new THREE.MeshBasicMaterial({ color: 0x02040a, fog: false }));
+    doorDark.position.set(0, 3.2, SHIP.zFront + 0.06);
+    shipGroup.add(doorDark);
+    var doorInnerGlow = box(14.6, 0.18, 0.06, glowMat(0x38bdf8, 1.6),
+      0, 6.32, SHIP.zFront + 0.1);
+    doorInnerGlow.castShadow = false;
+    // the door itself: segmented grey slabs with a glowing centre slit.
+    // Each slab is its own group so the doors can really slide open:
+    // the left slabs go left, the right slabs go right, the middle sinks.
     var doorMat = std(0x767f8c, 0.5, 0.65);
     for (var ds = 0; ds < 5; ds++) {
-      var slab = box(2.9, 6.4, 0.35, ds % 2 ? midMetal : doorMat,
-        -5.8 + ds * 2.9, 3.2, SHIP.zFront + 0.22);
-      slab.castShadow = false;
-      box(2.5, 0.22, 0.1, darkMetal, -5.8 + ds * 2.9, 5.6, SHIP.zFront + 0.44);
-      box(2.5, 0.22, 0.1, darkMetal, -5.8 + ds * 2.9, 1.1, SHIP.zFront + 0.44);
+      var slabX = -5.8 + ds * 2.9;
+      var slabGroup = new THREE.Group();
+      slabGroup.position.set(slabX, 0, SHIP.zFront + 0.22);
+      var slab = new THREE.Mesh(new THREE.BoxGeometry(2.9, 6.4, 0.35),
+        ds % 2 ? midMetal : doorMat);
+      slab.position.set(0, 3.2, 0);
+      slabGroup.add(slab);
+      [5.6, 1.1].forEach(function (trimY) {
+        var trim = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.22, 0.1), darkMetal);
+        trim.position.set(0, trimY, 0.22);
+        slabGroup.add(trim);
+      });
+      shipGroup.add(slabGroup);
+      shipFx.doorParts.push({ group: slabGroup, baseX: slabX,
+        dir: slabX < -0.1 ? -1 : slabX > 0.1 ? 1 : 0 });
     }
     shipFx.doorGlow = glowMat(0xff7847, 2.4);
-    box(0.14, 6.4, 0.1, shipFx.doorGlow, 0, 3.2, SHIP.zFront + 0.45);
+    shipFx.doorSlit = box(0.14, 6.4, 0.1, shipFx.doorGlow, 0, 3.2, SHIP.zFront + 0.45);
     box(15.4, 0.7, 0.6, darkMetal, 0, 6.75, SHIP.zFront + 0.3);
     [-7.9, 7.9].forEach(function (dx) {
       box(0.9, 7.1, 0.7, darkMetal, dx, 3.55, SHIP.zFront + 0.3);
@@ -3830,7 +3923,10 @@
     bossAstro:  { name: "הבוס — אסטרונאוט ענק", hp: 1100, speed: 1.25, radius: 1.05, height: 3.45, score: 5000, color: 0xe8ecf2, belly: 0xb9c1cc, eye: 0xf43f5e, range: 9.5, dmg: 22, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
     bossWorm:   { name: "הבוס — תולעת ירח ענקית", hp: 1600, speed: 1.35, radius: 1.25, height: 3.8, score: 6000, color: 0x9aa3ad, belly: 0xa3e635, eye: 0xf43f5e, range: 2.9, dmg: 30, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.82 },
     bossTitan:  { name: "הבוס — טיטן גלקסיה", hp: 2200, speed: 1.0, radius: 1.7, height: 5.3, score: 8000, color: 0x2e1065, belly: 0xec4899, eye: 0xf472b6, range: 10.5, dmg: 34, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
-    bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 3000, speed: 1.15, radius: 1.65, height: 4.4, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 3.2, dmg: 36, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true }
+    bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 3000, speed: 1.15, radius: 1.65, height: 4.4, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 3.2, dmg: 36, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true },
+    /* 👽 בועז, הבוס האחרון של הירח (גל 25): he helped you from wave 15
+       and was an alien all along — REALLY hard to kill (6500 health) */
+    bossBoaz:   { name: "הבוס האחרון של הירח — בועז החייזר", hp: 6500, speed: 1.35, radius: 1.3, height: 4.7, score: 20000, color: 0x4c1d95, belly: 0xec4899, eye: 0xf43f5e, range: 10.5, dmg: 38, scale: 1.35, boss: true, ranged: true, coins: 1000, achKey: "boss", headFrac: 0.9 }
   };
   function isBossType(t) { return !!(ENEMY_TYPES[t] && ENEMY_TYPES[t].boss); }
   var SPACE_BOSS_CYCLE = ["bossAstro", "bossWorm", "bossTitan", "bossDragon"];
@@ -3856,7 +3952,7 @@
      dragon (20). Every builder returns the same parts shape as
      buildEnemyMesh, plus parts.animate(e, dt, moving, lungeAmt). */
   var SPACE_TYPES = { magma: 1, scorpion: 1, gspider: 1, bubble: 1,
-    bossAstro: 1, bossWorm: 1, bossTitan: 1, bossDragon: 1 };
+    bossAstro: 1, bossWorm: 1, bossTitan: 1, bossDragon: 1, bossBoaz: 1 };
   function buildSpaceEnemyMesh(type) {
     var def = ENEMY_TYPES[type];
     var grp = new THREE.Group(); // origin at the floor
@@ -4208,8 +4304,10 @@
         eyeGlow.material.opacity = 0.6 + Math.sin(time * 5 + e.t * 2) * 0.2 + fuse * 0.4;
         head.rotation.y = Math.sin(e.t * 1.4) * 0.2;
       };
-    } else if (type === "bossAstro") {
-      /* 🧑‍🚀 wave-5 boss: a giant astronaut who throws moon rocks */
+    } else if (type === "bossAstro" || type === "bossBoaz") {
+      /* 🧑‍🚀 wave-5 boss: a giant astronaut who throws moon rocks.
+         The same suit (smaller) is Boaz, who joins you at wave 15 —
+         his alien parts stay hidden inside until wave 25 👽 */
       var suitMat = std(0xe8ecf2, 0.5, 0.15);
       var suitDark = std(0xb9c1cc, 0.6, 0.2);
       var trimMat = std(0xc81e2b, 0.5, 0.2);
@@ -4273,6 +4371,49 @@
       helmet.scale.set(1, 1.05, 1);
       part(head, new THREE.TorusGeometry(0.42, 0.07, 10, 24), std(0xd9a441, 0.3, 0.85), 0, -0.34, 0, Math.PI / 2);
       part(head, new THREE.BoxGeometry(0.16, 0.12, 0.1), glow(0xfde68a, 2.2), 0.48, 0.3, 0.2);
+      /* 👽 the alien inside the suit: horns, a third eye, fangs,
+         shoulder spikes, a glowing chest core and tentacles.
+         Hidden while Boaz is your friend — revealed at wave 25. */
+      var alienGroup = new THREE.Group();
+      var alienMat = std(0x2e1065, 0.6, 0.15);
+      var alienGlow = glow(0xec4899, 2.6);
+      [-1, 1].forEach(function (side) {
+        part(alienGroup, new THREE.ConeGeometry(0.11, 0.72, 9), alienMat,
+          side * 0.4, 3.47, -0.05, -0.25, 0, side * -0.55);
+        part(alienGroup, new THREE.ConeGeometry(0.16, 0.62, 9), alienMat,
+          side * 0.86, 2.78, -0.05, 0, 0, side * -0.4);
+        part(alienGroup, new THREE.SphereGeometry(0.09, 10, 8), alienGlow,
+          side * 0.14, 3.03, 0.34);
+      });
+      part(alienGroup, new THREE.SphereGeometry(0.1, 12, 10), alienGlow, 0, 3.24, 0.32);
+      for (var fang = 0; fang < 5; fang++) {
+        part(alienGroup, new THREE.ConeGeometry(0.035, 0.2, 7), boneMat,
+          -0.14 + fang * 0.07, 2.72, 0.36, Math.PI);
+      }
+      var chestCore = part(alienGroup, new THREE.SphereGeometry(0.2, 16, 12),
+        alienGlow, 0, 2.05, 0.7);
+      chestCore.scale.set(1, 1.3, 0.55);
+      var tentacles = [];
+      [-1, 1].forEach(function (side) {
+        for (var ti = 0; ti < 2; ti++) {
+          var tent = new THREE.Group();
+          tent.position.set(side * 0.62, 2.35 - ti * 0.5, -0.55);
+          var tp2 = new THREE.Vector3(0, 0, 0);
+          for (var ts2 = 0; ts2 < 5; ts2++) {
+            var tseg = part(tent, new THREE.SphereGeometry(0.13 - ts2 * 0.016, 10, 8),
+              alienMat, tp2.x, tp2.y, tp2.z);
+            tseg.scale.set(0.9, 0.9, 1.25);
+            tp2 = tp2.clone().add(new THREE.Vector3(side * 0.16, 0.17 - ti * 0.05, -0.24));
+          }
+          part(tent, new THREE.ConeGeometry(0.07, 0.34, 8), alienGlow,
+            tp2.x, tp2.y + 0.08, tp2.z - 0.08, -2.2, 0, side * 0.4);
+          alienGroup.add(tent);
+          tentacles.push({ g: tent, side: side, idx: ti });
+        }
+      });
+      alienGroup.visible = type === "bossBoaz";
+      body.add(alienGroup);
+      grp.userData.alienGroup = alienGroup;
       animate = function (e, dt, moving, lungeAmt) {
         var swing = Math.sin(e.walkPhase);
         legL.rotation.x = -swing * (moving ? 0.55 : 0.05);
@@ -4287,6 +4428,15 @@
         head.rotation.y = Math.sin(e.t * 1.4) * 0.16;
         handRock.visible = e.fireTimer > 0.35;
         handRock.rotation.y += dt * 0.8;
+        if (alienGroup.visible) {
+          tentacles.forEach(function (tn) {
+            tn.g.rotation.y = Math.sin(e.t * 2.1 + tn.idx * 1.7) * 0.28 * tn.side;
+            tn.g.rotation.x = Math.cos(e.t * 1.8 + tn.idx * 2.2) * 0.16;
+          });
+          alienGlow.emissiveIntensity = 2.4 + Math.sin(time * 6 + e.t * 3) * 0.9;
+          chestCore.scale.setScalar(1 + Math.sin(time * 5 + e.t * 3) * 0.1);
+          chestCore.scale.z = 0.55;
+        }
       };
     } else if (type === "bossWorm") {
       /* 🪱 wave-10 boss: a giant moon worm rearing out of the floor */
@@ -5672,7 +5822,15 @@
       // moon worm (10), galaxy titan (15), magma dragon (20).
       spawnQueue = 0;
       bubbleQueue = 0;
-      if (isSpace()) {
+      if (isSpace() && n === 15) {
+        // 🧑‍🚀 wave 15: the doors open and Boaz the astronaut comes out.
+        // The titan only arrives after you talk to him (see Boaz below).
+        startBoazIntro();
+      } else if (isSpace() && n === 25) {
+        // 👽 wave 25: Boaz reveals he was an alien all along and becomes
+        // the final boss of the moon (see Boaz below).
+        startBoazFinal();
+      } else if (isSpace()) {
         var bossType = spaceBossForWave(n);
         spawnEnemy(bossType);
         showBanner(n <= 20 ? SPACE_BOSS_BANNER[bossType]
@@ -5703,6 +5861,7 @@
     updateHUD();
   }
   function clearEntities() {
+    removeBoaz();
     clearMagmaTrail();
     clearAcidPools();
     clearBlackHoles();
@@ -6323,6 +6482,7 @@
       (e.airY <= 0 && knockSpeed > 6 ? Math.min(1.2, knockSpeed * 0.04) : 0);
   }
   function shoot() {
+    if (boazCutsceneActive()) return;
     var w = curWeapon();
     if (reloading > 0) {
       fireCooldown = Math.max(fireCooldown, 0.05);
@@ -6526,7 +6686,7 @@
       coins += coinReward;
       addFloater(center.clone().add(new THREE.Vector3(0, 1.3, 0)), "+" + coinReward + " 🪙", "#fde047");
       if (e.isBoss) {
-        showWeaponToast("👑 הבוס הובס! +300 ₪");
+        showWeaponToast("👑 הבוס הובס! +" + coinReward + " ₪");
         sfx.fanfare();
       }
     }
@@ -6953,7 +7113,7 @@
   }
   // 👷 Summon one waiting worker into the cinema, right now.
   function summonWorker(type) {
-    if (state !== "playing") return;
+    if (state !== "playing" || boazCutsceneActive()) return;
     var idx = -1;
     for (var i = 0; i < waitingWorkers.length; i++) {
       if (waitingWorkers[i].type === type) { idx = i; break; }
@@ -7172,6 +7332,489 @@
     if (state === "playing") updateWorkerProjectiles(dt);
   }
 
+
+  /* ---------------- 🧑‍🚀 בועז: friend at wave 15, final boss at 25 ----------------
+     Wave 15 in the ship: the hangar doors slide open and an astronaut
+     in a suit and helmet walks out, comes to you and asks in the
+     rectangle at the bottom: "זה… זה….. בן אדם או עוד חייזר?"
+       · "לא, אני חייזר"  -> he pulls out an RPG, blows you up, you die.
+       · "כן, אני בן אדם" -> he is Boaz from בועז בקולנוע; he joins you,
+         helps you fight (and never dies) all the way to wave 25.
+     Wave 25: "אתה באמת חשבת שאני בן אדם…." — "כן?" — and he turns
+     into the final boss of the moon: huge, alien, really hard to kill.
+     He can also send a bubble monster / a magma monster at you, but
+     not too many: at most two alive at once, one every ~14 seconds. */
+  var boaz = null;
+  function boazCutsceneActive() {
+    return !!boaz && boaz.state !== "ally";
+  }
+  var dialogueActions = [null, null];
+  function showDialogue(speaker, text, choices) {
+    firing = false;
+    lockWanted = false; // free the mouse so the choices can be clicked
+    if (document.pointerLockElement) document.exitPointerLock();
+    $("dialogueSpeaker").textContent = speaker;
+    $("dialogueText").textContent = text;
+    dialogueActions = [null, null];
+    ["dialogueChoiceA", "dialogueChoiceB"].forEach(function (id, i) {
+      var btn = $(id);
+      var choice = choices[i];
+      btn.hidden = !choice;
+      if (choice) {
+        btn.textContent = choice.label;
+        btn.className = "dialogue-choice" + (choice.alien ? " alien" : "");
+        dialogueActions[i] = choice.fn;
+      }
+    });
+    $("dialogueBox").hidden = false;
+    document.body.classList.add("dialogue");
+  }
+  function hideDialogue() {
+    var box = $("dialogueBox");
+    if (box) box.hidden = true;
+    document.body.classList.remove("dialogue");
+    dialogueActions = [null, null];
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+  }
+  ["dialogueChoiceA", "dialogueChoiceB"].forEach(function (id, i) {
+    $(id).addEventListener("click", function () {
+      ensureAudio();
+      if (state !== "playing") return;
+      var fn = dialogueActions[i];
+      if (fn) fn();
+    });
+  });
+
+  function buildBoazRifle() {
+    var grp = new THREE.Group();
+    var bodyMat = std(0x1e293b, 0.4, 0.7);
+    var glowMat = new THREE.MeshStandardMaterial({ color: 0x111111,
+      emissive: 0x22d3ee, emissiveIntensity: 2.2, roughness: 0.4 });
+    glowMat.toneMapped = false;
+    function part(geo, mat, x, y, z, rx) {
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      if (rx) mesh.rotation.x = rx;
+      grp.add(mesh);
+      return mesh;
+    }
+    part(new THREE.BoxGeometry(0.13, 0.18, 0.85), bodyMat, 0, 0, 0.18);
+    part(new THREE.CylinderGeometry(0.045, 0.045, 0.55, 10), bodyMat, 0, 0.03, 0.82, Math.PI / 2);
+    part(new THREE.BoxGeometry(0.05, 0.05, 0.6), glowMat, 0, 0.11, 0.35);
+    part(new THREE.BoxGeometry(0.1, 0.26, 0.13), bodyMat, 0, -0.2, 0.05, 0.25);
+    part(new THREE.SphereGeometry(0.07, 10, 8), glowMat, 0, 0.03, 1.12);
+    var muzzle = new THREE.Object3D();
+    muzzle.position.set(0, 0.03, 1.18);
+    grp.add(muzzle);
+    grp.userData.muzzle = muzzle;
+    return grp;
+  }
+  function buildBoazRpg() {
+    var grp = new THREE.Group();
+    var tubeMat = std(0x5c6242, 0.55, 0.3);
+    var darkMat = std(0x2f3325, 0.6, 0.3);
+    function part(geo, mat, x, y, z, rx) {
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      if (rx) mesh.rotation.x = rx;
+      mesh.castShadow = true;
+      grp.add(mesh);
+      return mesh;
+    }
+    part(new THREE.CylinderGeometry(0.14, 0.14, 1.5, 14), tubeMat, 0, 0, 0.25, Math.PI / 2);
+    part(new THREE.CylinderGeometry(0.19, 0.15, 0.3, 14), darkMat, 0, 0, -0.55, Math.PI / 2);
+    part(new THREE.ConeGeometry(0.15, 0.55, 14), std(0x8a3324, 0.5, 0.3), 0, 0, 1.22, Math.PI / 2);
+    part(new THREE.BoxGeometry(0.08, 0.3, 0.1), darkMat, 0, -0.24, 0.1, 0.2);
+    part(new THREE.BoxGeometry(0.06, 0.16, 0.06), darkMat, 0, 0.2, 0.55);
+    var muzzle = new THREE.Object3D();
+    muzzle.position.set(0, 0, 1.55);
+    grp.add(muzzle);
+    grp.userData.muzzle = muzzle;
+    grp.visible = false;
+    return grp;
+  }
+  function buildBoazLabel() {
+    var c = document.createElement("canvas");
+    c.width = 320; c.height = 80;
+    var g = c.getContext("2d");
+    g.fillStyle = "rgba(8,20,34,.78)";
+    g.beginPath();
+    if (g.roundRect) g.roundRect(6, 10, 308, 60, 30); else g.rect(6, 10, 308, 60);
+    g.fill();
+    g.strokeStyle = "rgba(125,211,252,.9)"; g.lineWidth = 4; g.stroke();
+    g.fillStyle = "#e0f2fe";
+    g.font = "900 40px 'Rubik', 'Segoe UI', Arial, sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("🧑‍🚀 בועז", 160, 42);
+    var tex = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace !== undefined) tex.colorSpace = THREE.SRGBColorSpace;
+    var sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, transparent: true, depthWrite: false }));
+    sprite.scale.set(3.1, 0.78, 1); // the suit mesh is scaled 0.55
+    sprite.position.set(0, 4.15, 0);
+    return sprite;
+  }
+  function createBoaz(afterEnter) {
+    removeBoaz();
+    var built = buildEnemyMesh("bossAstro"); // suit + glass helmet
+    built.group.scale.setScalar(0.55); // a person, not the giant boss
+    built.group.position.set(0, 0, SHIP.zFront + 1.1);
+    built.group.rotation.y = 0; // facing into the hangar, toward you
+    built.eyeMat.emissive.setHex(0x38bdf8); // friendly blue eyes… for now
+    var alien = built.group.userData.alienGroup;
+    if (alien) alien.visible = false;
+    var rifle = buildBoazRifle();
+    rifle.position.set(0.3, -1.38, 0.1);
+    rifle.rotation.x = Math.PI / 2; // barrel along the arm (see updateBoaz)
+    built.armR.add(rifle);
+    var rpg = buildBoazRpg();
+    rpg.position.set(0.3, -1.38, 0.1);
+    rpg.rotation.x = Math.PI / 2;
+    built.armR.add(rpg);
+    var label = buildBoazLabel();
+    built.group.add(label);
+    scene.add(built.group);
+    boaz = {
+      mesh: built.group, parts: built, rifle: rifle, rpg: rpg, label: label,
+      state: "enter", afterEnter: afterEnter || "talk15",
+      t: 0, walkPhase: 0, fireTimer: 0, cool: 0.7, rocket: null,
+      transformT: 0, roared: false
+    };
+    return boaz;
+  }
+  function removeBoaz() {
+    if (boaz) {
+      scene.remove(boaz.mesh);
+      if (boaz.rocket) scene.remove(boaz.rocket.mesh);
+      boaz = null;
+    }
+    hideDialogue();
+    shipFx.doorTarget = 0;
+    setHangarDoor(0);
+  }
+  function boazFace(x, z, dt) {
+    var want = Math.atan2(x - boaz.mesh.position.x, z - boaz.mesh.position.z);
+    var diff = want - boaz.mesh.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    boaz.mesh.rotation.y += diff * Math.min(1, dt * 6);
+  }
+  // Walk toward a point; returns the remaining distance.
+  function boazWalkTo(x, z, speed, dt) {
+    var pos = boaz.mesh.position;
+    var dx = x - pos.x, dz = z - pos.z;
+    var dist = Math.hypot(dx, dz);
+    if (dist > 0.05) {
+      var step = Math.min(dist, speed * dt);
+      pos.x += (dx / dist) * step;
+      pos.z += (dz / dist) * step;
+      pos.x = clamp(pos.x, -SHIP.x + 0.8, SHIP.x - 0.8);
+      pos.z = clamp(pos.z, SHIP.zFront + 0.9, SHIP.zBack - 0.8);
+      resolveShip(pos, 0.45);
+      boaz.walkPhase += dt * speed * 2.7;
+      boazFace(x, z, dt);
+    }
+    boaz.parts.animate(boaz, dt, dist > 0.4, 0);
+    return dist;
+  }
+
+  /* ---- wave 15: the doors open, Boaz comes out and talks to you ---- */
+  function startBoazIntro() {
+    projectiles.forEach(function (pr) { scene.remove(pr.mesh); });
+    projectiles = [];
+    createBoaz("talk15");
+    shipFx.doorTarget = 1; // 🚪 the doors slide open
+    sfx.alarm();
+    sfx.wind(false);
+    // turn to face the hangar door so you see him come out
+    yaw = Math.atan2(playerPos.x, playerPos.z - SHIP.zFront);
+    pitch = -0.02;
+    showBanner("🚪 הדלתות נפתחות… מישהו יוצא החוצה! 🧑‍🚀");
+  }
+  function boazAskHumanOrAlien() {
+    boaz.state = "talk15";
+    shipFx.doorTarget = 0; // the doors shut behind him
+    showDialogue("🧑‍🚀 אסטרונאוט מסתורי", "זה… זה….. בן אדם או עוד חייזר?", [
+      { label: "כן, אני בן אדם", fn: boazSaysHuman },
+      { label: "לא, אני חייזר", alien: true, fn: boazSaysAlien }
+    ]);
+  }
+  function boazSaysHuman() {
+    boaz.state = "talk15b";
+    sfx.fanfare();
+    showDialogue("🧑‍🚀 בועז",
+      "סוף סוף בן אדם! אני בועז, מבועז בקולנוע — מכיר? טוב, לא משנה. " +
+      "אני הגעתי לפה. אני יודע שאם אני ואתה נהיה ביחד, ננצח את החייזרים יותר מהר!",
+      [{ label: "כן!", fn: boazJoinsYou }]);
+  }
+  function boazJoinsYou() {
+    hideDialogue();
+    boaz.state = "ally"; // he helps you until wave 25 — and never dies
+    requestLock();
+    showWeaponToast("🧑‍🚀 בועז הצטרף אליך! הוא יעזור לך להילחם בחייזרים!", 3200);
+    sfx.fanfare();
+    // …and now the wave-15 boss arrives, with Boaz at your side
+    spawnEnemy("bossTitan");
+    showBanner(SPACE_BOSS_BANNER.bossTitan);
+    sfx.alarm();
+  }
+  function boazSaysAlien() {
+    hideDialogue();
+    boaz.state = "rpgAim"; // he pulls out an RPG… 💥
+    boaz.t = 0;
+    boaz.rifle.visible = false;
+    boaz.rpg.visible = true;
+    sfx.deny();
+    showWeaponToast("👽 אמרת שאתה חייזר! בועז מוציא RPG!", 2600);
+  }
+  function boazFireRpg() {
+    var from = new THREE.Vector3();
+    boaz.rpg.userData.muzzle.getWorldPosition(from);
+    var grp = new THREE.Group();
+    var warhead = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.16, 0.55, 14),
+      std(0x8a3324, 0.5, 0.3));
+    warhead.rotation.x = Math.PI / 2;
+    warhead.position.z = 0.4;
+    grp.add(warhead);
+    var tube = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.6, 14),
+      std(0x5c6242, 0.55, 0.3));
+    tube.rotation.x = Math.PI / 2;
+    grp.add(tube);
+    grp.position.copy(from);
+    scene.add(grp);
+    var target = camera.position.clone();
+    target.y -= 0.15;
+    var vel = target.sub(from).normalize().multiplyScalar(17);
+    boaz.rocket = { mesh: grp, vel: vel, life: 3 };
+    boaz.state = "rpgFly";
+    sfx.shoot("rpg");
+  }
+  function boazRocketHitsYou() {
+    var pos = camera.position.clone();
+    pos.y -= 0.3;
+    spawnBurst(pos, 0xfb923c, 80, 7, 1, 6.5, 0.55);
+    spawnBurst(pos, 0xdc2626, 55, 5.5, 0.9, 5.5, 0.45);
+    spawnBurst(pos, 0x9ca3af, 30, 3.4, 0.7, 4, 0.4);
+    sfx.boom(true);
+    dmgFlash = 1;
+    if (!reducedMotion) shake = Math.max(shake, 0.8);
+    if (boaz.rocket) { scene.remove(boaz.rocket.mesh); boaz.rocket = null; }
+    boaz.state = "ally"; // the cutscene is over — because you are dead
+    shieldBarHp = 0;
+    hp = 0;
+    updateHUD();
+    gameOver();
+  }
+
+  /* ---- wave 25: the reveal, and the final boss of the moon ---- */
+  function startBoazFinal() {
+    projectiles.forEach(function (pr) { scene.remove(pr.mesh); });
+    projectiles = [];
+    if (!boaz || boaz.state !== "ally") {
+      // he should be at your side already; if he somehow is not,
+      // the doors open and he walks in for the reveal
+      createBoaz("talk25");
+      shipFx.doorTarget = 1;
+      sfx.alarm();
+      yaw = Math.atan2(playerPos.x, playerPos.z - SHIP.zFront);
+      pitch = -0.02;
+      showBanner("🚪 הדלתות נפתחות… בועז חוזר! 🧑‍🚀");
+      return;
+    }
+    // step in front of you so you see his face for the reveal
+    var fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    boaz.mesh.position.set(
+      clamp(playerPos.x + fx * 4.6, -SHIP.x + 1.2, SHIP.x - 1.2), 0,
+      clamp(playerPos.z + fz * 4.6, SHIP.zFront + 1.4, SHIP.zBack - 1.2));
+    resolveShip(boaz.mesh.position, 0.5);
+    spawnBurst(boaz.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)),
+      0xa855f7, 34, 3, 0.7, 2, 0.4);
+    boazRevealTalk();
+  }
+  function boazRevealTalk() {
+    boaz.state = "talk25";
+    shipFx.doorTarget = 0;
+    sfx.growl(0.1);
+    showDialogue("🧑‍🚀 בועז", "אתה באמת חשבת שאני בן אדם….", [
+      { label: "כן?", fn: boazTransform }
+    ]);
+  }
+  function boazTransform() {
+    hideDialogue();
+    boaz.state = "transform";
+    boaz.transformT = 0;
+    boaz.roared = false;
+    requestLock();
+    var alien = boaz.mesh.userData.alienGroup;
+    if (alien) alien.visible = true; // 👽 horns, tentacles, third eye…
+    boaz.parts.eyeMat.emissive.setHex(0xf43f5e); // …and red eyes
+    boaz.parts.hullMat.color.setHex(0x4c1d95); // the suit turns alien purple
+    boaz.rifle.visible = false;
+    boaz.label.visible = false;
+    sfx.roar();
+    showBanner("👽 בועז היה חייזר כל הזמן!!!");
+  }
+  function boazBecomeFinalBoss() {
+    var def = ENEMY_TYPES.bossBoaz;
+    var e = {
+      type: "bossBoaz", def: def, mesh: boaz.mesh, parts: boaz.parts,
+      isBoss: true, hp: def.hp, maxHp: def.hp,
+      t: boaz.t, walkPhase: boaz.walkPhase,
+      fireTimer: 1.6, attackTimer: 0, growlTimer: 2,
+      burstTimer: 3.6, minionTimer: 6.5,
+      summonTimer: 9, summonCount: 0, summonFlip: false, attackFlip: false,
+      hitFlash: 0, lunge: 0, dead: false,
+      knockX: 0, knockZ: 0, knockY: 0, airY: 0, slamming: false,
+      flyingBoss: false, flyTimer: 3,
+      freezeTimer: 0, shatterDmg: 0, iceShell: null,
+      burnTimer: 0, burnTick: 0, navR: 0.85, trailTimer: 0,
+      bubbleAge: 0, bubbleFuse: 0, bubbleBeep: 0,
+      path: null, pathFor: null, repathT: 0,
+      emerge: 1, emergeFrom: null, emergeTo: null
+    };
+    e.mesh.scale.setScalar(def.scale);
+    enemies.push(e);
+    bossRef = e;
+    $("bossName").textContent = "👑 " + def.name + " 👑";
+    $("bossBar").style.display = "block";
+    $("bossFill").style.width = "100%";
+    boaz = null; // your friend is gone — only the boss remains
+    showBanner("👑 הבוס האחרון של הירח — בועז החייזר! 👽");
+    sfx.alarm();
+    sfx.roar();
+    if (!reducedMotion) shake = Math.max(shake, 0.55);
+  }
+
+  function updateBoaz(dt) {
+    if (!boaz || !isSpace()) return;
+    boaz.t += dt;
+    var pos = boaz.mesh.position;
+    if (boaz.state === "enter") {
+      // wait a beat for the doors, then walk over to you
+      var distToYou = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
+      if (boaz.t > 1.45 && distToYou > 3.4) {
+        var speed = clamp(distToYou * 0.6, 3.6, 7);
+        boazWalkTo(playerPos.x, playerPos.z, speed, dt);
+      } else {
+        boaz.parts.animate(boaz, dt, false, 0);
+        boazFace(playerPos.x, playerPos.z, dt);
+      }
+      if (boaz.t > 1.45 && distToYou <= 3.6) {
+        if (boaz.afterEnter === "talk25") boazRevealTalk();
+        else boazAskHumanOrAlien();
+      }
+      return;
+    }
+    if (boaz.state === "talk15" || boaz.state === "talk15b" ||
+        boaz.state === "talk25") {
+      boaz.parts.animate(boaz, dt, false, 0);
+      boazFace(playerPos.x, playerPos.z, dt);
+      // he gestures while he talks
+      boaz.parts.armL.rotation.x = -0.7 + Math.sin(boaz.t * 2.6) * 0.28;
+      return;
+    }
+    if (boaz.state === "rpgAim") {
+      boaz.parts.animate(boaz, dt, false, 0);
+      boazFace(playerPos.x, playerPos.z, dt);
+      boaz.parts.armR.rotation.x = -1.42; // RPG up on his shoulder, aimed at you
+      boaz.parts.armL.rotation.x = -1.15;
+      if (boaz.t >= 0.9) boazFireRpg();
+      return;
+    }
+    if (boaz.state === "rpgFly") {
+      boaz.parts.animate(boaz, dt, false, 0);
+      boaz.parts.armR.rotation.x = -1.42;
+      var rocket = boaz.rocket;
+      if (rocket) {
+        rocket.life -= dt;
+        // the rocket homes in on you — there is no dodging this one
+        var want = camera.position.clone();
+        want.y -= 0.15;
+        var dir = want.sub(rocket.mesh.position).normalize();
+        rocket.vel.lerp(dir.multiplyScalar(17), Math.min(1, dt * 5));
+        rocket.mesh.position.addScaledVector(rocket.vel, dt);
+        rocket.mesh.lookAt(rocket.mesh.position.clone().add(rocket.vel));
+        spawnBurst(rocket.mesh.position, Math.random() < 0.6 ? 0x9ca3af : 0xfb923c,
+          3, 0.8, 0.5, 1, 0.3);
+        if (rocket.mesh.position.distanceTo(camera.position) < 0.85 ||
+            rocket.life <= 0) {
+          boazRocketHitsYou();
+        }
+      }
+      return;
+    }
+    if (boaz.state === "transform") {
+      boaz.transformT += dt;
+      var f = clamp(boaz.transformT / 2.2, 0, 1);
+      var ease = f * f * (3 - 2 * f);
+      boaz.mesh.scale.setScalar(0.55 + (ENEMY_TYPES.bossBoaz.scale - 0.55) * ease);
+      boazFace(playerPos.x, playerPos.z, dt);
+      boaz.parts.animate(boaz, dt, false, Math.sin(f * Math.PI));
+      boaz.parts.armL.rotation.x = -2.7 * Math.sin(f * Math.PI);
+      boaz.parts.armR.rotation.x = -2.7 * Math.sin(f * Math.PI);
+      if (Math.random() < 0.85) {
+        spawnBurst(pos.clone().add(new THREE.Vector3(
+          rand(-0.9, 0.9), rand(0.3, 3.4), rand(-0.9, 0.9))),
+          Math.random() < 0.5 ? 0xec4899 : 0xa855f7, 5, 2.6, 0.7, 2.5, 0.6);
+      }
+      if (!reducedMotion) shake = Math.max(shake, 0.12 + f * 0.3);
+      if (f > 0.45 && !boaz.roared) { boaz.roared = true; sfx.roar(); }
+      if (f >= 1) boazBecomeFinalBoss();
+      return;
+    }
+    if (boaz.state === "ally") {
+      // 🧑‍🚀 your partner: stays near you, shoots the monsters, never dies
+      var target = null, targetDist = 27;
+      for (var i = 0; i < enemies.length; i++) {
+        var e = enemies[i];
+        if (e.dead || e.emerge < 0.55) continue;
+        var d = Math.hypot(e.mesh.position.x - pos.x, e.mesh.position.z - pos.z);
+        if (d < targetDist) { targetDist = d; target = e; }
+      }
+      var distToPlayer = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
+      if (distToPlayer > 16) {
+        // you teleported away — he pops back to your side
+        pos.set(clamp(playerPos.x + 2.4, -SHIP.x + 1, SHIP.x - 1), 0,
+          clamp(playerPos.z + 1.2, SHIP.zFront + 1.2, SHIP.zBack - 1));
+        spawnBurst(pos.clone().add(new THREE.Vector3(0, 1.2, 0)),
+          0x38bdf8, 26, 2.6, 0.6, 2, 0.4);
+        distToPlayer = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
+      }
+      // stand off to your side and a little behind, so he never blocks your aim
+      var rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
+      var wantX = playerPos.x + rightX * 2.7 + Math.sin(yaw) * 1.1;
+      var wantZ = playerPos.z + rightZ * 2.7 + Math.cos(yaw) * 1.1;
+      var wantDist = Math.hypot(wantX - pos.x, wantZ - pos.z);
+      if (wantDist > 0.7) {
+        boazWalkTo(wantX, wantZ, clamp(wantDist * 1.6, 2.6, 6.4), dt);
+      } else {
+        boaz.parts.animate(boaz, dt, false, 0);
+      }
+      if (target) {
+        boazFace(target.mesh.position.x, target.mesh.position.z, dt);
+        boaz.parts.armR.rotation.x = -1.38; // rifle up, aimed at the monster
+        boaz.parts.armL.rotation.x = -1.05;
+        boaz.cool -= dt;
+        if (boaz.cool <= 0 && state === "playing") {
+          boaz.cool = 0.72;
+          var from = new THREE.Vector3();
+          boaz.rifle.userData.muzzle.getWorldPosition(from);
+          var end = enemyCenter(target);
+          end.x += rand(-0.12, 0.12); end.y += rand(-0.12, 0.12);
+          spawnTracer(from, end, 0x0891b2, 2.6, 0.1);
+          spawnTracer(from, end, 0xecfeff, 1.1, 0.1);
+          spawnBurst(from, 0x67e8f9, 4, 1.6, 0.25, 1.5, 0.2);
+          sfx.shoot("laser");
+          damageEnemy(target, 30, end, false);
+        }
+      } else if (wantDist <= 0.7) {
+        boazFace(playerPos.x - Math.sin(yaw) * 6, playerPos.z - Math.cos(yaw) * 6, dt);
+      }
+    }
+  }
+
   /* ---------------- Shop inventory: bombs + superpowers ----------------
      Monsters never drop weapons. Health regenerates on its own after
      3 seconds without a hit. Weapons, the three bomb sizes and the two
@@ -7214,7 +7857,7 @@
     return POWER_TYPES[0];
   }
   function usePower(id) {
-    if (state !== "playing") return;
+    if (state !== "playing" || boazCutsceneActive()) return;
     var def = powerDef(id);
     var active = id === "shield" ? shieldTimer : id === "invisible" ? invisibleTimer : 0;
     if (active > 0) {
@@ -7368,7 +8011,7 @@
     updateHUD();
   }
   function useBomb() {
-    if (state !== "playing") return;
+    if (state !== "playing" || boazCutsceneActive()) return;
     var type = selectedBomb;
     if (bombs[type] <= 0) {
       // fall back to any bomb you actually have
@@ -7449,6 +8092,7 @@
   }
   function gameOver() {
     if (state !== "playing") return;
+    hideDialogue();
     state = "over";
     firing = false;
     lockWanted = false;
@@ -7524,6 +8168,7 @@
   }
   function updatePlayer(dt) {
     var fwd = 0, strafe = 0;
+    if (boazCutsceneActive()) { keys = {}; joyVec.x = 0; joyVec.y = 0; }
     if (keys.up) fwd += 1;
     if (keys.down) fwd -= 1;
     if (keys.right) strafe += 1;
@@ -7595,7 +8240,7 @@
     muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 320);
   }
   function tryJump() {
-    if (state !== "playing" || !grounded) return;
+    if (state !== "playing" || !grounded || boazCutsceneActive()) return;
     grounded = false;
     jumpVel = 5.4;
   }
@@ -8183,6 +8828,58 @@
           if (targetWorker) hurtWorker(targetWorker, e.def.dmg);
           else hurtPlayer(e.def.dmg);
         }
+      } else if (e.type === "bossBoaz") {
+        /* 👽 the final boss of the moon: plasma volleys, moon rocks,
+           a heavy swat up close — and now and then he sends a bubble
+           monster or a magma monster at you, but not too many:
+           at most two of them alive at once, one every ~14 seconds */
+        e.fireTimer -= dt;
+        if (e.fireTimer <= 0 && distXZ < 25 && distXZ > 2.8) {
+          e.lunge = 1;
+          e.attackFlip = !e.attackFlip;
+          if (e.attackFlip) {
+            for (var pb = -1; pb <= 1; pb++) {
+              enemyShoot(e, pb * 0.12, 0.85, targetWorker,
+                { kind: "plasma", dmg: 30, size: 2.4,
+                  color: pb === 0 ? 0xec4899 : 0xa855f7, fromFrac: 0.62 });
+            }
+          } else {
+            enemyShoot(e, 0, 0.95, targetWorker,
+              { kind: "rock", dmg: 26, gravity: 7.5, fromFrac: 0.82 });
+            enemyShoot(e, rand(-0.13, 0.13), 0.9, targetWorker,
+              { kind: "rock", dmg: 26, gravity: 7.5, fromFrac: 0.82 });
+          }
+          e.fireTimer = e.hp < e.maxHp * 0.35 ? rand(1.6, 2.1)
+            : e.hp < e.maxHp * 0.65 ? rand(2.0, 2.6) : rand(2.5, 3.2);
+        }
+        if (distXZ <= 3.4 && e.attackTimer <= 0 && knockSpeed <= 6) {
+          e.attackTimer = 1.1;
+          e.lunge = 1;
+          sfx.growl(0.12);
+          if (targetWorker) hurtWorker(targetWorker, e.def.dmg);
+          else hurtPlayer(e.def.dmg);
+        }
+        e.summonTimer -= dt;
+        if (e.summonTimer <= 0) {
+          var summonedAlive = enemies.filter(function (x) {
+            return x.summonedByBoaz && !x.dead;
+          }).length;
+          if (summonedAlive < 2 && e.summonCount < 6) {
+            e.summonFlip = !e.summonFlip;
+            var summonType = e.summonFlip ? "bubble" : "magma";
+            var summoned = spawnEnemy(summonType);
+            summoned.summonedByBoaz = true;
+            e.summonCount++;
+            e.summonTimer = 14;
+            addFloater(pos.clone().add(new THREE.Vector3(0, 4.6, 0)),
+              summonType === "bubble" ? "👽 בועז שלח מפלצת בועה! 🫧"
+                : "👽 בועז שלח מפלצת מגמה! 🌋",
+              summonType === "bubble" ? "#67e8f9" : "#fb923c");
+            sfx.alarm();
+          } else {
+            e.summonTimer = 4; // wait until there is room for another
+          }
+        }
       } else if (e.type === "bossDragon") {
         /* 🐉 the magma dragon bites — and breathes fireballs */
         e.fireTimer -= dt;
@@ -8337,6 +9034,7 @@
       shipFx.alertMats.forEach(function (m) { m.emissiveIntensity = alertPulse; });
       if (shipFx.doorGlow) shipFx.doorGlow.emissiveIntensity = 2.1 + Math.sin(time * 3.1) * 0.7;
       if (shipFx.planet) shipFx.planet.rotation.y += dt * 0.01;
+      updateHangarDoor(dt); // 🚪 Boaz's doors slide open / shut
     }
     updateMagmaTrail(dt);
     updateAcidPools(dt);
@@ -8419,6 +9117,13 @@
 
     updatePlayer(dt);
 
+    // 🧑‍🚀 Boaz cutscene / dialogue: the fight waits while you talk
+    if (boazCutsceneActive()) {
+      firing = false;
+      updateBoaz(dt);
+      return;
+    }
+
     // firing (a loop, so a fire rate faster than the frame rate —
     // the minigun's 25/sec — still fires every shot)
     fireCooldown -= dt;
@@ -8491,6 +9196,7 @@
 
     updateEnemies(dt);
     updateWorkers(dt);
+    updateBoaz(dt); // 🧑‍🚀 Boaz fights at your side (waves 15–25)
     updateProjectiles(dt);
     updatePlayerProjectiles(dt);
     updateBlackHoles(dt);
@@ -8555,6 +9261,11 @@
   canvas.addEventListener("pointerdown", function (ev) {
     ensureAudio();
     if (state !== "playing") return;
+    if (boazCutsceneActive()) {
+      dragLook = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      ev.preventDefault();
+      return;
+    }
     if (ev.pointerType === "mouse") {
       if (!pointerLocked) requestLock();
       if (ev.button === 0) firing = true;
