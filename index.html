@@ -799,6 +799,28 @@
     background: rgba(255,255,255,.06); border: 1.5px solid rgba(216,164,65,.45);
   }
   .creator-quick:active { transform: scale(.95); }
+  /* 👑 Creator panel: typed username + give / take money + kick */
+  .creator-target {
+    min-height: 24px; margin-top: 8px; font-size: 15px; font-weight: 900; color: #fde68a;
+  }
+  .creator-target.bad { color: #fca5a5; }
+  .creator-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .creator-actions .big-btn { flex: 1; min-width: 0; padding: 12px 8px; }
+  #creatorTake {
+    color: #fff7e8;
+    background: linear-gradient(180deg, #f87171, #dc2626 58%, #991b1b);
+    box-shadow: 0 10px 30px rgba(220,38,38,.4), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .creator-kick-title { margin-top: 18px; font-size: 15px; font-weight: 900; color: #fca5a5; }
+  .creator-kick, .creator-unkick {
+    min-height: 42px; padding: 6px 16px; font-size: 15px; font-weight: 900; font-family: inherit;
+    color: #fecaca; border-radius: 99px; cursor: pointer;
+    background: rgba(220,38,38,.14); border: 1.5px solid rgba(248,113,113,.6);
+  }
+  .creator-unkick {
+    color: #bbf7d0; background: rgba(22,163,74,.14); border-color: rgba(74,222,128,.55);
+  }
+  .creator-kick:active, .creator-unkick:active { transform: scale(.95); }
   @media (orientation: landscape) and (max-height: 540px) {
     .auth-field { margin-top: 8px; }
     .auth-field input, .auth-field select { min-height: 44px; font-size: 16px; }
@@ -1036,10 +1058,12 @@
     <div class="shop-panel auth-panel" role="dialog" aria-label="פאנל יוצר">
       <button class="wheel-close" id="creatorClose" aria-label="סגור את פאנל היוצר">✕</button>
       <h2>👑 פאנל יוצר</h2>
-      <p class="auth-sub">אתה היוצר של המשחק! בחר משתמש וסכום, ותן לו כסף 💰</p>
-      <label class="auth-field"><span>משתמש</span>
-        <select id="creatorUser"></select>
+      <p class="auth-sub">אתה היוצר של המשחק! כתוב שם של משתמש — ותן לו כסף, קח ממנו כסף או תן לו קיק</p>
+      <label class="auth-field"><span>שם משתמש</span>
+        <input id="creatorUser" type="text" list="creatorUserList" autocomplete="off" maxlength="20" dir="auto" placeholder="לדוגמה king" />
+        <datalist id="creatorUserList"></datalist>
       </label>
+      <div class="creator-target" id="creatorTargetInfo" aria-live="polite"></div>
       <label class="auth-field"><span>כמה כסף? (₪)</span>
         <input id="creatorAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="לדוגמה 1000" />
       </label>
@@ -1050,8 +1074,18 @@
         <button class="creator-quick" data-amount="5000">5,000 ₪</button>
         <button class="creator-quick" data-amount="10000">10,000 ₪</button>
       </div>
+      <div class="creator-actions">
+        <button class="big-btn" id="creatorGive">💰 תן כסף</button>
+        <button class="big-btn" id="creatorTake">💸 קח כסף</button>
+      </div>
       <div class="auth-error" id="creatorMsg" aria-live="polite"></div>
-      <button class="big-btn auth-submit" id="creatorGive">💰 תן כסף</button>
+      <div class="creator-kick-title">🚫 קיק — המשתמש לא יוכל להתחבר</div>
+      <div class="creator-quick-row">
+        <button class="creator-kick" data-hours="24">קיק 24 שעות</button>
+        <button class="creator-kick" data-hours="48">קיק 48 שעות</button>
+        <button class="creator-kick" data-hours="72">קיק 72 שעות</button>
+        <button class="creator-unkick" id="creatorUnkick">✅ בטל קיק</button>
+      </div>
     </div>
   </div>
 
@@ -1118,7 +1152,8 @@
    the session, the account and its progress always stay saved on
    this device. The first user
    registered on the device is the creator 👑 and gets a creator
-   panel to give money to any user — except the user "קובי", who
+   panel: type a username to give that user money, take money from
+   them, or kick them — except the user "קובי", who
    never gets the admin panel. The user "היוצר" is the creator:
    he gets the admin panel (even if he was not registered first)
    and a one-time grant of 100,000 ₪. Progress saved before accounts
@@ -1593,63 +1628,155 @@
   });
 
   /* 👑 Creator panel: only the creator sees it (the user "היוצר",
-     or otherwise the first registered user). Pick a user, pick an
-     amount, give them the money. */
-  function populateCreator(keepKey) {
-    var select = el("creatorUser");
-    select.innerHTML = "";
+     or otherwise the first registered user). Type a username, then
+     give that user money, take money from them, or kick them (they
+     cannot log in until the kick ends — enforced at login and when
+     a saved session is restored). */
+  function populateCreator() {
+    var list = el("creatorUserList");
+    list.innerHTML = "";
     store.users.forEach(function (u) {
       var opt = document.createElement("option");
-      opt.value = u.key;
-      opt.textContent = u.name + (u.creator ? " 👑" : "") +
-        " — 🪙 " + u.save.coins.toLocaleString("en-US") + " ₪";
-      select.appendChild(opt);
+      opt.value = u.name;
+      opt.label = "🪙 " + u.save.coins.toLocaleString("en-US") + " ₪";
+      list.appendChild(opt);
     });
-    if (keepKey && findUser(keepKey)) select.value = keepKey;
   }
   function setCreatorMsg(msg, ok) {
     var box = el("creatorMsg");
     box.textContent = msg || "";
     box.classList.toggle("ok", !!ok);
   }
+  // The typed username, matched the same way as at login: king = King.
+  function creatorTarget() {
+    var name = el("creatorUser").value.trim();
+    return name ? findUser(name.toLowerCase()) : null;
+  }
+  function refreshCreatorTarget() {
+    var info = el("creatorTargetInfo");
+    var name = el("creatorUser").value.trim();
+    var target = creatorTarget();
+    if (!name) {
+      info.textContent = "כתוב שם של משתמש קיים במכשיר הזה";
+      info.classList.remove("bad");
+    } else if (!target) {
+      info.textContent = "אין משתמש בשם הזה במכשיר הזה";
+      info.classList.add("bad");
+    } else {
+      var kicked = num(target.kickedUntil, 1e15) > Date.now();
+      info.textContent = "👤 " + target.name + (target.creator ? " 👑" : "") +
+        " — 🪙 " + target.save.coins.toLocaleString("en-US") + " ₪" +
+        (kicked ? " · 🚫 בקיק עד " + new Date(target.kickedUntil).toLocaleString("he-IL") : "");
+      info.classList.remove("bad");
+    }
+    return target;
+  }
+  // Shared check for every creator action: returns the typed user,
+  // or null after explaining in the panel what is missing.
+  function creatorActionTarget() {
+    var me = currentUser();
+    if (!me || !me.creator) return null;
+    flush();
+    if (!el("creatorUser").value.trim()) {
+      setCreatorMsg("צריך לכתוב שם של משתמש");
+      refreshCreatorTarget();
+      return null;
+    }
+    var target = refreshCreatorTarget();
+    if (!target) setCreatorMsg("אין משתמש בשם הזה במכשיר הזה");
+    return target;
+  }
   el("creatorBtn").addEventListener("click", function () {
     var me = currentUser();
     if (!me || !me.creator) return;
     flush();
-    populateCreator(me.key);
+    populateCreator();
+    el("creatorUser").value = "";
     el("creatorAmount").value = "";
     setCreatorMsg("");
+    refreshCreatorTarget();
     creatorOverlay.hidden = false;
   });
   el("creatorClose").addEventListener("click", function () { creatorOverlay.hidden = true; });
+  el("creatorUser").addEventListener("input", function () {
+    setCreatorMsg("");
+    refreshCreatorTarget();
+  });
   document.querySelectorAll(".creator-quick").forEach(function (btn) {
     btn.addEventListener("click", function () {
       el("creatorAmount").value = btn.getAttribute("data-amount");
       setCreatorMsg("");
     });
   });
-  el("creatorGive").addEventListener("click", function () {
-    var me = currentUser();
-    if (!me || !me.creator) return;
-    flush();
-    var target = findUser(el("creatorUser").value);
+  // 💰 Give money (sign = 1) or 💸 take money (sign = -1, never below 0).
+  function creatorMoney(sign) {
+    var target = creatorActionTarget();
+    if (!target) return;
     var amount = Math.floor(Number(el("creatorAmount").value));
-    if (!target) { setCreatorMsg("בחר משתמש"); return; }
     if (!isFinite(amount) || amount <= 0) { setCreatorMsg("צריך לכתוב סכום גדול מ־0"); return; }
     var before = target.save.coins;
-    target.save.coins = num(target.save.coins + amount, 1e9);
+    if (sign < 0 && before <= 0) {
+      setCreatorMsg("ל־" + target.name + " אין כסף לקחת — יש לו 0 ₪");
+      return;
+    }
+    target.save.coins = sign > 0 ? num(before + amount, 1e9) : Math.max(0, before - amount);
     if (!persist()) {
       target.save.coins = before;
       setCreatorMsg("לא הצלחנו לשמור את הכסף במכשיר — נסה שוב");
       return;
     }
-    populateCreator(target.key);
+    var moved = Math.abs(target.save.coins - before);
+    populateCreator();
     el("creatorAmount").value = "";
-    setCreatorMsg("💰 נתת " + amount.toLocaleString("en-US") + " ₪ ל־" + target.name +
-      "! עכשיו יש לו " + target.save.coins.toLocaleString("en-US") + " ₪", true);
+    refreshCreatorTarget();
+    setCreatorMsg(sign > 0
+      ? "💰 נתת " + moved.toLocaleString("en-US") + " ₪ ל־" + target.name +
+        "! עכשיו יש לו " + target.save.coins.toLocaleString("en-US") + " ₪"
+      : "💸 לקחת " + moved.toLocaleString("en-US") + " ₪ מ־" + target.name +
+        (moved < amount ? " — זה כל הכסף שהיה לו" : "") +
+        "! עכשיו יש לו " + target.save.coins.toLocaleString("en-US") + " ₪", true);
     if (target.key === store.current && window.__kobiApplySave) {
       window.__kobiApplySave(cloneSave(target.save));
     }
+  }
+  el("creatorGive").addEventListener("click", function () { creatorMoney(1); });
+  el("creatorTake").addEventListener("click", function () { creatorMoney(-1); });
+  // 🚫 Kick: the user cannot log in until kickedUntil passes.
+  document.querySelectorAll(".creator-kick").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = creatorActionTarget();
+      if (!target) return;
+      if (target.key === store.current) { setCreatorMsg("אי אפשר לתת קיק לעצמך 👑"); return; }
+      var hours = Math.floor(Number(btn.getAttribute("data-hours")));
+      var before = target.kickedUntil;
+      target.kickedUntil = Date.now() + hours * 60 * 60 * 1000;
+      if (!persist()) {
+        target.kickedUntil = before;
+        setCreatorMsg("לא הצלחנו לשמור את הקיק במכשיר — נסה שוב");
+        return;
+      }
+      refreshCreatorTarget();
+      setCreatorMsg("🚫 נתת קיק ל־" + target.name + " ל־" + hours +
+        " שעות — הוא יוכל להתחבר שוב ב־" +
+        new Date(target.kickedUntil).toLocaleString("he-IL"), true);
+    });
+  });
+  el("creatorUnkick").addEventListener("click", function () {
+    var target = creatorActionTarget();
+    if (!target) return;
+    if (!(num(target.kickedUntil, 1e15) > Date.now())) {
+      setCreatorMsg(target.name + " לא בקיק");
+      return;
+    }
+    var before = target.kickedUntil;
+    target.kickedUntil = 0;
+    if (!persist()) {
+      target.kickedUntil = before;
+      setCreatorMsg("לא הצלחנו לשמור במכשיר — נסה שוב");
+      return;
+    }
+    refreshCreatorTarget();
+    setCreatorMsg("✅ ביטלת את הקיק ל־" + target.name + " — הוא יכול להתחבר", true);
   });
 
   // Typing in these overlays must never reach the game's keys
