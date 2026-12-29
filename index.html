@@ -1067,7 +1067,7 @@
         <label class="auth-field"><span>שם משתמש</span>
           <input id="authName" type="text" autocomplete="username" maxlength="20" dir="auto" placeholder="לדוגמה king" />
         </label>
-        <div class="auth-hint">שם המשתמש צריך להיות לפחות 3 אותיות</div>
+        <div class="auth-hint">לפחות 3 אותיות · בלי רווחים · king ו־King זה אותו שם</div>
         <label class="auth-field"><span>סיסמה</span>
           <span class="pass-wrap">
             <input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••" />
@@ -1114,7 +1114,9 @@
    sure), and from then on that user exists on this device. Each user
    keeps their own progress (coins / best / leaderboard / daily
    reward / shop inventory / workers / permanent upgrades /
-   achievements); you can log in and log out. The first user
+   achievements); you can log in and log out — logging out only ends
+   the session, the account and its progress always stay saved on
+   this device. The first user
    registered on the device is the creator 👑 and gets a creator
    panel to give money to any user. Progress saved before accounts
    existed goes to that first user, so nothing is lost. */
@@ -1219,7 +1221,9 @@
      upper/lower case: if "king" exists, "King" cannot register.
      The password is typed twice at registration and stored only as
      a salted hash. The first user registered on this device is the
-     creator 👑. */
+     creator 👑. Logging out only clears "current" (who is logged
+     in): the user record itself is never deleted, so the same user
+     can always log back in with the same password and progress. */
   var USERS_KEY = "kobi-cinema-users-v2";
   function loadStore() {
     var raw = null;
@@ -1229,20 +1233,43 @@
       raw.users.forEach(function (u) {
         if (!u || typeof u.name !== "string" || typeof u.salt !== "string" || typeof u.hash !== "string") return;
         var name = u.name.trim();
-        if (!name || /\s/.test(name) || name.length > 20) return;
+        // An account that already exists always stays — even if its
+        // name would not pass today's registration rules.
+        if (!name) return;
         var key = name.toLowerCase();
         if (users.some(function (x) { return x.key === key; })) return;
-        users.push({
+        // Keep every field the account already has (e.g. kickedUntil)
+        // so saving can never quietly strip part of a user away.
+        users.push(Object.assign({}, u, {
           name: name, key: key, salt: u.salt, hash: u.hash,
-          creator: users.length === 0, // 👑 the first registered user
+          creator: u.creator === true,
           save: clean(u.save) || cloneSave(DEFAULTS),
           createdAt: num(u.createdAt, 1e15)
-        });
+        }));
       });
     }
-    var current = (raw && typeof raw.current === "string" &&
-      users.some(function (x) { return x.key === raw.current; })) ? raw.current : null;
-    return { users: users, current: current };
+    // 👑 Exactly one creator: the stored one, otherwise the first user.
+    var creatorSeen = false;
+    users.forEach(function (u) {
+      if (u.creator && !creatorSeen) creatorSeen = true;
+      else u.creator = false;
+    });
+    if (!creatorSeen && users.length) users[0].creator = true;
+    function knownKey(k) {
+      return typeof k === "string" && users.some(function (x) { return x.key === k; }) ? k : null;
+    }
+    var current = knownKey(raw && raw.current);
+    var currentUser = current ? users.filter(function (x) { return x.key === current; })[0] : null;
+    if (currentUser && num(currentUser.kickedUntil, 1e15) > Date.now()) current = null;
+    var last = knownKey(raw && raw.last) || current ||
+      (users.length ? users[users.length - 1].key : null);
+    // Preserve any other top-level fields already in the store.
+    var result = (raw && typeof raw === "object" && !Array.isArray(raw))
+      ? Object.assign({}, raw) : {};
+    result.users = users;
+    result.current = current;
+    result.last = last;
+    return result;
   }
   var store = loadStore();
 
@@ -1264,18 +1291,17 @@
           if (oldUser) legacySave = clean(oldUser.save);
         }
       } catch (e) {}
-      if (legacySave) {
-        try { localStorage.setItem(KEY, JSON.stringify(legacySave)); } catch (e) {}
-      }
     }
   }
-  try { localStorage.removeItem(OLD_USERS_KEY); } catch (e) {}
-  if (store.users.length) {
-    try { localStorage.removeItem(KEY); } catch (e) {}
-  }
+  // The old single save / old account keys are left untouched as a
+  // backup: restoring accounts must never delete anyone's progress.
 
   function persist() {
-    try { localStorage.setItem(USERS_KEY, JSON.stringify(store)); } catch (e) {}
+    try {
+      var json = JSON.stringify(store);
+      localStorage.setItem(USERS_KEY, json);
+      return localStorage.getItem(USERS_KEY) === json;
+    } catch (e) { return false; }
   }
   function findUser(key) {
     for (var i = 0; i < store.users.length; i++) {
@@ -1395,10 +1421,12 @@
     el("authTitle").textContent = register ? "👤 משתמש חדש" : "👤 התחברות";
     el("authSub").textContent = register
       ? (store.users.length
-          ? "צור משתמש חדש — המטבעות, הנשקים וההישגים שלך נשמרים רק אצלך"
-          : "ברוך הבא! צור משתמש כדי לשחק — המשתמש הראשון במכשיר הזה הוא היוצר 👑")
+          ? "צור משתמש חדש — הוא יישמר במכשיר גם אחרי התנתקות, וההתקדמות שלו רק אצלו"
+          : (legacySave
+              ? "ברוך הבא! צור משתמש כדי לשחק — ההתקדמות שלך תעבור אליו, והוא יישמר גם אחרי התנתקות 👑"
+              : "ברוך הבא! צור משתמש כדי לשחק — המשתמש הראשון במכשיר הזה הוא היוצר 👑"))
       : (store.users.length
-          ? "התחבר עם השם והסיסמה שלך — ההתקדמות שלך מחכה לך"
+          ? "המשתמש שלך נשמר במכשיר גם אחרי התנתקות — התחבר עם הסיסמה כדי להמשיך"
           : "עוד אין משתמשים במכשיר הזה — צור משתמש חדש");
     el("authPass2Field").hidden = !register;
     el("authPass").setAttribute("autocomplete", register ? "new-password" : "current-password");
@@ -1416,6 +1444,7 @@
   function enterGame(user) {
     flush(); // any pending save still belongs to its owner
     store.current = user.key;
+    store.last = user.key;
     persist();
     authOverlay.hidden = true;
     el("authPass").value = "";
@@ -1434,9 +1463,9 @@
     var name = el("authName").value.trim();
     var password = el("authPass").value;
     if (!name) { setAuthError("צריך לכתוב שם משתמש"); return; }
-    if (/\s/.test(name)) { setAuthError("אסור רווחים בשם המשתמש"); return; }
+    if (authMode === "register" && /\s/.test(name)) { setAuthError("אסור רווחים בשם המשתמש"); return; }
     if (authMode === "register" && name.length < 3) { setAuthError("שם המשתמש צריך להיות לפחות 3 אותיות"); return; }
-    if (name.length > 20) { setAuthError("השם ארוך מדי — עד 20 תווים"); return; }
+    if (authMode === "register" && name.length > 20) { setAuthError("השם ארוך מדי — עד 20 תווים"); return; }
     var key = name.toLowerCase(); // king and King are the same name
     if (authMode === "register") {
       if (findUser(key)) { setAuthError("השם הזה כבר תפוס — בחר שם אחר"); return; }
@@ -1459,16 +1488,24 @@
           createdAt: Date.now()
         };
         store.users.push(user);
-        if (isFirst) {
-          legacySave = null;
-          try { localStorage.removeItem(KEY); } catch (e) {}
+        if (!persist()) {
+          // Never pretend the account exists if the browser refused
+          // to store it — the user would lose it on the next visit.
+          store.users.pop();
+          setAuthError("לא הצלחנו לשמור את המשתמש במכשיר — נסה שוב");
+          return;
         }
-        persist();
+        if (isFirst) legacySave = null;
         enterGame(user);
       });
     } else {
       var user = findUser(key);
       if (!user) { setAuthError("אין משתמש כזה — בדוק את השם או צור משתמש חדש"); return; }
+      if (num(user.kickedUntil, 1e15) > Date.now()) {
+        setAuthError("🚫 קיבלת קיק — אפשר להתחבר שוב ב־" +
+          new Date(user.kickedUntil).toLocaleString("he-IL"));
+        return;
+      }
       if (!password) { setAuthError("צריך לכתוב סיסמה"); return; }
       authBusy = true;
       el("authSubmit").disabled = true;
@@ -1482,10 +1519,14 @@
   });
   el("logoutBtn").addEventListener("click", function () {
     flush(); // the progress stays with the user who earned it
+    var user = currentUser();
+    // 🚪 Logout ends the session only: store.users is untouched, so
+    // this account always still exists and can log straight back in.
     store.current = null;
+    if (user) store.last = user.key;
     persist();
     creatorOverlay.hidden = true;
-    el("authName").value = "";
+    el("authName").value = user ? user.name : "";
     el("authPass").value = "";
     el("authPass2").value = "";
     setAuthMode("login");
@@ -1536,8 +1577,13 @@
     var amount = Math.floor(Number(el("creatorAmount").value));
     if (!target) { setCreatorMsg("בחר משתמש"); return; }
     if (!isFinite(amount) || amount <= 0) { setCreatorMsg("צריך לכתוב סכום גדול מ־0"); return; }
+    var before = target.save.coins;
     target.save.coins = num(target.save.coins + amount, 1e9);
-    persist();
+    if (!persist()) {
+      target.save.coins = before;
+      setCreatorMsg("לא הצלחנו לשמור את הכסף במכשיר — נסה שוב");
+      return;
+    }
     populateCreator(target.key);
     el("creatorAmount").value = "";
     setCreatorMsg("💰 נתת " + amount.toLocaleString("en-US") + " ₪ ל־" + target.name +
@@ -1558,6 +1604,8 @@
   });
 
   setAuthMode(authMode);
+  var lastUser = store.last ? findUser(store.last) : null;
+  if (lastUser && !initialUser) el("authName").value = lastUser.name;
   updateHomeUser();
   authOverlay.hidden = !!initialUser;
 })();
