@@ -3623,7 +3623,7 @@
     bossAstro:  { name: "הבוס — אסטרונאוט ענק", hp: 1100, speed: 1.25, radius: 1.05, height: 3.45, score: 5000, color: 0xe8ecf2, belly: 0xb9c1cc, eye: 0xf43f5e, range: 9.5, dmg: 22, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
     bossWorm:   { name: "הבוס — תולעת ירח ענקית", hp: 1600, speed: 1.35, radius: 1.25, height: 3.8, score: 6000, color: 0x9aa3ad, belly: 0xa3e635, eye: 0xf43f5e, range: 2.9, dmg: 30, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.82 },
     bossTitan:  { name: "הבוס — טיטן גלקסיה", hp: 2200, speed: 1.0, radius: 1.7, height: 5.3, score: 8000, color: 0x2e1065, belly: 0xec4899, eye: 0xf472b6, range: 10.5, dmg: 34, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
-    bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 3000, speed: 1.15, radius: 1.65, height: 4.4, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 3.2, dmg: 36, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true },
+    bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 7500, speed: 1.35, radius: 2.55, height: 6.8, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 5.0, dmg: 65, scale: 1.55, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true },
     /* 👽 בועז, הבוס האחרון של הירח (גל 25): he helped you from wave 15
        and was an alien all along — REALLY hard to kill (6500 health) */
     bossBoaz:   { name: "הבוס האחרון של הירח — בועז החייזר", hp: 6500, speed: 1.35, radius: 1.3, height: 4.7, score: 20000, color: 0x4c1d95, belly: 0xec4899, eye: 0xf43f5e, range: 10.5, dmg: 38, scale: 1.35, boss: true, ranged: true, coins: 1000, achKey: "boss", headFrac: 0.9 }
@@ -4912,20 +4912,32 @@
     // health, weaker hits and slower walking (bosses and waves 1–15
     // are unchanged; the menu attract monsters keep their normal def)
     var easier = wave >= 16 && !def.boss && !atPos;
-    var defUsed = flyingBoss
-      ? Object.assign({}, def, { scale: def.scale * 0.85, height: def.height * 0.85, radius: def.radius * 0.85 })
-      : easier
-        ? Object.assign({}, def, { dmg: Math.max(1, Math.round(def.dmg * 0.65)), speed: def.speed * 0.8 })
-        : def;
+    // 📈 No new monsters — the same monsters get a little stronger
+    // every wave: +1.5% damage per wave for every monster (melee,
+    // shots and the bubble blast), boss health +1.5% per wave too.
+    // Regular health already grows +8% per wave (hpScale below) and
+    // speed +2% per wave, so each wave is a bit harder, not a lot.
+    var waveBoost = atPos ? 1 : 1 + (wave - 1) * 0.015;
+    var defUsed = Object.assign({}, def, {
+      dmg: def.dmg * waveBoost * (easier ? 0.65 : 1),
+      speed: def.speed * (easier ? 0.8 : 1)
+    });
+    if (flyingBoss) {
+      defUsed.scale = def.scale * 0.85;
+      defUsed.height = def.height * 0.85;
+      defUsed.radius = def.radius * 0.85;
+    }
     var built = buildEnemyMesh(type);
     built.group.scale.setScalar(defUsed.scale);
     var hpScale = (1 + (wave - 1) * 0.08) * (easier ? 0.65 : 1); // monster health grows gently
     var e = {
       type: type, def: defUsed, mesh: built.group, parts: built, isBoss: isBossType(type),
+      waveBoost: waveBoost,
       // cinema boss grows every 5 waves; each space boss has its own
-      // health and the whole cycle comes back stronger after wave 20
+      // health, grows a little every wave, and the whole cycle comes
+      // back stronger after wave 20
       hp: Math.round(def.hp * (type === "boss" ? 1 + (wave / 5 - 1) * 0.35
-        : def.boss ? 1 + Math.floor(Math.max(0, wave - 1) / 20) * 0.6 : hpScale)),
+        : def.boss ? (1 + Math.floor(Math.max(0, wave - 1) / 20) * 0.6) * waveBoost : hpScale)),
       t: rand(0, Math.PI * 2),
       walkPhase: rand(0, Math.PI * 2),
       fireTimer: rand(1.6, 2.8),
@@ -5048,7 +5060,10 @@
     scene.add(mesh);
     var vel = dir.multiplyScalar(speed);
     if (opts.gravity) vel.y += speed * 0.16; // lobbed, so it arcs down
-    projectiles.push({ mesh: mesh, vel: vel, dmg: opts.dmg || e.def.dmg, life: 4.5,
+    // 📈 fixed shot damage also grows a little every wave (def.dmg
+    // already includes the wave boost, so it is not boosted twice)
+    projectiles.push({ mesh: mesh, vel: vel,
+      dmg: opts.dmg ? opts.dmg * (e.waveBoost || 1) : e.def.dmg, life: 4.5,
       targetWorker: targetWorker || null, gravity: opts.gravity || 0,
       kind: kind, color: gooColor, spin: rand(4, 9) });
     sfx.enemyShoot();
@@ -7027,6 +7042,13 @@
     built.eyeMat.emissive.setHex(0x38bdf8); // friendly blue eyes… for now
     var alien = built.group.userData.alienGroup;
     if (alien) alien.visible = false;
+    // 🪖 a dark opaque visor inside the glass helmet — you never
+    // see Boaz's face (it only comes off at the wave-25 reveal)
+    var visor = new THREE.Mesh(new THREE.SphereGeometry(0.47, 22, 16),
+      new THREE.MeshStandardMaterial({ color: 0x0a101e, roughness: 0.12, metalness: 0.65 }));
+    visor.scale.set(1, 1.05, 1);
+    visor.position.set(0, 0.04, 0);
+    built.head.add(visor);
     var rifle = buildBoazRifle();
     rifle.position.set(0.3, -1.38, 0.1);
     rifle.rotation.x = Math.PI / 2; // barrel along the arm (see updateBoaz)
@@ -7039,7 +7061,7 @@
     built.group.add(label);
     scene.add(built.group);
     boaz = {
-      mesh: built.group, parts: built, rifle: rifle, rpg: rpg, label: label,
+      mesh: built.group, parts: built, rifle: rifle, rpg: rpg, label: label, visor: visor,
       state: "enter", afterEnter: afterEnter || "talk15",
       t: 0, walkPhase: 0, fireTimer: 0, cool: 0.7, rocket: null,
       transformT: 0, roared: false
@@ -7185,11 +7207,11 @@
       showBanner("🚪 הדלתות נפתחות… בועז חוזר! 🧑‍🚀");
       return;
     }
-    // step in front of you so you see his face for the reveal
+    // step in front of you — but well away, never sticking to you
     var fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     boaz.mesh.position.set(
-      clamp(playerPos.x + fx * 4.6, -SHIP.x + 1.2, SHIP.x - 1.2), 0,
-      clamp(playerPos.z + fz * 4.6, SHIP.zFront + 1.4, SHIP.zBack - 1.2));
+      clamp(playerPos.x + fx * 6.0, -SHIP.x + 1.2, SHIP.x - 1.2), 0,
+      clamp(playerPos.z + fz * 6.0, SHIP.zFront + 1.4, SHIP.zBack - 1.2));
     resolveShip(boaz.mesh.position, 0.5);
     spawnBurst(boaz.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)),
       0xa855f7, 34, 3, 0.7, 2, 0.4);
@@ -7211,6 +7233,7 @@
     requestLock();
     var alien = boaz.mesh.userData.alienGroup;
     if (alien) alien.visible = true; // 👽 horns, tentacles, third eye…
+    if (boaz.visor) boaz.visor.visible = false; // the hidden face is revealed 👽
     boaz.parts.eyeMat.emissive.setHex(0xf43f5e); // …and red eyes
     boaz.parts.hullMat.color.setHex(0x4c1d95); // the suit turns alien purple
     boaz.rifle.visible = false;
@@ -7219,10 +7242,14 @@
     showBanner("👽 בועז היה חייזר כל הזמן!!!");
   }
   function boazBecomeFinalBoss() {
-    var def = ENEMY_TYPES.bossBoaz;
+    var baseDef = ENEMY_TYPES.bossBoaz;
+    // 📈 the same little per-wave strengthening as every monster
+    var waveBoost = 1 + (wave - 1) * 0.015;
+    var def = Object.assign({}, baseDef, { dmg: baseDef.dmg * waveBoost });
     var e = {
       type: "bossBoaz", def: def, mesh: boaz.mesh, parts: boaz.parts,
-      isBoss: true, hp: def.hp, maxHp: def.hp,
+      isBoss: true, waveBoost: waveBoost,
+      hp: Math.round(baseDef.hp * waveBoost), maxHp: Math.round(baseDef.hp * waveBoost),
       t: boaz.t, walkPhase: boaz.walkPhase,
       fireTimer: 1.6, attackTimer: 0, growlTimer: 2,
       burstTimer: 3.6, minionTimer: 6.5,
@@ -7256,14 +7283,15 @@
     if (boaz.state === "enter") {
       // wait a beat for the doors, then walk over to you
       var distToYou = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
-      if (boaz.t > 1.45 && distToYou > 3.4) {
+      // he stops well away from you — he never sticks to you
+      if (boaz.t > 1.45 && distToYou > 5.0) {
         var speed = clamp(distToYou * 0.6, 3.6, 7);
         boazWalkTo(playerPos.x, playerPos.z, speed, dt);
       } else {
         boaz.parts.animate(boaz, dt, false, 0);
         boazFace(playerPos.x, playerPos.z, dt);
       }
-      if (boaz.t > 1.45 && distToYou <= 3.6) {
+      if (boaz.t > 1.45 && distToYou <= 5.2) {
         if (boaz.afterEnter === "talk25") boazRevealTalk();
         else boazAskHumanOrAlien();
       }
@@ -7336,21 +7364,34 @@
         if (d < targetDist) { targetDist = d; target = e; }
       }
       var distToPlayer = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
-      if (distToPlayer > 16) {
-        // you teleported away — he pops back to your side
-        pos.set(clamp(playerPos.x + 2.4, -SHIP.x + 1, SHIP.x - 1), 0,
-          clamp(playerPos.z + 1.2, SHIP.zFront + 1.2, SHIP.zBack - 1));
+      // far off to your side and behind you — he never sticks to you
+      // and never blocks your aim
+      var rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
+      var wantX = playerPos.x + rightX * 5.4 + Math.sin(yaw) * 2.8;
+      var wantZ = playerPos.z + rightZ * 5.4 + Math.cos(yaw) * 2.8;
+      if (distToPlayer > 18) {
+        // you teleported away — he pops back, still well away from you
+        pos.set(clamp(wantX, -SHIP.x + 1, SHIP.x - 1), 0,
+          clamp(wantZ, SHIP.zFront + 1.2, SHIP.zBack - 1));
         spawnBurst(pos.clone().add(new THREE.Vector3(0, 1.2, 0)),
           0x38bdf8, 26, 2.6, 0.6, 2, 0.4);
         distToPlayer = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
       }
-      // stand off to your side and a little behind, so he never blocks your aim
-      var rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
-      var wantX = playerPos.x + rightX * 2.7 + Math.sin(yaw) * 1.1;
-      var wantZ = playerPos.z + rightZ * 2.7 + Math.cos(yaw) * 1.1;
       var wantDist = Math.hypot(wantX - pos.x, wantZ - pos.z);
-      if (wantDist > 0.7) {
-        boazWalkTo(wantX, wantZ, clamp(wantDist * 1.6, 2.6, 6.4), dt);
+      if (distToPlayer < 4.4) {
+        // you walked up to him — he steps back, keeping his distance
+        var awayX = pos.x - playerPos.x, awayZ = pos.z - playerPos.z;
+        var awayDist = Math.hypot(awayX, awayZ) || 1;
+        var backX = clamp(pos.x + (awayX / awayDist) * 3.2, -SHIP.x + 0.8, SHIP.x - 0.8);
+        var backZ = clamp(pos.z + (awayZ / awayDist) * 3.2, SHIP.zFront + 0.9, SHIP.zBack - 0.8);
+        if (Math.hypot(backX - pos.x, backZ - pos.z) > 0.5) {
+          boazWalkTo(backX, backZ, 4.6, dt);
+          boazFace(playerPos.x, playerPos.z, dt);
+        } else {
+          boaz.parts.animate(boaz, dt, false, 0);
+        }
+      } else if (wantDist > 1.7) {
+        boazWalkTo(wantX, wantZ, clamp(wantDist * 1.15, 2.4, 5.6), dt);
       } else {
         boaz.parts.animate(boaz, dt, false, 0);
       }
@@ -7371,7 +7412,7 @@
           sfx.shoot("laser");
           damageEnemy(target, 30, end, false);
         }
-      } else if (wantDist <= 0.7) {
+      } else if (wantDist <= 1.7 && distToPlayer >= 4.4) {
         boazFace(playerPos.x - Math.sin(yaw) * 6, playerPos.z - Math.cos(yaw) * 6, dt);
       }
     }
@@ -8000,10 +8041,10 @@
     sfx.zap();
     if (!reducedMotion) shake = Math.max(shake, 0.32);
     var pd = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
-    if (pd < 2.7) hurtPlayer(Math.round(10 + 16 * (1 - pd / 2.7)));
+    if (pd < 2.7) hurtPlayer(Math.round((10 + 16 * (1 - pd / 2.7)) * (e.waveBoost || 1)));
     workers.slice().forEach(function (wk) {
       var wd = Math.hypot(wk.mesh.position.x - pos.x, wk.mesh.position.z - pos.z);
-      if (wd < 2.7) hurtWorker(wk, Math.round(10 + 16 * (1 - wd / 2.7)));
+      if (wd < 2.7) hurtWorker(wk, Math.round((10 + 16 * (1 - wd / 2.7)) * (e.waveBoost || 1)));
     });
     killEnemy(e, false); // no score — it blew itself up (acid via killEnemy)
   }
@@ -8273,7 +8314,7 @@
           e.trailTimer -= dt;
           if (e.trailTimer <= 0) {
             e.trailTimer = 0.14;
-            spawnMagmaPool(pos.x, pos.z, e.type === "bossDragon" ? 1.7 : 1.15);
+            spawnMagmaPool(pos.x, pos.z, e.type === "bossDragon" ? 2.6 : 1.15);
             if (Math.random() < 0.6) {
               var ember = pos.clone(); ember.y += 0.25;
               spawnBurst(ember, 0xff8a2a, 3, 1.1, 0.55, -1.5, 0.8);
@@ -8454,14 +8495,14 @@
       } else if (e.type === "bossDragon") {
         /* 🐉 the magma dragon bites — and breathes fireballs */
         e.fireTimer -= dt;
-        if (e.fireTimer <= 0 && distXZ > 4.5 && distXZ < 24) {
+        if (e.fireTimer <= 0 && distXZ > 6.5 && distXZ < 24) {
           e.lunge = 1;
           for (var fb = -1; fb <= 1; fb++) {
             enemyShoot(e, fb * 0.11, 0.95, targetWorker,
-              { kind: "fire", dmg: 26, size: 2, color: 0xff6a00, fromFrac: 0.72 });
+              { kind: "fire", dmg: 48, size: 2.7, color: 0xff6a00, fromFrac: 0.8 });
           }
           sfx.roar();
-          e.fireTimer = e.hp < e.maxHp * 0.4 ? rand(2.6, 3.4) : rand(3.4, 4.4);
+          e.fireTimer = e.hp < e.maxHp * 0.4 ? rand(1.8, 2.5) : rand(2.4, 3.2);
         }
         if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && knockSpeed <= 6 && e.airY < 0.6) {
           e.attackTimer = 1.15;
