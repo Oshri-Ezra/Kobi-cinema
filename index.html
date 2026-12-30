@@ -6213,12 +6213,15 @@
     var big = e.type === "brute" || e.type === "magma" || e.isBoss;
     var center = e.mesh.position.clone();
     center.y += e.def.height * 0.55;
-    // 🫧 however the bubble monster dies, it bursts — and radioactive
-    // acid is left only on the floor right where it exploded
+    // 🫧 the bubble monster bursts when it dies — but the radioactive
+    // acid only comes out if it blew ITSELF up (awardScore false, from
+    // explodeBubble). Kill it yourself and no acid comes out at all.
     if (e.type === "bubble") {
       spawnBurst(center, 0x22d3ee, 34, 4.6, 0.8, 4, 0.35);
-      spawnBurst(center, 0xa3e635, 30, 3.8, 0.95, 6.5, 0.3);
-      spawnAcidPool(e.mesh.position.x, e.mesh.position.z);
+      if (!awardScore) {
+        spawnBurst(center, 0xa3e635, 30, 3.8, 0.95, 6.5, 0.3);
+        spawnAcidPool(e.mesh.position.x, e.mesh.position.z);
+      }
     }
     spawnBurst(center, 0x991b1b, big ? 110 : 42, big ? 6.5 : 4.4, 1.0, 4.2, 0.25);
     spawnBurst(center, e.def.color, big ? 60 : 22, big ? 5.2 : 3.6, 0.85, 3.6, 0.3);
@@ -7984,8 +7987,8 @@
      your head — faster and faster, so running only delays it — then
      hangs above you beeping and swelling, and explodes. The blast
      hurts if you're still under it, and radioactive acid is left
-     ONLY on the floor where it burst. Shoot it down first and it
-     still pops, but with no blast damage — just the acid below. */
+     ONLY on the floor where it burst. Kill it yourself first and it
+     just pops — no blast damage and no acid comes out. */
   function explodeBubble(e) {
     var pos = e.mesh.position;
     var center = pos.clone(); center.y += e.def.height * 0.55;
