@@ -781,59 +781,6 @@
     80% { opacity: 1; }
     100% { transform: scale(.92); opacity: .25; }
   }
-  /* ---------- 👤 משתמשים: התחברות / רישום ---------- */
-  #authOverlay {
-    z-index: 20;
-    background: radial-gradient(ellipse at 50% 36%, rgba(69,10,10,.55), rgba(5,3,8,.88) 80%);
-  }
-  .auth-panel { width: min(440px, 100%); text-align: center; }
-  .auth-sub { margin: 6px auto 0 !important; font-size: 15px !important; }
-  .auth-field { display: block; text-align: start; margin-top: 12px; }
-  .auth-field[hidden] { display: none; }
-  .auth-field > span {
-    display: block; font-size: 14px; font-weight: 900; color: #e8c37a; margin-bottom: 5px;
-  }
-  .auth-field input, .auth-field select {
-    width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 12px;
-    font-family: inherit; font-size: 18px; font-weight: 800; text-align: center;
-    color: #fff7e8; background: rgba(255,255,255,.07);
-    border: 1.5px solid rgba(216,164,65,.55); outline: none;
-    user-select: text; -webkit-user-select: text;
-  }
-  .auth-field select { text-align: start; }
-  .auth-field select option { background: #1a0f1c; color: #fff7e8; }
-  .auth-field input:focus, .auth-field select:focus {
-    border-color: #fde047; box-shadow: 0 0 0 3px rgba(253,224,71,.25);
-  }
-  .auth-hint { font-size: 13px; font-weight: 700; color: #c9b18a; margin-top: 6px; }
-  /* 👁️ show/hide password: eye button inside the field */
-  .pass-wrap { position: relative; display: block; }
-  .pass-wrap input { padding-inline-end: 54px; }
-  .pass-toggle {
-    position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%);
-    width: 42px; height: 42px; padding: 0; border: 0; border-radius: 10px;
-    background: transparent; color: #e8c37a; cursor: pointer;
-    display: grid; place-items: center; font-family: inherit;
-  }
-  .pass-toggle:active { transform: translateY(-50%) scale(.92); background: rgba(255,255,255,.08); }
-  .pass-toggle svg { width: 25px; height: 25px; fill: currentColor; pointer-events: none; }
-  .pass-toggle .eye-off { display: none; }
-  .pass-toggle.showing .eye-on { display: none; }
-  .pass-toggle.showing .eye-off { display: block; }
-  .auth-error {
-    min-height: 26px; margin-top: 10px; font-size: 16px; font-weight: 900; color: #fca5a5;
-  }
-  .auth-error.ok { color: #86efac; }
-  .auth-submit { width: 100%; margin-top: 4px; }
-  #homeUserChip, .user-chip-btn { padding: 5px 12px; font-size: 14px; }
-  .user-chip-btn { font-family: inherit; cursor: pointer; color: #fde68a; }
-  .user-chip-btn:active { transform: scale(.95); }
-  @media (orientation: landscape) and (max-height: 540px) {
-    .auth-field { margin-top: 8px; }
-    .auth-field input, .auth-field select { min-height: 44px; font-size: 16px; }
-    .auth-error { min-height: 22px; margin-top: 6px; font-size: 15px; }
-  }
-
   /* ---------- 🌍 עולמות: קובי בקולנוע / קובי בחלל ---------- */
   #worldsOverlay {
     z-index: 12;
@@ -841,7 +788,7 @@
   }
   .worlds-panel { width: min(560px, 96vw); }
   .worlds-panel h2 { color: #bae6fd; text-shadow: 0 0 26px rgba(56,189,248,.75); }
-  .worlds-sub { margin: 2px auto 14px !important; }
+  .worlds-sub { margin: 2px auto 14px !important; font-size: 15px !important; }
   .world-list { display: grid; gap: 11px; }
   .world-card {
     display: flex; align-items: center; gap: 14px; text-align: start;
@@ -978,8 +925,6 @@
     <h1 id="homeTitle">קובי בקולנוע</h1>
     <p id="homeDesc">אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b></p>
     <div class="chip-row">
-      <span class="chip" id="homeUserChip">👤 <b id="homeUserName"></b></span>
-      <button class="chip user-chip-btn" id="logoutBtn">🚪 התנתק</button>
       <span class="chip" id="homeWeaponChip">🍿 הנשק שלך: <b id="homeWeapon">פופקורן</b></span>
       <span class="chip">🪙 יש לך <b id="homeCoins">150 ₪</b></span>
       <span class="chip" id="homeBossChip">👑 בוס בגל 5</span>
@@ -1121,7 +1066,7 @@
     <div class="shop-panel worlds-panel" role="dialog" aria-label="עולמות">
       <button class="wheel-close" id="worldsClose" aria-label="סגור את העולמות">✕</button>
       <h2>🌍 עולמות</h2>
-      <p class="auth-sub worlds-sub">בחר איפה לשחק — לכל עולם יש נשקים משלו!</p>
+      <p class="worlds-sub">בחר איפה לשחק — לכל עולם יש נשקים משלו!</p>
       <div class="world-list">
         <button class="world-card" id="worldCinemaCard">
           <span class="world-icon">🎬</span>
@@ -1144,43 +1089,6 @@
     </div>
   </div>
 
-  <div class="overlay" id="authOverlay">
-    <div class="shop-panel auth-panel" role="dialog" aria-label="משתמש">
-      <h2 id="authTitle">👤 התחברות</h2>
-      <p class="auth-sub" id="authSub">התחבר עם השם והסיסמה שלך</p>
-      <div class="shop-tabs" role="tablist" aria-label="התחברות או משתמש חדש">
-        <button type="button" class="shop-tab" id="authTabLogin" role="tab" aria-selected="false">התחברות</button>
-        <button type="button" class="shop-tab" id="authTabRegister" role="tab" aria-selected="false">משתמש חדש</button>
-      </div>
-      <form id="authForm" novalidate>
-        <label class="auth-field"><span>שם משתמש</span>
-          <input id="authName" type="text" autocomplete="username" maxlength="20" dir="auto" placeholder="לדוגמה king" />
-        </label>
-        <div class="auth-hint">לפחות 3 אותיות · בלי רווחים · king ו־King זה אותו שם</div>
-        <label class="auth-field"><span>סיסמה</span>
-          <span class="pass-wrap">
-            <input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••" />
-            <button type="button" class="pass-toggle" data-target="authPass" aria-label="הצג סיסמה" aria-pressed="false">
-              <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
-              <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 2 2 3.3l3.2 3.2C3.6 7.7 2.2 9.7 1.2 12c1.7 4.4 6 7.5 10.8 7.5 1.6 0 3.1-.3 4.5-.9l2.2 2.2L20 19.5 3.3 2zM12 17a5 5 0 0 1-4.9-4L9.6 9.6A3 3 0 0 0 14.4 14.4L17 17c-1.4.7-3 1-5 1zm7.4-2.4-2-2A5 5 0 0 0 12 7.5c-.7 0-1.4.1-2 .4L8 5.9c1.2-.5 2.6-.9 4-.9 5 0 9.3 3.1 11 7.5-.8 2-2.1 3.7-3.6 5z"/></svg>
-            </button>
-          </span>
-        </label>
-        <label class="auth-field" id="authPass2Field" hidden><span>סיסמה שוב (לאימות)</span>
-          <span class="pass-wrap">
-            <input id="authPass2" type="password" autocomplete="new-password" placeholder="אותה סיסמה עוד פעם" />
-            <button type="button" class="pass-toggle" data-target="authPass2" aria-label="הצג סיסמה" aria-pressed="false">
-              <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
-              <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 2 2 3.3l3.2 3.2C3.6 7.7 2.2 9.7 1.2 12c1.7 4.4 6 7.5 10.8 7.5 1.6 0 3.1-.3 4.5-.9l2.2 2.2L20 19.5 3.3 2zM12 17a5 5 0 0 1-4.9-4L9.6 9.6A3 3 0 0 0 14.4 14.4L17 17c-1.4.7-3 1-5 1zm7.4-2.4-2-2A5 5 0 0 0 12 7.5c-.7 0-1.4.1-2 .4L8 5.9c1.2-.5 2.6-.9 4-.9 5 0 9.3 3.1 11 7.5-.8 2-2.1 3.7-3.6 5z"/></svg>
-            </button>
-          </span>
-        </label>
-        <div class="auth-error" id="authError" aria-live="polite"></div>
-        <button class="big-btn auth-submit" id="authSubmit" type="submit">התחבר ▶</button>
-      </form>
-    </div>
-  </div>
-
   <div id="errBox"></div>
 </div>
 
@@ -1197,18 +1105,15 @@
 </script>
 <script>
 /* קובי בקולנוע — static GitHub Pages copy.
-   👤 User accounts, saved in this browser: the first time you enter
-   you register (username with no spaces, unique ignoring upper/lower
-   case — "king" blocks "King" — and the password typed twice to be
-   sure), and from then on that user exists on this device. Each user
-   keeps their own progress (coins / best / leaderboard / daily
-   reward / shop inventory / workers / permanent upgrades /
-   achievements); you can log in and log out — logging out only ends
-   the session, the account and its progress always stay saved on
-   this device. Only the user "היוצר" 👑 is the creator: he gets a
-   crown by his name and a one-time grant of 100,000 ₪. There is no
-   admin panel. Progress saved before accounts
-   existed goes to that first user, so nothing is lost. */
+   💾 No user accounts: there is ONE progress save on this device
+   (coins / best / leaderboard / daily reward / shop inventory /
+   workers / permanent upgrades / achievements / world), kept in
+   this browser under a key that never changes — so leaving and
+   coming back, and opening a newer version of the game (a new
+   ?v= link), always keeps the same progress. The first time this
+   version opens on a device that still has the old user accounts,
+   the progress of whoever played last (or of "היוצר" 👑) moves
+   into the single save, so nothing is lost. */
 (function () {
   "use strict";
   var KEY = "kobi-cinema-save-v1";
@@ -1309,361 +1214,116 @@
   };
   function cloneSave(s) { return clean(JSON.parse(JSON.stringify(s))) || clean(DEFAULTS); }
 
-/* ---------------- 👤 משתמשים ----------------
-     Users live in this browser (localStorage), each with their own
-     save. The username has no spaces and is unique ignoring
-     upper/lower case: if "king" exists, "King" cannot register.
-     The password is typed twice at registration and stored only as
-     a salted hash. Only the user "היוצר" 👑 is the creator (crown
-     by his name + a one-time 100,000 ₪ grant) — nobody else, ever.
-     There is no admin panel.
-     Logging out only clears "current" (who is logged
-     in): the user record itself is never deleted, so the same user
-     can always log back in with the same password and progress. */
-  var USERS_KEY = "kobi-cinema-users-v2";
-  // 👑 ONLY the user "היוצר" is the creator — nobody else, ever:
-  // not the first user registered on this device, and not an
-  // account that was saved as the creator before this rule
-  // (loadStore clears the creator flag from every other user).
-  // He gets a crown by his name and a one-time grant of
-  // 100,000 ₪. The creatorBonus100k flag is saved on his account,
-  // so the grant is given exactly once: logging in again,
-  // reloading or spending the money never grants it a second
-  // time. If "היוצר" does not exist on this device yet, he gets
-  // both when he registers. There is no admin panel.
-  var CREATOR_USER_KEYS = ["היוצר"];
-  var CREATOR_BONUS = 100000;
-  function isCreatorUser(u) { return CREATOR_USER_KEYS.indexOf(u.key) !== -1; }
-  function grantCreatorBonus(u) {
-    if (!isCreatorUser(u) || u.creatorBonus100k === true) return false;
-    u.save.coins = num(u.save.coins + CREATOR_BONUS, 1e9);
-    u.creatorBonus100k = true;
-    return true;
-  }
-  function loadStore() {
-    var raw = null;
-    try { raw = JSON.parse(localStorage.getItem(USERS_KEY) || "null"); } catch (e) { raw = null; }
-    var users = [];
-    if (raw && Array.isArray(raw.users)) {
-      raw.users.forEach(function (u) {
-        if (!u || typeof u.name !== "string" || typeof u.salt !== "string" || typeof u.hash !== "string") return;
-        var name = u.name.trim();
-        // An account that already exists always stays — even if its
-        // name would not pass today's registration rules.
-        if (!name) return;
-        var key = name.toLowerCase();
-        if (users.some(function (x) { return x.key === key; })) return;
-        // Keep every field the account already has (e.g. kickedUntil)
-        // so saving can never quietly strip part of a user away.
-        users.push(Object.assign({}, u, {
-          name: name, key: key, salt: u.salt, hash: u.hash,
-          creator: u.creator === true,
-          creatorBonus100k: u.creatorBonus100k === true,
-          save: clean(u.save) || cloneSave(DEFAULTS),
-          createdAt: num(u.createdAt, 1e15)
-        }));
-      });
-    }
-    // 👑 Only the user "היוצר" is the creator. His creator flag is
-    // set here (and his one-time 100,000 ₪ grant given); every
-    // other user's flag is cleared.
-    users.forEach(function (u) {
-      u.creator = isCreatorUser(u);
-      if (u.creator) grantCreatorBonus(u);
-    });
-    function knownKey(k) {
-      return typeof k === "string" && users.some(function (x) { return x.key === k; }) ? k : null;
-    }
-    var current = knownKey(raw && raw.current);
-    var currentUser = current ? users.filter(function (x) { return x.key === current; })[0] : null;
-    if (currentUser && num(currentUser.kickedUntil, 1e15) > Date.now()) current = null;
-    var last = knownKey(raw && raw.last) || current ||
-      (users.length ? users[users.length - 1].key : null);
-    // Preserve any other top-level fields already in the store.
-    var result = (raw && typeof raw === "object" && !Array.isArray(raw))
-      ? Object.assign({}, raw) : {};
-    result.users = users;
-    result.current = current;
-    result.last = last;
-    return result;
-  }
-  var store = loadStore();
+/* ---------------- 💾 שמירה אחת במכשיר ----------------
+     There are no users any more and no login: the game opens
+     straight to the home screen and the one progress save on this
+     device is always there. SAVE_KEY must NEVER be renamed —
+     localStorage belongs to the site, not to the ?v= version in
+     the link, so the same save is found again after leaving and
+     re-entering and after every version update. */
+  var SAVE_KEY = "kobi-cinema-progress";
+  var USERS_KEY = "kobi-cinema-users-v2"; // old accounts — migration source only
+  var CREATOR_BONUS = 100000; // 👑 "היוצר"'s one-time grant, if it was never given
 
-  // Progress from before accounts existed (the single save, or an even
-  // older account save) is kept aside for the first user who registers
-  // on this device, so that user does not lose anything.
-  var legacySave = null;
-  if (!store.users.length) {
-    try { legacySave = clean(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) { legacySave = null; }
-    if (!legacySave) {
-      try {
-        var old = JSON.parse(localStorage.getItem(OLD_USERS_KEY) || "null");
-        if (old && old.users && typeof old.users === "object") {
-          var oldUser = (old.current && old.users[old.current]) || null;
-          if (!oldUser) {
-            var oldKeys = Object.keys(old.users);
-            if (oldKeys.length) oldUser = old.users[oldKeys[0]];
-          }
-          if (oldUser) legacySave = clean(oldUser.save);
-        }
-      } catch (e) {}
-    }
+  function readJSON(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
   }
-  // The old single save / old account keys are left untouched as a
-  // backup: restoring accounts must never delete anyone's progress.
-
-  function persist() {
+  function writeSave(save) {
     try {
-      var json = JSON.stringify(store);
-      localStorage.setItem(USERS_KEY, json);
-      return localStorage.getItem(USERS_KEY) === json;
+      var json = JSON.stringify(save);
+      localStorage.setItem(SAVE_KEY, json);
+      return localStorage.getItem(SAVE_KEY) === json;
     } catch (e) { return false; }
   }
-  function findUser(key) {
-    for (var i = 0; i < store.users.length; i++) {
-      if (store.users[i].key === key) return store.users[i];
+  // Roughly how far a save has got — only used to pick which old
+  // account's progress becomes the single save when nobody was
+  // logged in and there is no "היוצר" on this device.
+  function progressScore(s) {
+    if (!s) return -1;
+    var k = (s.stats && s.stats.kills) || {};
+    return s.coins + s.best +
+      ((s.stats && s.stats.bestWave) || 0) * 10000 +
+      (num(k.monster, 1e7) + num(k.speeder, 1e7) + num(k.spitter, 1e7) +
+       num(k.brute, 1e7) + num(k.boss, 1e7)) * 10;
+  }
+  // First open after the users were removed: move the existing
+  // progress into the single save so nothing is lost — whoever was
+  // logged in / played last, else "היוצר" 👑, else the account that
+  // got furthest; failing that, the even older single save. The old
+  // keys are left untouched as a backup.
+  function migrateOldProgress() {
+    var store = readJSON(USERS_KEY);
+    if (store && Array.isArray(store.users)) {
+      var users = store.users.filter(function (u) {
+        return u && typeof u.name === "string" && u.name.trim() && u.save;
+      });
+      function byKey(k) {
+        if (typeof k !== "string") return null;
+        for (var i = 0; i < users.length; i++) {
+          if (users[i].name.trim().toLowerCase() === k) return users[i];
+        }
+        return null;
+      }
+      var chosen = byKey(store.current) || byKey(store.last) || byKey("היוצר");
+      if (!chosen) {
+        users.forEach(function (u) {
+          if (!chosen || progressScore(clean(u.save)) > progressScore(clean(chosen.save))) chosen = u;
+        });
+      }
+      if (chosen) {
+        var s = clean(chosen.save);
+        if (s) {
+          // 👑 If "היוצר" somehow never got his one-time 100,000 ₪,
+          // give it now — once, as part of the move.
+          if (chosen.name.trim().toLowerCase() === "היוצר" && chosen.creatorBonus100k !== true) {
+            s.coins = num(s.coins + CREATOR_BONUS, 1e9);
+          }
+          return s;
+        }
+      }
+    }
+    var legacy = clean(readJSON(KEY));
+    if (legacy) return legacy;
+    var old = readJSON(OLD_USERS_KEY);
+    if (old && old.users && typeof old.users === "object") {
+      var oldUser = (old.current && old.users[old.current]) || null;
+      if (!oldUser) {
+        var oldKeys = Object.keys(old.users);
+        if (oldKeys.length) oldUser = old.users[oldKeys[0]];
+      }
+      if (oldUser) return clean(oldUser.save);
     }
     return null;
   }
-  function currentUser() {
-    return store.current ? findUser(store.current) : null;
+
+  var rawSave = readJSON(SAVE_KEY);
+  var save = (rawSave && isFinite(Number(rawSave.coins))) ? clean(rawSave) : null;
+  if (!save) {
+    save = migrateOldProgress() || cloneSave(DEFAULTS);
+    writeSave(save); // lock the move in right away, even if the game is closed now
   }
+  window.__kobiInitialSave = cloneSave(save);
 
-  var initialUser = currentUser();
-  window.__kobiInitialSave = initialUser ? cloneSave(initialUser.save) : cloneSave(DEFAULTS);
-
-  // Saves go to whoever is logged in. The pending snapshot remembers
-  // its owner, so a flush after switching users can never write one
-  // user's progress over another's. Logged out, nothing is saved.
+  // Every change is written to the same key (debounced a touch, and
+  // flushed the moment the page is hidden or closed), so progress
+  // survives leaving and re-entering — and every future version.
   var pending = null, timer = 0;
   function flush() {
     if (timer) { clearTimeout(timer); timer = 0; }
     if (!pending) return;
-    var owner = findUser(pending.key);
-    if (owner) {
-      owner.save = pending.snapshot;
-      persist();
-    }
-    pending = null;
+    if (writeSave(pending)) pending = null;
   }
   window.__kobiQueueSave = function (snapshot) {
-    var user = currentUser();
-    if (!user) return;
     var cleaned = clean(snapshot);
     if (!cleaned) return;
-    pending = { key: user.key, snapshot: cleaned };
+    pending = cleaned;
     if (!timer) timer = setTimeout(flush, 250);
   };
   window.__kobiRecordRun = function () {}; // the run is already in the snapshot's leaderboard
   window.__kobiSaveReady = function () {};
   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
   window.addEventListener("pagehide", flush);
-
-  /* Passwords are stored only as a salted hash (SHA-256 where the
-     browser offers it, an iterated hash otherwise). */
-  function makeSalt() {
-    var bytes = new Uint8Array(16), i, out = "";
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
-    else for (i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-    for (i = 0; i < bytes.length; i++) out += ("0" + bytes[i].toString(16)).slice(-2);
-    return out;
-  }
-  function fallbackHash(str) {
-    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (var r = 0; r < 2000; r++) {
-      for (var i = 0; i < str.length; i++) {
-        var ch = str.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    }
-    return ("0000000" + (h2 >>> 0).toString(16)).slice(-8) +
-           ("0000000" + (h1 >>> 0).toString(16)).slice(-8);
-  }
-  function hashPassword(password, salt, algo) {
-    var text = salt + ":" + password;
-    if (algo !== "fb" && window.crypto && crypto.subtle && window.TextEncoder) {
-      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
-        var hex = "";
-        new Uint8Array(buf).forEach(function (b) { hex += ("0" + b.toString(16)).slice(-2); });
-        return "s256:" + hex;
-      }).catch(function () {
-        return algo === "s256" ? null : "fb:" + fallbackHash(text);
-      });
-    }
-    if (algo === "s256") return Promise.resolve(null);
-    return Promise.resolve("fb:" + fallbackHash(text));
-  }
-
-  /* ---------------- Auth UI ---------------- */
-  function el(id) { return document.getElementById(id); }
-  var authOverlay = el("authOverlay");
-  var authMode = store.users.length ? "login" : "register";
-  var authBusy = false;
-
-  function setAuthError(msg) { el("authError").textContent = msg || ""; }
-
-  /* 👁️ Eye button in each password field: tap to see the password,
-     tap again to hide it. */
-  function hidePasswords() {
-    document.querySelectorAll(".pass-toggle").forEach(function (btn) {
-      el(btn.getAttribute("data-target")).type = "password";
-      btn.classList.remove("showing");
-      btn.setAttribute("aria-pressed", "false");
-      btn.setAttribute("aria-label", "הצג סיסמה");
-    });
-  }
-  document.querySelectorAll(".pass-toggle").forEach(function (btn) {
-    btn.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      var input = el(btn.getAttribute("data-target"));
-      var show = input.type === "password";
-      input.type = show ? "text" : "password";
-      btn.classList.toggle("showing", show);
-      btn.setAttribute("aria-pressed", String(show));
-      btn.setAttribute("aria-label", show ? "הסתר סיסמה" : "הצג סיסמה");
-      input.focus();
-    });
-  });
-  function setAuthMode(mode) {
-    authMode = mode;
-    var register = mode === "register";
-    el("authTabLogin").classList.toggle("active", !register);
-    el("authTabRegister").classList.toggle("active", register);
-    el("authTabLogin").setAttribute("aria-selected", String(!register));
-    el("authTabRegister").setAttribute("aria-selected", String(register));
-    el("authTitle").textContent = register ? "👤 משתמש חדש" : "👤 התחברות";
-    el("authSub").textContent = register
-      ? (store.users.length
-          ? "צור משתמש חדש — הוא יישמר במכשיר גם אחרי התנתקות, וההתקדמות שלו רק אצלו"
-          : (legacySave
-              ? "ברוך הבא! צור משתמש כדי לשחק — ההתקדמות שלך תעבור אליו, והוא יישמר גם אחרי התנתקות"
-              : "ברוך הבא! צור משתמש כדי לשחק — הוא יישמר במכשיר גם אחרי התנתקות"))
-      : (store.users.length
-          ? "המשתמש שלך נשמר במכשיר גם אחרי התנתקות — התחבר עם הסיסמה כדי להמשיך"
-          : "עוד אין משתמשים במכשיר הזה — צור משתמש חדש");
-    el("authPass2Field").hidden = !register;
-    el("authPass").setAttribute("autocomplete", register ? "new-password" : "current-password");
-    el("authSubmit").textContent = register ? "צור משתמש ▶" : "התחבר ▶";
-    hidePasswords();
-    setAuthError("");
-  }
-  function updateHomeUser() {
-    var user = currentUser();
-    el("homeUserName").textContent = user ? user.name + (user.creator ? " 👑" : "") : "";
-    el("homeUserChip").hidden = !user;
-    el("logoutBtn").hidden = !user;
-  }
-  function enterGame(user) {
-    flush(); // any pending save still belongs to its owner
-    store.current = user.key;
-    store.last = user.key;
-    persist();
-    authOverlay.hidden = true;
-    el("authPass").value = "";
-    el("authPass2").value = "";
-    hidePasswords();
-    setAuthError("");
-    updateHomeUser();
-    if (window.__kobiApplySave) window.__kobiApplySave(cloneSave(user.save));
-  }
-
-  el("authTabLogin").addEventListener("click", function () { setAuthMode("login"); });
-  el("authTabRegister").addEventListener("click", function () { setAuthMode("register"); });
-  el("authForm").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    if (authBusy) return;
-    var name = el("authName").value.trim();
-    var password = el("authPass").value;
-    if (!name) { setAuthError("צריך לכתוב שם משתמש"); return; }
-    if (authMode === "register" && /\s/.test(name)) { setAuthError("אסור רווחים בשם המשתמש"); return; }
-    if (authMode === "register" && name.length < 3) { setAuthError("שם המשתמש צריך להיות לפחות 3 אותיות"); return; }
-    if (authMode === "register" && name.length > 20) { setAuthError("השם ארוך מדי — עד 20 תווים"); return; }
-    var key = name.toLowerCase(); // king and King are the same name
-    if (authMode === "register") {
-      if (findUser(key)) { setAuthError("השם הזה כבר תפוס — בחר שם אחר"); return; }
-      if (password.length < 4) { setAuthError("הסיסמה קצרה מדי — לפחות 4 תווים"); return; }
-      if (password !== el("authPass2").value) {
-        setAuthError("הסיסמאות לא זהות — כתוב את אותה סיסמה פעמיים");
-        return;
-      }
-      authBusy = true;
-      el("authSubmit").disabled = true;
-      var salt = makeSalt();
-      hashPassword(password, salt).then(function (hash) {
-        authBusy = false;
-        el("authSubmit").disabled = false;
-        var isFirst = store.users.length === 0;
-        var designated = isCreatorUser({ key: key });
-        var user = {
-          name: name, key: key, salt: salt, hash: hash,
-          // Only "היוצר" is the creator (crown + one-time grant).
-          // Every other user — including the first on this device —
-          // never is.
-          creator: designated,
-          save: (isFirst && legacySave) ? cloneSave(legacySave) : cloneSave(DEFAULTS),
-          createdAt: Date.now()
-        };
-        // 👑 "היוצר" also gets his one-time 100,000 ₪ on registering.
-        grantCreatorBonus(user);
-        store.users.push(user);
-        if (!persist()) {
-          // Never pretend the account exists if the browser refused
-          // to store it — the user would lose it on the next visit.
-          store.users.pop();
-          setAuthError("לא הצלחנו לשמור את המשתמש במכשיר — נסה שוב");
-          return;
-        }
-        if (isFirst) legacySave = null;
-        enterGame(user);
-      });
-    } else {
-      var user = findUser(key);
-      if (!user) { setAuthError("אין משתמש כזה — בדוק את השם או צור משתמש חדש"); return; }
-      if (num(user.kickedUntil, 1e15) > Date.now()) {
-        setAuthError("🚫 קיבלת קיק — אפשר להתחבר שוב ב־" +
-          new Date(user.kickedUntil).toLocaleString("he-IL"));
-        return;
-      }
-      if (!password) { setAuthError("צריך לכתוב סיסמה"); return; }
-      authBusy = true;
-      el("authSubmit").disabled = true;
-      hashPassword(password, user.salt, user.hash.split(":")[0]).then(function (hash) {
-        authBusy = false;
-        el("authSubmit").disabled = false;
-        if (hash !== null && hash === user.hash) enterGame(user);
-        else setAuthError("סיסמה לא נכונה — נסה שוב");
-      });
-    }
-  });
-  el("logoutBtn").addEventListener("click", function () {
-    flush(); // the progress stays with the user who earned it
-    var user = currentUser();
-    // 🚪 Logout ends the session only: store.users is untouched, so
-    // this account always still exists and can log straight back in.
-    store.current = null;
-    if (user) store.last = user.key;
-    persist();
-    el("authName").value = user ? user.name : "";
-    el("authPass").value = "";
-    el("authPass2").value = "";
-    setAuthMode("login");
-    authOverlay.hidden = false;
-    updateHomeUser();
-  });
-
-  // Typing in this overlay must never reach the game's keys
-  // (Space/Enter would start the game, B would open the shop…).
-  authOverlay.addEventListener("keydown", function (ev) { ev.stopPropagation(); });
-  authOverlay.addEventListener("keyup", function (ev) { ev.stopPropagation(); });
-
-  setAuthMode(authMode);
-  var lastUser = store.last ? findUser(store.last) : null;
-  if (lastUser && !initialUser) el("authName").value = lastUser.name;
-  updateHomeUser();
-  authOverlay.hidden = !!initialUser;
+  window.addEventListener("beforeunload", flush);
 })();
 </script>
 <script>
@@ -3614,9 +3274,10 @@
     magma:    { name: "מפלצת מגמה",   hp: 320,  speed: 1.12, radius: 0.98, height: 3.1,  score: 600,  color: 0x2b2320, belly: 0xff6a00, eye: 0xffc400, range: 2.3,  dmg: 24, scale: 1.25, coins: 45, achKey: "brute", magmaTrail: true },
     scorpion: { name: "עקרב גלקסיה",  hp: 85,   speed: 2.7,  radius: 0.85, height: 1.55, score: 200,  color: 0x6d28a8, belly: 0xa78bfa, eye: 0xfde047, range: 1.9,  dmg: 14, scale: 1, coins: 15, achKey: "speeder", headFrac: 0.42 },
     gspider:  { name: "עכביש גלקסיה", hp: 150,  speed: 2.05, radius: 0.9,  height: 1.6,  score: 300,  color: 0x312e81, belly: 0x818cf8, eye: 0x67e8f9, range: 2.0,  dmg: 16, scale: 1, coins: 20, achKey: "monster", headFrac: 0.62 },
-    /* 🫧 מפלצת בועה — only in wave 9 of the ship: a dark spiky orb
-       (like the photo) that flies over your head, explodes there and
-       leaves radioactive acid only where it burst (see updateBubble) */
+    /* 🫧 מפלצת בועה — in the ship from wave 9 on, several per wave
+       and arriving in pairs: a dark spiky orb (like the photo) that
+       flies over your head, explodes there and leaves radioactive
+       acid only where it burst (see updateBubble) */
     bubble:   { name: "מפלצת בועה",   hp: 110,  speed: 3.2,  radius: 0.95, height: 2.0,  score: 350,  color: 0x14161c, belly: 0x22d3ee, eye: 0x38bdf8, range: 1.6,  dmg: 18, scale: 1, coins: 25, achKey: "monster", headFrac: 0.55 },
     /* 🚀 the space bosses: astronaut 5 · moon worm 10 · galaxy titan 15
        · magma dragon 20 (then the cycle repeats, stronger) */
@@ -3625,8 +3286,9 @@
     bossTitan:  { name: "הבוס — טיטן גלקסיה", hp: 2200, speed: 1.0, radius: 1.7, height: 5.3, score: 8000, color: 0x2e1065, belly: 0xec4899, eye: 0xf472b6, range: 10.5, dmg: 34, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
     bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 7500, speed: 1.35, radius: 2.55, height: 6.8, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 5.0, dmg: 65, scale: 1.55, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true },
     /* 👽 בועז, הבוס האחרון של הירח (גל 25): he helped you from wave 15
-       and was an alien all along — REALLY hard to kill (6500 health) */
-    bossBoaz:   { name: "הבוס האחרון של הירח — בועז החייזר", hp: 6500, speed: 1.35, radius: 1.3, height: 4.7, score: 20000, color: 0x4c1d95, belly: 0xec4899, eye: 0xf43f5e, range: 10.5, dmg: 38, scale: 1.35, boss: true, ranged: true, coins: 1000, achKey: "boss", headFrac: 0.9 }
+       and was an alien all along — REALLY hard to kill (9000 health,
+       stronger hits than before) */
+    bossBoaz:   { name: "הבוס האחרון של הירח — בועז החייזר", hp: 9000, speed: 1.5, radius: 1.3, height: 4.7, score: 20000, color: 0x4c1d95, belly: 0xec4899, eye: 0xf43f5e, range: 10.5, dmg: 50, scale: 1.35, boss: true, ranged: true, coins: 1000, achKey: "boss", headFrac: 0.9 }
   };
   function isBossType(t) { return !!(ENEMY_TYPES[t] && ENEMY_TYPES[t].boss); }
   var SPACE_BOSS_CYCLE = ["bossAstro", "bossWorm", "bossTitan", "bossDragon"];
@@ -4955,7 +4617,7 @@
       navR: type === "boss" ? (flyingBoss ? 0.7 : 0.82) : type === "brute" ? 0.6
         : type === "spitter" ? 0.38 : type === "speeder" ? 0.33 : 0.36,
       trailTimer: 0,
-      bubbleAge: 0, bubbleFuse: 0, bubbleBeep: 0, // 🫧 מפלצת בועה (wave 9)
+      bubbleAge: 0, bubbleFuse: 0, bubbleBeep: 0, // 🫧 מפלצת בועה (space, wave 9+)
       path: null, pathFor: null, repathT: Math.random() * 0.4,
       emerge: 1, emergeFrom: null, emergeTo: null
     };
@@ -5194,7 +4856,7 @@
   // Shop inventory, saved on the server: bought weapons are owned for
   // good; bombs are counts you spend in the game.
   var savedInventory = (savedProfile && savedProfile.inventory) || null;
-  // 🚀 the space world and the world you left off in, saved per user
+  // 🚀 the space world and the world you left off in, saved on this device
   spaceUnlocked = !!(savedProfile && (savedProfile.spaceUnlocked || achStats.bestWave >= 25));
   world = savedProfile && savedProfile.world === "space" && spaceUnlocked ? "space" : "cinema";
   var owned = WEAPONS.map(function (w, i) {
@@ -5301,7 +4963,7 @@
   var combo = 0, comboTimer = 0, multiplier = 1;
   var ammo = WEAPONS[0].mag, reloading = 0, reloadTotal = 1, fireCooldown = 0, rapidTimer = 0;
   var spawnQueue = 0, spawnTimer = 0, waveState = "spawning", intermission = 0;
-  var bubbleQueue = 0; // 🫧 bubble monsters still to come (wave 9 only)
+  var bubbleQueue = 0; // 🫧 bubble monsters still to come this wave (space, wave 9+)
   var time = 0, shake = 0, dmgFlash = 0, healFlash = 0, lastGrowlTime = -9;
   var firing = false;
   var yaw = 0, pitch = -0.02;
@@ -5385,9 +5047,9 @@
         : def.id === "mahmoud" ? "workerOptMahmoud" : "workerOptSuper");
       var n = waitingWorkers.filter(function (w) { return w.type === def.id; }).length;
       opt.textContent = def.icon + " " + def.name + " ×" + n;
-      opt.disabled = n <= 0;
+      opt.disabled = n <= 0 || workers.length > 0; // one worker at a time
     });
-    if (state !== "playing" || waitingTotal <= 0) $("workerMenu").classList.remove("show");
+    if (state !== "playing" || waitingTotal <= 0 || workers.length > 0) $("workerMenu").classList.remove("show");
     $("invisibleVignette").style.opacity = invisibleTimer > 0 && state === "playing" ? "1" : "0";
     crosshair.style.display = state === "playing" ? "block" : "none";
     var hideHud = state === "menu";
@@ -5488,8 +5150,9 @@
       // 🚀 the ship's own monsters, gentler than before: scorpions and
       // galaxy spiders first, and the magma monster (as strong as the
       // red brute) only joins from wave 7 — quietly, no announcement.
-      // 🫧 Bubble monsters are not in this pool at all: exactly three
-      // of them are mixed into wave 9, and no other wave (bubbleQueue).
+      // 🫧 Bubble monsters are not in this pool at all: several of
+      // them are mixed into every wave from wave 9 on (bubbleQueue),
+      // arriving in pairs so there is more than one at a time.
       var spool = ["scorpion", "gspider", "scorpion"];
       if (wave >= 2) spool.push("gspider");
       if (wave >= 5) spool.push("scorpion");
@@ -5554,11 +5217,13 @@
     } else if (isSpace()) {
       // 🚀 easier waves in the ship: fewer monsters in every wave
       // (wave 1: 5, wave 9: 13, wave 14: 17), and from wave 16 only
-      // a handful. 🫧 Exactly three of wave 9's monsters are bubble
-      // monsters — they appear in no other wave.
+      // a handful. 🫧 Bubble monsters: more than one — six of wave
+      // 9's monsters, five in waves 11–14 and three from wave 16 on
+      // (where the whole wave is smaller). They take the place of
+      // regular monsters, so the wave's total count is unchanged.
       spawnQueue = n >= 16 ? 6 + Math.ceil((n - 16) * 0.4)
         : 4 + Math.ceil(n * 0.9);
-      bubbleQueue = n === 9 ? 3 : 0;
+      bubbleQueue = n < 9 ? 0 : n === 9 ? 6 : n >= 16 ? 3 : 5;
       showBanner(n === 1 ? "המפלצות פורצות לחללית! 🚀" : "גל " + n);
     } else {
       // 🌊 from wave 16: MANY fewer monsters — wave 16 drops from 29 to 8
@@ -6689,8 +6354,17 @@
     $("workerMenu").classList.remove("show");
   }
   // 👷 Summon one waiting worker into the cinema, right now.
+  // Only ONE worker at a time: while a worker is alive in the hall
+  // you cannot summon a second one — a new summon opens only when
+  // the first one dies (hurtWorker removes him from `workers`).
   function summonWorker(type) {
     if (state !== "playing" || boazCutsceneActive()) return;
+    if (workers.length > 0) {
+      $("workerMenu").classList.remove("show");
+      sfx.deny();
+      showWeaponToast("👷 כבר יש פועל אחד באולם — אפשר לזמן עוד אחד רק כשהוא מת");
+      return;
+    }
     var idx = -1;
     for (var i = 0; i < waitingWorkers.length; i++) {
       if (waitingWorkers[i].type === type) { idx = i; break; }
@@ -6713,6 +6387,12 @@
      button and you tap who comes (tap the button again to close it). */
   function pressWorkerButton() {
     if (state !== "playing") return;
+    if (workers.length > 0) { // one worker at a time — no second summon
+      $("workerMenu").classList.remove("show");
+      sfx.deny();
+      showWeaponToast("👷 כבר יש פועל אחד באולם — אפשר לזמן עוד אחד רק כשהוא מת");
+      return;
+    }
     var avail = WORKER_TYPES.filter(function (def) {
       return waitingWorkerCount(def.id) > 0;
     });
@@ -6745,7 +6425,8 @@
       spawnBurst(workerCenter(w), 0xffffff, 20, 3, 0.7, 3, 0.4);
       removeWorkerMesh(w);
       sfx.boom(false);
-      showWeaponToast("😢 " + w.def.name + " נפל! המפלצות הרגו אותו");
+      showWeaponToast("😢 " + w.def.name + " נפל! המפלצות הרגו אותו" +
+        (waitingWorkers.length > 0 ? " — אפשר לזמן עוד אחד 👷" : ""));
     } else {
       updateWorkerBar(w);
     }
@@ -7401,7 +7082,7 @@
         boaz.parts.armL.rotation.x = -1.05;
         boaz.cool -= dt;
         if (boaz.cool <= 0 && state === "playing") {
-          boaz.cool = 0.72;
+          boaz.cool = 0.6; // stronger Boaz: shoots faster…
           var from = new THREE.Vector3();
           boaz.rifle.userData.muzzle.getWorldPosition(from);
           var end = enemyCenter(target);
@@ -7410,7 +7091,7 @@
           spawnTracer(from, end, 0xecfeff, 1.1, 0.1);
           spawnBurst(from, 0x67e8f9, 4, 1.6, 0.25, 1.5, 0.2);
           sfx.shoot("laser");
-          damageEnemy(target, 30, end, false);
+          damageEnemy(target, 45, end, false); // …and harder (was 30)
         }
       } else if (wantDist <= 1.7 && distToPlayer >= 4.4) {
         boazFace(playerPos.x - Math.sin(yaw) * 6, playerPos.z - Math.cos(yaw) * 6, dt);
@@ -8024,7 +7705,7 @@
 
   /* ---------------- Enemy / projectile / pickup updates ---------------- */
   var _v1 = new THREE.Vector3();
-  /* 🫧 מפלצת בועה (wave 9 only): it flies straight for the spot over
+  /* 🫧 מפלצת בועה (space, wave 9+): it flies straight for the spot over
      your head — faster and faster, so running only delays it — then
      hangs above you beeping and swelling, and explodes. The blast
      hurts if you're still under it, and radioactive acid is left
@@ -8452,14 +8133,14 @@
           if (e.attackFlip) {
             for (var pb = -1; pb <= 1; pb++) {
               enemyShoot(e, pb * 0.12, 0.85, targetWorker,
-                { kind: "plasma", dmg: 30, size: 2.4,
+                { kind: "plasma", dmg: 42, size: 2.4,
                   color: pb === 0 ? 0xec4899 : 0xa855f7, fromFrac: 0.62 });
             }
           } else {
             enemyShoot(e, 0, 0.95, targetWorker,
-              { kind: "rock", dmg: 26, gravity: 7.5, fromFrac: 0.82 });
+              { kind: "rock", dmg: 36, gravity: 7.5, fromFrac: 0.82 });
             enemyShoot(e, rand(-0.13, 0.13), 0.9, targetWorker,
-              { kind: "rock", dmg: 26, gravity: 7.5, fromFrac: 0.82 });
+              { kind: "rock", dmg: 36, gravity: 7.5, fromFrac: 0.82 });
           }
           e.fireTimer = e.hp < e.maxHp * 0.35 ? rand(1.6, 2.1)
             : e.hp < e.maxHp * 0.65 ? rand(2.0, 2.6) : rand(2.5, 3.2);
@@ -8772,14 +8453,29 @@
       if (spawnQueue > 0) {
         spawnTimer -= dt;
         if (spawnTimer <= 0 && enemies.length < aliveCap) {
-          // 🫧 wave 9 only: mix the three bubble monsters into the wave
-          if (bubbleQueue > 0 && (spawnQueue <= bubbleQueue || Math.random() < 0.3)) {
+          // 🫧 mix the bubble monsters into the wave — in pairs, so
+          // there is more than one bubble monster on screen at once.
+          // If there is only room for one right now, a regular
+          // monster comes first and the pair waits for room (unless
+          // the wave is nearly out of monsters, then they just come).
+          var spawnedNow = 1;
+          var wantBubble = bubbleQueue > 0 &&
+            (spawnQueue <= bubbleQueue || Math.random() < 0.4);
+          var pairRoom = bubbleQueue === 1 || spawnQueue <= bubbleQueue ||
+            enemies.length <= aliveCap - 2;
+          if (wantBubble && pairRoom) {
             spawnEnemy("bubble");
             bubbleQueue--;
+            if (bubbleQueue > 0 && spawnQueue - 1 >= bubbleQueue &&
+                enemies.length < aliveCap) {
+              spawnEnemy("bubble");
+              bubbleQueue--;
+              spawnedNow = 2;
+            }
           } else {
             spawnEnemy(pickType());
           }
-          spawnQueue--;
+          spawnQueue -= spawnedNow;
           if (!isSpace() && wave >= 6 && wave < 16 && spawnQueue > 0 && Math.random() < 0.18 && enemies.length < aliveCap) {
             spawnEnemy(pickType());
             spawnQueue--;
@@ -10324,7 +10020,7 @@
     if (s.leaderboard) leaderboard = s.leaderboard.slice();
     if (s.inventory) applyInventory(s.inventory);
     if (s.stats) achStats = s.stats;
-    // 🌍 this user's world: קובי בחלל if he opened it and left off there
+    // 🌍 the world you left off in: קובי בחלל if you opened it and left off there
     spaceUnlocked = !!s.spaceUnlocked || (achStats && achStats.bestWave >= 25);
     updateBoardUI();
     if (state === "menu") {
