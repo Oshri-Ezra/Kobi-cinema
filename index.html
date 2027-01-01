@@ -310,6 +310,16 @@
   }
   .big-btn:active { transform: translateY(2px) scale(.98); }
   .big-btn.ghost { background: linear-gradient(180deg, #e7e5e4, #a8a29e); box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+  /* ⚙️ הגדרות sits in the top corner of the home screen (fixed, so it
+     stays in the corner even when the home screen scrolls on a phone);
+     it hides with #startOverlay when the game starts. */
+  #startOverlay .home-actions #homeSettingsBtn {
+    position: fixed; z-index: 2;
+    top: max(12px, env(safe-area-inset-top, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    width: 52px; height: 52px; min-height: 52px; padding: 0;
+    font-size: 26px; line-height: 1; border-radius: 14px;
+  }
   .legend { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 560px; }
   .legend span {
     font-size: 13px; font-weight: 700; color: #f5ead9;
@@ -1012,7 +1022,7 @@
       <button class="big-btn ghost" id="homeUpgradesBtn">⬆️ שידרוגים</button>
       <button class="big-btn ghost" id="homeWheelBtn">🎡 גלגל מזל · 250 ₪</button>
       <button class="big-btn ghost" id="homeAchBtn">🏆 הישגים</button>
-      <button class="big-btn ghost" id="homeSettingsBtn">⚙️ הגדרות</button>
+      <button class="big-btn ghost" id="homeSettingsBtn" aria-label="הגדרות" title="הגדרות">⚙️</button>
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
