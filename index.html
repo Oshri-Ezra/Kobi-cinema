@@ -3274,8 +3274,8 @@
     magma:    { name: "מפלצת מגמה",   hp: 320,  speed: 1.12, radius: 0.98, height: 3.1,  score: 600,  color: 0x2b2320, belly: 0xff6a00, eye: 0xffc400, range: 2.3,  dmg: 24, scale: 1.25, coins: 45, achKey: "brute", magmaTrail: true },
     scorpion: { name: "עקרב גלקסיה",  hp: 85,   speed: 2.7,  radius: 0.85, height: 1.55, score: 200,  color: 0x6d28a8, belly: 0xa78bfa, eye: 0xfde047, range: 1.9,  dmg: 14, scale: 1, coins: 15, achKey: "speeder", headFrac: 0.42 },
     gspider:  { name: "עכביש גלקסיה", hp: 150,  speed: 2.05, radius: 0.9,  height: 1.6,  score: 300,  color: 0x312e81, belly: 0x818cf8, eye: 0x67e8f9, range: 2.0,  dmg: 16, scale: 1, coins: 20, achKey: "monster", headFrac: 0.62 },
-    /* 🫧 מפלצת בועה — in the ship from wave 9 on, several per wave
-       and arriving in pairs: a dark spiky orb (like the photo) that
+    /* 🫧 מפלצת בועה — in the ship from wave 9 on, only a few per wave
+       and arriving one at a time: a dark spiky orb (like the photo) that
        flies over your head, explodes there and leaves radioactive
        acid only where it burst (see updateBubble) */
     bubble:   { name: "מפלצת בועה",   hp: 110,  speed: 3.2,  radius: 0.95, height: 2.0,  score: 350,  color: 0x14161c, belly: 0x22d3ee, eye: 0x38bdf8, range: 1.6,  dmg: 18, scale: 1, coins: 25, achKey: "monster", headFrac: 0.55 },
@@ -5150,9 +5150,9 @@
       // 🚀 the ship's own monsters, gentler than before: scorpions and
       // galaxy spiders first, and the magma monster (as strong as the
       // red brute) only joins from wave 7 — quietly, no announcement.
-      // 🫧 Bubble monsters are not in this pool at all: several of
+      // 🫧 Bubble monsters are not in this pool at all: only a few of
       // them are mixed into every wave from wave 9 on (bubbleQueue),
-      // arriving in pairs so there is more than one at a time.
+      // arriving one at a time.
       var spool = ["scorpion", "gspider", "scorpion"];
       if (wave >= 2) spool.push("gspider");
       if (wave >= 5) spool.push("scorpion");
@@ -5217,13 +5217,13 @@
     } else if (isSpace()) {
       // 🚀 easier waves in the ship: fewer monsters in every wave
       // (wave 1: 5, wave 9: 13, wave 14: 17), and from wave 16 only
-      // a handful. 🫧 Bubble monsters: more than one — six of wave
-      // 9's monsters, five in waves 11–14 and three from wave 16 on
+      // a handful. 🫧 Bubble monsters: only a few — two of wave
+      // 9's monsters, two in waves 11–14 and one from wave 16 on
       // (where the whole wave is smaller). They take the place of
       // regular monsters, so the wave's total count is unchanged.
       spawnQueue = n >= 16 ? 6 + Math.ceil((n - 16) * 0.4)
         : 4 + Math.ceil(n * 0.9);
-      bubbleQueue = n < 9 ? 0 : n === 9 ? 6 : n >= 16 ? 3 : 5;
+      bubbleQueue = n < 9 ? 0 : n >= 16 ? 1 : 2;
       showBanner(n === 1 ? "המפלצות פורצות לחללית! 🚀" : "גל " + n);
     } else {
       // 🌊 from wave 16: MANY fewer monsters — wave 16 drops from 29 to 8
@@ -8453,25 +8453,14 @@
       if (spawnQueue > 0) {
         spawnTimer -= dt;
         if (spawnTimer <= 0 && enemies.length < aliveCap) {
-          // 🫧 mix the bubble monsters into the wave — in pairs, so
-          // there is more than one bubble monster on screen at once.
-          // If there is only room for one right now, a regular
-          // monster comes first and the pair waits for room (unless
-          // the wave is nearly out of monsters, then they just come).
+          // 🫧 mix the few bubble monsters into the wave — one at a
+          // time, never in pairs.
           var spawnedNow = 1;
           var wantBubble = bubbleQueue > 0 &&
-            (spawnQueue <= bubbleQueue || Math.random() < 0.4);
-          var pairRoom = bubbleQueue === 1 || spawnQueue <= bubbleQueue ||
-            enemies.length <= aliveCap - 2;
-          if (wantBubble && pairRoom) {
+            (spawnQueue <= bubbleQueue || Math.random() < 0.25);
+          if (wantBubble) {
             spawnEnemy("bubble");
             bubbleQueue--;
-            if (bubbleQueue > 0 && spawnQueue - 1 >= bubbleQueue &&
-                enemies.length < aliveCap) {
-              spawnEnemy("bubble");
-              bubbleQueue--;
-              spawnedNow = 2;
-            }
           } else {
             spawnEnemy(pickType());
           }
