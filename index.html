@@ -828,6 +828,61 @@
     .world-card .world-name { font-size: 18px; }
   }
 
+  /* ---------- ⚙️ הגדרות: מהירות הזזת המצלמה ---------- */
+  #settingsOverlay {
+    z-index: 12;
+    background: radial-gradient(ellipse at 50% 40%, rgba(120, 53, 15, .32), rgba(5, 3, 8, .78) 80%);
+  }
+  .settings-panel { width: min(520px, 96vw); }
+  .settings-label { font-size: 20px; font-weight: 900; color: #fff7e8; margin-top: 10px; }
+  .settings-value {
+    font-size: 52px; font-weight: 900; line-height: 1.1; direction: ltr;
+    font-variant-numeric: tabular-nums; color: #fde047;
+    text-shadow: 0 0 24px rgba(245,158,11,.65);
+  }
+  .settings-slider-wrap { direction: ltr; margin: 8px 4px 2px; }
+  #cameraSpeedSlider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer;
+    touch-action: pan-y;
+  }
+  #cameraSpeedSlider::-webkit-slider-runnable-track {
+    height: 14px; border-radius: 99px;
+    background: var(--slider-fill, linear-gradient(90deg, #f59e0b 50%, rgba(255,255,255,.16) 50%));
+    border: 1px solid rgba(216,164,65,.55);
+  }
+  #cameraSpeedSlider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 38px; height: 38px; margin-top: -13px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff7e8, #f59e0b 70%, #b45309);
+    border: 3px solid #fde68a; box-shadow: 0 6px 18px rgba(0,0,0,.55);
+  }
+  #cameraSpeedSlider::-moz-range-track {
+    height: 14px; border-radius: 99px; background: rgba(255,255,255,.16);
+    border: 1px solid rgba(216,164,65,.55);
+  }
+  #cameraSpeedSlider::-moz-range-progress {
+    height: 14px; border-radius: 99px; background: #f59e0b;
+  }
+  #cameraSpeedSlider::-moz-range-thumb {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff7e8, #f59e0b 70%, #b45309);
+    border: 3px solid #fde68a; box-shadow: 0 6px 18px rgba(0,0,0,.55);
+  }
+  .settings-scale {
+    display: flex; justify-content: space-between; direction: ltr;
+    font-size: 15px; font-weight: 900; color: #c9b18a; padding: 0 2px;
+  }
+  .settings-scale .mid { color: #fde68a; }
+  .settings-note { font-size: 15px; font-weight: 800; color: #eadfc8; margin-top: 12px; line-height: 1.5; }
+  .settings-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .settings-value { font-size: 38px; }
+    .settings-label { font-size: 17px; margin-top: 4px; }
+    .settings-note { margin-top: 6px; font-size: 13.5px; }
+    .settings-actions { margin-top: 9px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #waveBanner.show { animation-duration: .01s; }
     #comboStat.hot { animation: none; }
@@ -957,6 +1012,7 @@
       <button class="big-btn ghost" id="homeUpgradesBtn">⬆️ שידרוגים</button>
       <button class="big-btn ghost" id="homeWheelBtn">🎡 גלגל מזל · 250 ₪</button>
       <button class="big-btn ghost" id="homeAchBtn">🏆 הישגים</button>
+      <button class="big-btn ghost" id="homeSettingsBtn">⚙️ הגדרות</button>
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
@@ -986,6 +1042,7 @@
       <button class="big-btn" id="resumeBtn">▶ ממשיכים</button>
       <button class="big-btn ghost" id="pauseShopBtn">🛒 חנות</button>
       <button class="big-btn ghost" id="pauseWheelBtn">🎡 גלגל מזל · 250 ₪</button>
+      <button class="big-btn ghost" id="pauseSettingsBtn">⚙️ הגדרות</button>
     </div>
     <div class="home-actions">
       <button class="big-btn ghost" id="restartBtn2">מתחילים מחדש</button>
@@ -1089,6 +1146,25 @@
     </div>
   </div>
 
+  <div class="overlay" id="settingsOverlay" hidden>
+    <div class="shop-panel settings-panel" role="dialog" aria-label="הגדרות">
+      <button class="wheel-close" id="settingsClose" aria-label="סגור את ההגדרות">✕</button>
+      <h2>⚙️ הגדרות</h2>
+      <div class="settings-label">🎥 מהירות הזזת המצלמה</div>
+      <div class="settings-value" id="cameraSpeedValue">50%</div>
+      <div class="settings-slider-wrap">
+        <input type="range" id="cameraSpeedSlider" min="0" max="100" step="1" value="50"
+               aria-label="מהירות הזזת המצלמה באחוזים">
+        <div class="settings-scale"><span>0%</span><span class="mid">50% · רגיל</span><span>100%</span></div>
+      </div>
+      <div class="settings-note">50% זו המהירות הרגילה. פחות = המצלמה זזה לאט יותר, יותר = המצלמה זזה מהר יותר.</div>
+      <div class="settings-actions">
+        <button class="big-btn ghost" id="cameraSpeedReset">↺ חזרה ל־50%</button>
+        <button class="big-btn" id="settingsDone">✓ סגור</button>
+      </div>
+    </div>
+  </div>
+
   <div id="errBox"></div>
 </div>
 
@@ -1180,7 +1256,12 @@
     // 🚀 קובי בחלל opens forever once wave 25 is reached in the cinema
     // (bestWave remembers it even for saves from before worlds existed).
     var spaceUnlocked = s.spaceUnlocked === true || stats.bestWave >= 25;
+    // ⚙️ Camera-move speed setting: 50% is the original speed,
+    // adjustable from 0% (camera does not move) to 100% (twice as fast).
+    var cameraSpeed = s.cameraSpeed != null && isFinite(Number(s.cameraSpeed))
+      ? Math.min(100, Math.max(0, Math.round(Number(s.cameraSpeed)))) : 50;
     return {
+      cameraSpeed: cameraSpeed,
       world: spaceUnlocked && s.world === "space" ? "space" : "cinema",
       spaceUnlocked: spaceUnlocked,
       coins: num(s.coins, 1e9),
@@ -1204,6 +1285,7 @@
   }
   var DEFAULTS = {
     coins: 150, best: 0, dailyClaimedOn: null, leaderboard: [], world: "cinema", spaceUnlocked: false,
+    cameraSpeed: 50,
     inventory: {
       weapons: [],
       bombs: { small: 0, medium: 0, big: 0 },
@@ -5167,6 +5249,11 @@
   var time = 0, shake = 0, dmgFlash = 0, healFlash = 0, lastGrowlTime = -9;
   var firing = false;
   var yaw = 0, pitch = -0.02;
+  // ⚙️ הגדרות — camera-move speed: 50% is exactly the speed the game
+  // always had; 0% = the camera does not move at all, 100% = twice as
+  // fast. Saved with the progress, so it stays between visits.
+  var cameraSpeed = savedProfile && savedProfile.cameraSpeed != null && isFinite(Number(savedProfile.cameraSpeed))
+    ? clamp(Math.round(Number(savedProfile.cameraSpeed)), 0, 100) : 50;
   var playerPos = new THREE.Vector3(0, 0, 9.8); // feet position (y = floor)
   var playerVel = new THREE.Vector3();
   var jumpY = 0, jumpVel = 0, grounded = true;
@@ -8798,10 +8885,13 @@
   /* ---------------- Controls ---------------- */
   var canvas = renderer.domElement;
   function look(dx, dy, sens) {
-    yaw -= dx * sens;
-    pitch = clamp(pitch - dy * sens, -1.35, 1.35);
-    lookSwayX = clamp(lookSwayX + dx * 0.00016, -0.03, 0.03);
-    lookSwayY = clamp(lookSwayY + dy * 0.00016, -0.03, 0.03);
+    // ⚙️ 50% = the original speed, so the multiplier is speed / 50:
+    // 0% freezes the camera, 100% moves it twice as fast.
+    var mult = cameraSpeed / 50;
+    yaw -= dx * sens * mult;
+    pitch = clamp(pitch - dy * sens * mult, -1.35, 1.35);
+    lookSwayX = clamp(lookSwayX + dx * 0.00016 * mult, -0.03, 0.03);
+    lookSwayY = clamp(lookSwayY + dy * 0.00016 * mult, -0.03, 0.03);
   }
 
   var pointerLocked = false;
@@ -8904,6 +8994,10 @@
     }
     if (!$("achievementsOverlay").hidden) {
       if (ev.code === "Escape") closeAchievements();
+      return;
+    }
+    if (!$("settingsOverlay").hidden) {
+      if (ev.code === "Escape") closeSettings();
       return;
     }
     if (ev.code === "KeyG") { openWheel(); return; }
@@ -9095,6 +9189,7 @@
     $("upgradesOverlay").hidden = true;
     $("achievementsOverlay").hidden = true;
     $("worldsOverlay").hidden = true;
+    $("settingsOverlay").hidden = true;
     cancelResumeCountdown(false);
     $("startOverlay").hidden = false;
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
@@ -9958,7 +10053,7 @@
   function queueSave() {
     if (!window.__kobiSaveHold && window.__kobiQueueSave) {
       window.__kobiQueueSave({
-        world: world, spaceUnlocked: spaceUnlocked,
+        world: world, spaceUnlocked: spaceUnlocked, cameraSpeed: cameraSpeed,
         coins: coins, best: best, dailyClaimedOn: dailyClaimedOn,
         leaderboard: leaderboard.slice(), inventory: inventorySnapshot(),
         stats: JSON.parse(JSON.stringify(achStats))
@@ -10117,6 +10212,37 @@
     updateHUD();
   }
 
+  /* ---------------- ⚙️ הגדרות ----------------
+     One setting for now: camera-move speed, 0%–100%, with 50% being
+     the speed the game always had. Opens from the home screen and
+     from the pause menu, applies the moment the slider moves, and is
+     kept in the saved progress. */
+  function updateSettingsUI() {
+    var slider = $("cameraSpeedSlider");
+    slider.value = cameraSpeed;
+    slider.style.setProperty("--slider-fill",
+      "linear-gradient(90deg, #f59e0b " + cameraSpeed + "%, rgba(255,255,255,.16) " + cameraSpeed + "%)");
+    $("cameraSpeedValue").textContent = cameraSpeed + "%";
+  }
+  function setCameraSpeed(value) {
+    cameraSpeed = clamp(Math.round(Number(value)) || 0, 0, 100);
+    updateSettingsUI();
+    queueSave(); // the choice stays for the next visit and version
+  }
+  function openSettings() {
+    if (state !== "menu" && state !== "paused") return;
+    if (!$("settingsOverlay").hidden || !$("shopOverlay").hidden ||
+        !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden ||
+        !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
+    ensureAudio();
+    updateSettingsUI();
+    $("settingsOverlay").hidden = false;
+  }
+  function closeSettings() {
+    $("settingsOverlay").hidden = true;
+    updateHUD();
+  }
+
 
   /* ⏱️ Resume countdown: 3… 2… 1… then the monsters move again.
      The game stays frozen (state "paused") while it counts; pressing
@@ -10173,6 +10299,7 @@
     $("upgradesOverlay").hidden = true;
     $("achievementsOverlay").hidden = true;
     $("worldsOverlay").hidden = true;
+    $("settingsOverlay").hidden = true;
     cancelResumeCountdown(false);
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
     state = "playing";
@@ -10191,7 +10318,7 @@
   }
   function togglePause(fromLockLoss) {
     if (countingDown) { cancelResumeCountdown(true); updateHUD(); return; }
-    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
+    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden || !$("settingsOverlay").hidden) return;
     if (state === "playing") {
       state = "paused";
       firing = false;
@@ -10272,6 +10399,12 @@
   $("worldCinemaCard").addEventListener("click", function () { chooseWorld("cinema"); });
   $("worldSpaceCard").addEventListener("click", function () { chooseWorld("space"); });
   $("achClose").addEventListener("click", closeAchievements);
+  $("homeSettingsBtn").addEventListener("click", openSettings);
+  $("pauseSettingsBtn").addEventListener("click", openSettings);
+  $("settingsClose").addEventListener("click", closeSettings);
+  $("settingsDone").addEventListener("click", closeSettings);
+  $("cameraSpeedReset").addEventListener("click", function () { ensureAudio(); setCameraSpeed(50); });
+  $("cameraSpeedSlider").addEventListener("input", function (ev) { setCameraSpeed(ev.target.value); });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && countingDown) cancelResumeCountdown(true);
     else if (document.hidden && state === "playing") togglePause(true);
@@ -10287,6 +10420,10 @@
     if (s.leaderboard) leaderboard = s.leaderboard.slice();
     if (s.inventory) applyInventory(s.inventory);
     if (s.stats) achStats = s.stats;
+    if (s.cameraSpeed != null && isFinite(Number(s.cameraSpeed))) {
+      cameraSpeed = clamp(Math.round(Number(s.cameraSpeed)), 0, 100);
+      updateSettingsUI();
+    }
     // 🌍 the world you left off in: קובי בחלל if you opened it and left off there
     spaceUnlocked = !!s.spaceUnlocked || (achStats && achStats.bestWave >= 25);
     updateBoardUI();
