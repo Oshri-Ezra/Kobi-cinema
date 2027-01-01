@@ -923,11 +923,11 @@
   <div class="overlay" id="startOverlay">
     <div class="kicker" id="homeKicker">🎬 סרט אימה · גוף ראשון · תלת־ממד</div>
     <h1 id="homeTitle">קובי בקולנוע</h1>
-    <p id="homeDesc">אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b></p>
+    <p id="homeDesc">אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס, ובגל 20 🦖 דינוזאור קולנוע ענק שובר כיסאות!</b></p>
     <div class="chip-row">
       <span class="chip" id="homeWeaponChip">🍿 הנשק שלך: <b id="homeWeapon">פופקורן</b></span>
       <span class="chip">🪙 יש לך <b id="homeCoins">150 ₪</b></span>
-      <span class="chip" id="homeBossChip">👑 בוס בגל 5</span>
+      <span class="chip" id="homeBossChip">👑 בוס בגל 5 · 🦖 דינוזאור בגל 20</span>
     </div>
     <div class="home-panels">
       <section class="home-panel" aria-label="פרס יומי">
@@ -1929,6 +1929,10 @@
   function rowZ(i) { return ROW_Z0 + i * ROW_DZ; }
 
   var seatColliders = []; // {minX,maxX,minZ,maxZ,topY} — topY = cushion top you can stand on 💺
+  // 🦖 the wave-20 cinema dinosaur smashes the seats it charges through:
+  // the instanced seat parts + every seat's spot, so a smashed seat can
+  // flip over where it stands and be repaired for the next wave
+  var seatParts = null, seatSpots = [], brokenSeatCount = 0, lastSeatSmashAt = -9;
   var sconceLights = [];
   var beamMat = null, beamDust = null;
 
@@ -2111,6 +2115,7 @@
         m.compose(v.set(x - 0.56, baseY + 0.78, z + 0.02), q, one); arms.setMatrixAt(armIdx++, m);
         m.compose(v.set(x + 0.56, baseY + 0.78, z + 0.02), q, one); arms.setMatrixAt(armIdx++, m);
         m.compose(v.set(x + 0.56, baseY + 0.97, z - 0.28), q, one); cups.setMatrixAt(idx, m);
+        seatSpots.push({ x: x, z: z, baseY: baseY, broken: false });
         if (Math.random() < 0.13) popcornSpots.push({ x: x + 0.56, y: baseY + 1.0, z: z - 0.28 });
         idx++;
       }
@@ -2124,8 +2129,112 @@
     }
     scene.add(cushions); scene.add(backs); scene.add(backPanels); scene.add(seatPlates);
     scene.add(arms); scene.add(bases); scene.add(cups);
+    seatParts = { cushions: cushions, backs: backs, backPanels: backPanels,
+      seatPlates: seatPlates, arms: arms, bases: bases, cups: cups };
     // abandoned popcorn buckets + drink cups on some armrests
     popcornSpots.slice(0, 14).forEach(function (p) { scene.add(makePopcornBucket(p.x, p.y, p.z, 0.85)); });
+  }
+
+  // 🦖 A seat the dinosaur ran through: cushion flipped, back folded
+  // flat, armrests bent aside, cup crushed — debris where it stood.
+  // The collider stays (you can still stand on the wreckage), and
+  // restoreSeats() repairs everything for the next wave / the menu.
+  function setSeatMatrix(idx, broken, pushX) {
+    var s = seatSpots[idx];
+    var m = new THREE.Matrix4(), q = new THREE.Quaternion(),
+      e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+    var wob = Math.sin(idx * 12.9898) * 0.5; // same wreck every time
+    if (!broken) {
+      q.identity();
+      m.compose(v.set(s.x, s.baseY + 0.56, s.z - 0.05), q, one);
+      seatParts.cushions.setMatrixAt(idx, m);
+      e.set(-0.13, 0, 0); q.setFromEuler(e);
+      m.compose(v.set(s.x, s.baseY + 1.08, s.z + 0.44), q, one);
+      seatParts.backs.setMatrixAt(idx, m);
+      m.compose(v.set(s.x, s.baseY + 1.1, s.z + 0.565), q, one);
+      seatParts.backPanels.setMatrixAt(idx, m);
+      m.compose(v.set(s.x, s.baseY + 1.54, s.z + 0.5), q, one);
+      seatParts.seatPlates.setMatrixAt(idx, m);
+      q.identity();
+      m.compose(v.set(s.x, s.baseY + 0.23, s.z + 0.08), q, one);
+      seatParts.bases.setMatrixAt(idx, m);
+      m.compose(v.set(s.x - 0.56, s.baseY + 0.78, s.z + 0.02), q, one);
+      seatParts.arms.setMatrixAt(idx * 2, m);
+      m.compose(v.set(s.x + 0.56, s.baseY + 0.78, s.z + 0.02), q, one);
+      seatParts.arms.setMatrixAt(idx * 2 + 1, m);
+      m.compose(v.set(s.x + 0.56, s.baseY + 0.97, s.z - 0.28), q, one);
+      seatParts.cups.setMatrixAt(idx, m);
+      return;
+    }
+    var side = pushX >= 0 ? 1 : -1;
+    e.set(-1.15 + wob * 0.5, wob * 0.8, side * (0.35 + Math.abs(wob) * 0.5));
+    q.setFromEuler(e);
+    m.compose(v.set(s.x + side * 0.34, s.baseY + 0.34, s.z + 0.18), q, one);
+    seatParts.cushions.setMatrixAt(idx, m);
+    e.set(1.25 + wob * 0.4, wob * 0.6, side * 0.22); q.setFromEuler(e);
+    m.compose(v.set(s.x + side * 0.16, s.baseY + 0.42, s.z + 0.62), q, one);
+    seatParts.backs.setMatrixAt(idx, m);
+    m.compose(v.set(s.x + side * 0.16, s.baseY + 0.3, s.z + 0.74), q, one);
+    seatParts.backPanels.setMatrixAt(idx, m);
+    var gone = new THREE.Vector3(0.001, 0.001, 0.001);
+    m.compose(v.set(s.x, s.baseY + 0.1, s.z + 0.5), q, gone);
+    seatParts.seatPlates.setMatrixAt(idx, m);
+    e.set(0.3, wob, side * 0.55); q.setFromEuler(e);
+    m.compose(v.set(s.x + side * 0.2, s.baseY + 0.18, s.z + 0.22), q, one);
+    seatParts.bases.setMatrixAt(idx, m);
+    e.set(0.5, 0, -0.95); q.setFromEuler(e);
+    m.compose(v.set(s.x - 0.72, s.baseY + 0.4, s.z + 0.3), q, one);
+    seatParts.arms.setMatrixAt(idx * 2, m);
+    e.set(-0.4, 0, 1.05); q.setFromEuler(e);
+    m.compose(v.set(s.x + 0.74, s.baseY + 0.36, s.z - 0.12), q, one);
+    seatParts.arms.setMatrixAt(idx * 2 + 1, m);
+    q.identity();
+    m.compose(v.set(s.x + 0.56, s.baseY + 0.06, s.z - 0.28), q, gone);
+    seatParts.cups.setMatrixAt(idx, m);
+  }
+  function markSeatPartsDirty() {
+    if (!seatParts) return;
+    Object.keys(seatParts).forEach(function (k) {
+      seatParts[k].instanceMatrix.needsUpdate = true;
+    });
+  }
+  // Smash every whole seat within `radius` of the dinosaur. Returns
+  // how many seats broke just now (for the toast / sound / shake).
+  function smashSeatsNear(pos, radius) {
+    if (!seatParts) return 0;
+    var smashed = 0;
+    for (var i = 0; i < seatSpots.length; i++) {
+      var s = seatSpots[i];
+      if (s.broken) continue;
+      var dx = s.x - pos.x, dz = s.z - pos.z;
+      if (dx * dx + dz * dz > radius * radius) continue;
+      s.broken = true;
+      brokenSeatCount++;
+      smashed++;
+      setSeatMatrix(i, true, dx);
+      spawnBurst(new THREE.Vector3(s.x, s.baseY + 0.85, s.z),
+        0xb01a2a, 14, 3.2, 0.7, 5.5, 0.5);
+      spawnBurst(new THREE.Vector3(s.x, s.baseY + 0.6, s.z),
+        0x2b1418, 8, 2.4, 0.6, 5, 0.4);
+    }
+    if (smashed) {
+      markSeatPartsDirty();
+      if (time - lastSeatSmashAt > 0.28) {
+        lastSeatSmashAt = time;
+        sfx.boom(false);
+      }
+    }
+    return smashed;
+  }
+  function restoreSeats() {
+    if (!seatParts || !brokenSeatCount) return;
+    for (var i = 0; i < seatSpots.length; i++) {
+      if (!seatSpots[i].broken) continue;
+      seatSpots[i].broken = false;
+      setSeatMatrix(i, false, 0);
+    }
+    brokenSeatCount = 0;
+    markSeatPartsDirty();
   }
 
   function makePopcornBucket(x, y, z, scale) {
@@ -3270,6 +3379,12 @@
     spitter: { name: "מפלצת יורקת", hp: 125,  speed: 1.5,  radius: 0.7,  height: 2.15, score: 250,  color: 0x0f766e, belly: 0x5eead4, eye: 0xa3e635, range: 8.6,  dmg: 12, scale: 1.05, shoots: true },
     brute:   { name: "בריון ענק",    hp: 320,  speed: 1.12, radius: 0.98, height: 2.95, score: 600,  color: 0x991b1b, belly: 0xd97757, eye: 0xfde047, range: 2.3,  dmg: 24, scale: 1.45 },
     boss:    { name: "הבוס — מפלצת־הענק",  hp: 1400, speed: 0.98, radius: 1.55, height: 4.7,  score: 5000, color: 0x3b0764, belly: 0x7e57c2, eye: 0xf43f5e, range: 3.0,  dmg: 32, scale: 2.3, shoots: true, boss: true, coins: 300, achKey: "boss" },
+    /* 🦖 דינוזאור קולנוע — the cinema wave-20 boss (instead of the
+       regular boss that wave): a giant T-rex in 3D glasses that
+       paws the floor, roars, then CHARGES straight at you through
+       the seats, smashing every chair in its way (see smashSeatsNear
+       and the charge logic in updateEnemies) */
+    bossDino: { name: "הבוס — דינוזאור קולנוע", hp: 3000, speed: 1.85, radius: 1.65, height: 4.9, score: 12000, color: 0x4a6b2f, belly: 0xd9c58f, eye: 0xff2a2a, range: 3.4, dmg: 32, scale: 1.55, boss: true, coins: 600, achKey: "boss", headFrac: 0.83 },
     /* 🚀 קובי בחלל monsters — the magma monster is exactly as strong as
        the red brute in the cinema: same health (320), same damage (24),
        same speed. Only the look is different. */
@@ -3286,6 +3401,11 @@
     bossAstro:  { name: "הבוס — אסטרונאוט ענק", hp: 1100, speed: 1.25, radius: 1.05, height: 3.45, score: 5000, color: 0xe8ecf2, belly: 0xb9c1cc, eye: 0xf43f5e, range: 9.5, dmg: 22, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
     bossWorm:   { name: "הבוס — תולעת ירח ענקית", hp: 1600, speed: 1.35, radius: 1.25, height: 3.8, score: 6000, color: 0x9aa3ad, belly: 0xa3e635, eye: 0xf43f5e, range: 2.9, dmg: 30, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.82 },
     bossTitan:  { name: "הבוס — טיטן גלקסיה", hp: 2200, speed: 1.0, radius: 1.7, height: 5.3, score: 8000, color: 0x2e1065, belly: 0xec4899, eye: 0xf472b6, range: 10.5, dmg: 34, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
+    /* 🦍 גורילת חלל — a giant black & purple galaxy gorilla in the
+       ship at wave 15, right after the galaxy titan (Boaz helps you
+       against both): it beats its chest, then charges on its
+       knuckles straight at you (see the charge logic in updateEnemies) */
+    bossGorilla: { name: "הבוס — גורילת חלל ענקית", hp: 1900, speed: 1.55, radius: 1.8, height: 5.2, score: 10000, color: 0x17111f, belly: 0x7e22ce, eye: 0xe879f9, range: 3.6, dmg: 34, scale: 1, boss: true, coins: 500, achKey: "boss", headFrac: 0.8 },
     bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 7500, speed: 1.35, radius: 2.55, height: 6.8, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 5.0, dmg: 65, scale: 1.55, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true },
     /* 🐉 בועז, הבוס בגל 25: he helped you from wave 15 and was an
        alien all along — he turns into the SAME dragon as the wave-20
@@ -4272,7 +4392,480 @@
       eyeMat: eyeMat, hullMat: hullMat, animate: animate, bodyBaseY: bodyBaseY };
   }
 
+  /* 🦖 דינוזאור קולנוע (cinema wave 20): a giant T-rex that climbed
+     out of the movie screen — olive scales, cream belly, a red
+     curtain crest, 3D glasses (one red lens, one blue), a popcorn
+     bucket stuck on its back, huge clawed legs, tiny arms and a
+     long tail. parts.animate reads e.chargeState: it paws the floor
+     and roars (windup), charges head-down with its jaw open
+     (charge), pants (recover) or sways dizzy after hitting a wall
+     (stunned). */
+  function buildDinoMesh() {
+    var def = ENEMY_TYPES.bossDino;
+    var grp = new THREE.Group(); // origin at the floor
+    var skinMat = std(def.color, 0.88);
+    var darkMat = std(0x2f4a22, 0.92);
+    var bellyMat = std(def.belly, 0.9);
+    var crestMat = std(0xb01a2a, 0.85);
+    var boneMat = std(0xe7e0c8, 0.6);
+    var mouthMat = std(0x4a0d12, 0.95);
+    var eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111,
+      emissive: def.eye, emissiveIntensity: 2.8, roughness: 0.3 });
+    eyeMat.toneMapped = false;
+    function part(parent, geo, mat, x, y, z, rx, ry, rz) {
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+      parent.add(mesh);
+      return mesh;
+    }
+    function ball(parent, r, mat, x, y, z, sx, sy, sz) {
+      var mesh = part(parent, new THREE.SphereGeometry(r, 20, 15), mat, x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      mesh.castShadow = true;
+      return mesh;
+    }
+    function spike(parent, len, rad, x, y, z, rx, rz, mat) {
+      return part(parent, new THREE.ConeGeometry(rad, len, 8),
+        mat || darkMat, x, y, z, rx || 0, 0, rz || 0);
+    }
+
+    var body = new THREE.Group();
+    grp.add(body);
+
+    /* massive legs with clawed feet (pivot at the hip) */
+    function makeLeg(side) {
+      var hip = new THREE.Group();
+      hip.position.set(side * 0.36, 1.28, -0.08);
+      ball(hip, 0.44, skinMat, side * 0.05, -0.34, 0.02, 0.82, 1.25, 1.0);
+      ball(hip, 0.3, darkMat, side * 0.1, -0.72, -0.08, 0.8, 1.15, 0.9);
+      var shin = part(hip, new THREE.CylinderGeometry(0.17, 0.13, 0.62, 11),
+        skinMat, side * 0.08, -0.92, 0.04, 0.18);
+      shin.castShadow = true;
+      var foot = part(hip, new THREE.BoxGeometry(0.44, 0.18, 0.8),
+        darkMat, side * 0.08, -1.2, 0.2);
+      foot.castShadow = true;
+      for (var toe = -1; toe <= 1; toe++) {
+        spike(hip, 0.34, 0.07, side * 0.08 + toe * 0.16, -1.22, 0.68,
+          Math.PI / 2.15, toe * -0.3, boneMat);
+      }
+      spike(hip, 0.24, 0.055, side * 0.08, -1.16, -0.26, -Math.PI / 1.8, 0, boneMat);
+      body.add(hip);
+      return hip;
+    }
+    var legL = makeLeg(-1), legR = makeLeg(1);
+
+    /* torso: hips, barrel chest, cream belly */
+    ball(body, 0.62, skinMat, 0, 1.58, -0.42, 0.95, 1.0, 1.05);
+    ball(body, 0.74, skinMat, 0, 1.76, 0.02, 0.92, 1.08, 1.28);
+    ball(body, 0.58, skinMat, 0, 1.98, 0.48, 0.95, 1.0, 0.95);
+    ball(body, 0.53, bellyMat, 0, 1.56, 0.44, 0.76, 1.08, 0.85);
+    ball(body, 0.4, bellyMat, 0, 2.02, 0.72, 0.7, 0.95, 0.7);
+    // darker scale patches on the flanks
+    [-1, 1].forEach(function (side) {
+      ball(body, 0.3, darkMat, side * 0.6, 2.05, -0.25, 0.45, 0.9, 1.1);
+      ball(body, 0.24, darkMat, side * 0.64, 1.55, 0.3, 0.4, 0.85, 0.95);
+      ball(body, 0.2, darkMat, side * 0.55, 2.3, 0.35, 0.45, 0.8, 0.9);
+    });
+    // red curtain crest plates down the back
+    var crestPts = [[2.62, 0.55, 0.4], [2.58, 0.12, 0.46], [2.46, -0.34, 0.44],
+      [2.26, -0.78, 0.38], [2.02, -1.18, 0.3]];
+    crestPts.forEach(function (cp) {
+      var plate = spike(body, cp[2], 0.17, 0, cp[0], cp[1], -0.42, 0, crestMat);
+      plate.scale.set(0.32, 1, 1);
+    });
+    // 🍿 a popcorn bucket stuck on its back from the movie
+    var bucket = new THREE.Group();
+    bucket.position.set(-0.52, 2.42, -0.55);
+    bucket.rotation.set(0.5, 0, 0.65);
+    var cup = part(bucket, new THREE.CylinderGeometry(0.21, 0.15, 0.36, 14, 1, true),
+      std(0xf8f3e8, 0.7), 0, 0, 0);
+    cup.material.side = THREE.DoubleSide;
+    for (var stripe = 0; stripe < 6; stripe++) {
+      var sa = stripe / 6 * Math.PI * 2;
+      part(bucket, new THREE.BoxGeometry(0.07, 0.37, 0.02), crestMat,
+        Math.cos(sa) * 0.185, 0, Math.sin(sa) * 0.185, 0, -sa + Math.PI / 2, 0);
+    }
+    for (var kernel = 0; kernel < 9; kernel++) {
+      ball(bucket, 0.075, std(kernel % 2 ? 0xfde9b8 : 0xf6c453, 0.9),
+        Math.cos(kernel * 2.4) * 0.11, 0.2 + (kernel % 3) * 0.045,
+        Math.sin(kernel * 2.4) * 0.11, 1, 0.85, 1);
+    }
+    body.add(bucket);
+
+    /* long tail, swaying as it runs */
+    var tail = new THREE.Group();
+    tail.position.set(0, 1.66, -0.8);
+    body.add(tail);
+    var tailPts = [[-0.42, -0.04, 0.44], [-0.98, -0.18, 0.36], [-1.52, -0.3, 0.28],
+      [-2.02, -0.34, 0.2], [-2.44, -0.28, 0.13]];
+    tailPts.forEach(function (tp, ti) {
+      ball(tail, tp[2], ti % 2 ? darkMat : skinMat, 0, tp[1], tp[0], 0.9, 0.9, 1.45);
+      var plate = spike(tail, 0.3 - ti * 0.035, 0.11 - ti * 0.012,
+        0, tp[1] + tp[2] + 0.08, tp[0], -0.55, 0, crestMat);
+      plate.scale.set(0.32, 1, 1);
+    });
+    spike(tail, 0.5, 0.09, 0, -0.2, -2.78, -Math.PI / 1.75, 0, darkMat);
+
+    /* tiny T-rex arms */
+    function makeArm(side) {
+      var shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.54, 1.98, 0.58);
+      var upper = part(shoulder, new THREE.CylinderGeometry(0.1, 0.08, 0.4, 9),
+        skinMat, side * 0.06, -0.18, 0.04, 0.5, 0, side * 0.25);
+      upper.castShadow = true;
+      part(shoulder, new THREE.CylinderGeometry(0.07, 0.055, 0.34, 9),
+        skinMat, side * 0.13, -0.42, 0.2, 1.05, 0, side * 0.15);
+      ball(shoulder, 0.1, darkMat, side * 0.16, -0.52, 0.36, 0.9, 0.9, 1.1);
+      spike(shoulder, 0.2, 0.035, side * 0.11, -0.6, 0.48, Math.PI * 0.72, 0.25, boneMat);
+      spike(shoulder, 0.2, 0.035, side * 0.22, -0.6, 0.48, Math.PI * 0.72, -0.25, boneMat);
+      body.add(shoulder);
+      return shoulder;
+    }
+    var armL = makeArm(-1), armR = makeArm(1);
+
+    /* neck + huge head with a snapping jaw */
+    var neck = part(body, new THREE.CylinderGeometry(0.36, 0.5, 0.85, 13),
+      skinMat, 0, 2.3, 0.78, 0.72);
+    neck.castShadow = true;
+    var head = new THREE.Group();
+    head.position.set(0, 2.64, 1.08);
+    body.add(head);
+    ball(head, 0.47, skinMat, 0, 0.04, 0, 0.88, 0.94, 1.18);
+    ball(head, 0.35, skinMat, 0, -0.1, 0.44, 0.92, 0.74, 1.3);
+    ball(head, 0.3, darkMat, 0, 0.3, 0.18, 1.05, 0.55, 1.0); // heavy brow
+    [-1, 1].forEach(function (side) {
+      ball(head, 0.16, darkMat, side * 0.34, -0.18, 0.1, 0.7, 1.0, 1.2); // cheeks
+      var eye = part(head, new THREE.SphereGeometry(0.085, 13, 11), eyeMat,
+        side * 0.27, 0.17, 0.36);
+      eye.scale.set(1, 1.3, 0.65);
+      part(head, new THREE.SphereGeometry(0.045, 9, 7), mouthMat,
+        side * 0.13, 0.06, 0.84); // nostril
+      var crest = spike(head, 0.42, 0.14, side * 0.16, 0.52, -0.18, -0.5, side * -0.25, crestMat);
+      crest.scale.set(0.32, 1, 1);
+    });
+    var topCrest = spike(head, 0.5, 0.16, 0, 0.58, -0.05, -0.42, 0, crestMat);
+    topCrest.scale.set(0.32, 1, 1);
+    // 🕶️ 3D glasses: red lens, blue lens, black frame
+    var frameMat = std(0x14161c, 0.45, 0.3);
+    [-1, 1].forEach(function (side) {
+      var lensMat = new THREE.MeshStandardMaterial({
+        color: side < 0 ? 0xff2a2a : 0x22d3ee, transparent: true, opacity: 0.5,
+        emissive: side < 0 ? 0x991b1b : 0x0e7490, emissiveIntensity: 0.85,
+        roughness: 0.25, side: THREE.DoubleSide });
+      lensMat.toneMapped = false;
+      part(head, new THREE.PlaneGeometry(0.3, 0.24), lensMat,
+        side * 0.27, 0.17, 0.5, 0, side * 0.28, 0);
+      part(head, new THREE.BoxGeometry(0.36, 0.045, 0.04), frameMat,
+        side * 0.27, 0.315, 0.5, 0, side * 0.28, 0);
+      part(head, new THREE.BoxGeometry(0.36, 0.045, 0.04), frameMat,
+        side * 0.27, 0.025, 0.5, 0, side * 0.28, 0);
+      part(head, new THREE.BoxGeometry(0.045, 0.3, 0.04), frameMat,
+        side * 0.45, 0.17, 0.45, 0, side * 0.28, 0);
+      part(head, new THREE.BoxGeometry(0.04, 0.04, 0.62), frameMat,
+        side * 0.46, 0.3, 0.12, 0, side * 0.1, 0); // temple arm
+    });
+    part(head, new THREE.BoxGeometry(0.2, 0.045, 0.04), frameMat, 0, 0.3, 0.52);
+    // mouth + upper fangs
+    var mouth = ball(head, 0.3, mouthMat, 0, -0.3, 0.42, 0.95, 0.5, 1.35);
+    mouth.castShadow = false;
+    for (var tooth = 0; tooth < 6; tooth++) {
+      var tz = 0.08 + tooth * 0.14;
+      var tLen = tooth > 3 ? 0.24 : 0.17;
+      spike(head, tLen, 0.04, -0.25, -0.34, tz, Math.PI, 0, boneMat);
+      spike(head, tLen, 0.04, 0.25, -0.34, tz, Math.PI, 0, boneMat);
+    }
+    spike(head, 0.26, 0.045, -0.12, -0.36, 0.82, Math.PI, 0, boneMat);
+    spike(head, 0.26, 0.045, 0.12, -0.36, 0.82, Math.PI, 0, boneMat);
+    // lower jaw (snaps shut on the bite)
+    var jaw = new THREE.Group();
+    jaw.position.set(0, -0.34, -0.02);
+    head.add(jaw);
+    var jawMesh = part(jaw, new THREE.BoxGeometry(0.52, 0.17, 0.95),
+      skinMat, 0, -0.06, 0.38);
+    jawMesh.castShadow = true;
+    ball(jaw, 0.24, bellyMat, 0, -0.1, 0.55, 0.9, 0.55, 1.3);
+    for (var ltooth = 0; ltooth < 5; ltooth++) {
+      var lz = 0.14 + ltooth * 0.16;
+      spike(jaw, 0.15, 0.033, -0.2, 0.08, lz, 0, 0, boneMat);
+      spike(jaw, 0.15, 0.033, 0.2, 0.08, lz, 0, 0, boneMat);
+    }
+
+    function animate(e, dt, moving, lungeAmt) {
+      var state = e.chargeState || "stalk";
+      var swing = Math.sin(e.walkPhase);
+      var runAmp = state === "charge" ? 0.95 : moving ? 0.72 : 0.06;
+      legL.rotation.x = -swing * runAmp;
+      legR.rotation.x = swing * runAmp;
+      if (state === "windup") {
+        // pawing the floor with one foot, head low, jaw wide — get ready…
+        legR.rotation.x = Math.sin(e.t * 13) * 0.55 - 0.25;
+        legL.rotation.x = 0.18;
+      }
+      armL.rotation.x = swing * 0.5 - 0.3 - lungeAmt * 0.7;
+      armR.rotation.x = -swing * 0.5 - 0.3 - lungeAmt * 0.7;
+      armL.rotation.z = 0.25 + lungeAmt * 0.3;
+      armR.rotation.z = -0.25 - lungeAmt * 0.3;
+      var crouch = state === "windup" ? -0.13 : state === "stunned" ? -0.08 : 0;
+      body.position.y = crouch +
+        Math.abs(Math.sin(e.walkPhase)) * (state === "charge" ? 0.13 : moving ? 0.08 : 0.025);
+      body.rotation.x = (state === "charge" ? 0.2 : state === "windup" ? 0.14 : 0.05) +
+        lungeAmt * 0.22;
+      body.rotation.z = swing * (state === "charge" ? 0.07 : 0.04) +
+        (state === "stunned" ? Math.sin(e.t * 3.2) * 0.06 : 0);
+      head.rotation.x = (state === "charge" ? 0.34 : state === "windup" ? 0.3 :
+        state === "stunned" ? 0.42 : 0.06) + lungeAmt * 0.3 +
+        Math.sin(e.t * 2.1) * 0.04;
+      head.rotation.y = state === "stunned" ? Math.sin(e.t * 2.6) * 0.4
+        : Math.sin(e.t * 1.4) * 0.1;
+      head.position.z = 1.08 + lungeAmt * 0.34 +
+        (state === "charge" ? 0.14 : 0);
+      jaw.rotation.x = state === "charge" || state === "windup" ? 0.62
+        : state === "stunned" ? 0.4
+        : state === "recover" ? 0.3 + Math.sin(e.t * 11) * 0.14
+        : 0.1 + lungeAmt * 0.55;
+      tail.rotation.y = Math.sin(e.t * (state === "charge" ? 3.4 : 1.9)) *
+        (state === "charge" ? 0.3 : 0.17);
+      tail.rotation.x = Math.sin(e.t * 1.6) * 0.05;
+      bucket.rotation.z = 0.65 + Math.sin(e.walkPhase) * 0.12;
+    }
+    grp.scale.setScalar(def.scale);
+    return { group: grp, body: body, head: head, armL: armL, armR: armR,
+      legL: legL, legR: legR, wings: null, eyeMat: eyeMat,
+      hullMat: skinMat, animate: animate, bodyBaseY: 0 };
+  }
+
+  /* 🦍 גורילת חלל (space wave 15, after the galaxy titan): a giant
+     black gorilla with a purple galaxy chest — glowing purple core,
+     stars across its silverback, energy cracks down its huge arms,
+     magenta eyes and fangs. It knuckle-walks, beats its chest
+     (windup), then charges on all fours. parts.animate reads
+     e.chargeState like the dinosaur's. */
+  function buildGorillaMesh() {
+    var def = ENEMY_TYPES.bossGorilla;
+    var grp = new THREE.Group(); // origin at the floor
+    var furMat = std(0x17111f, 0.95);
+    var furMat2 = std(0x241631, 0.95);
+    var purpleMat = std(0x4c1d95, 0.85);
+    var faceMat = std(0x2a1a3a, 0.9);
+    var boneMat = std(0xe7e0c8, 0.6);
+    var mouthMat = std(0x2a0608, 0.95);
+    function glow(hex, intensity) {
+      var m = new THREE.MeshStandardMaterial({ color: 0x140b06, emissive: hex,
+        emissiveIntensity: intensity || 2, roughness: 0.45 });
+      m.toneMapped = false;
+      return m;
+    }
+    var coreMat = glow(0xa855f7, 2.8);
+    var coreHot = glow(0xe879f9, 3.4);
+    var starMat = glow(0xf5d0fe, 2.6);
+    var eyeMat = new THREE.MeshStandardMaterial({ color: 0x111111,
+      emissive: def.eye, emissiveIntensity: 3, roughness: 0.3 });
+    eyeMat.toneMapped = false;
+    function part(parent, geo, mat, x, y, z, rx, ry, rz) {
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+      parent.add(mesh);
+      return mesh;
+    }
+    function ball(parent, r, mat, x, y, z, sx, sy, sz) {
+      var mesh = part(parent, new THREE.SphereGeometry(r, 20, 15), mat, x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      mesh.castShadow = true;
+      return mesh;
+    }
+    function limb(parent, ax, ay, az, bx, by, bz, r1, r2, mat) {
+      var a = new THREE.Vector3(ax, ay, az), b = new THREE.Vector3(bx, by, bz);
+      var dir = b.clone().sub(a), len = dir.length();
+      var mesh = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, len, 11), mat);
+      mesh.position.copy(a).add(b).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    var body = new THREE.Group();
+    grp.add(body);
+
+    /* short powerful legs (pivot at the hip) */
+    function makeLeg(side) {
+      var hip = new THREE.Group();
+      hip.position.set(side * 0.52, 1.55, -0.15);
+      ball(hip, 0.52, furMat, side * 0.08, -0.42, 0, 0.9, 1.3, 1.0);
+      ball(hip, 0.38, furMat2, side * 0.14, -0.95, 0.05, 0.85, 1.2, 0.9);
+      var foot = part(hip, new THREE.BoxGeometry(0.52, 0.2, 0.85),
+        faceMat, side * 0.14, -1.46, 0.24);
+      foot.castShadow = true;
+      for (var toe = -1; toe <= 1; toe++) {
+        part(hip, new THREE.ConeGeometry(0.07, 0.3, 8), boneMat,
+          side * 0.14 + toe * 0.18, -1.48, 0.72, Math.PI / 2.2, 0, toe * -0.25);
+      }
+      body.add(hip);
+      return hip;
+    }
+    var legL = makeLeg(-1), legR = makeLeg(1);
+
+    /* huge torso: black fur, purple galaxy chest with a glowing core */
+    ball(body, 0.95, furMat, 0, 2.15, -0.35, 1.05, 1.05, 1.0); // hips / belly
+    ball(body, 1.05, furMat, 0, 3.05, 0.05, 1.18, 1.12, 0.98); // chest
+    ball(body, 0.8, furMat2, 0, 3.75, -0.3, 1.25, 0.8, 0.95); // shoulders / hump
+    [-1, 1].forEach(function (side) {
+      ball(body, 0.58, purpleMat, side * 0.52, 3.25, 0.72, 0.95, 1.05, 0.55); // pecs
+      ball(body, 0.42, purpleMat, side * 0.42, 2.45, 0.62, 0.9, 1.1, 0.5); // abs
+    });
+    var core = ball(body, 0.34, coreMat, 0, 3.05, 0.92, 0.85, 1.25, 0.5);
+    core.castShadow = false;
+    var coreIn = ball(body, 0.2, coreHot, 0, 3.05, 1.02, 0.8, 1.3, 0.45);
+    coreIn.castShadow = false;
+    // energy cracks radiating from the core
+    [[-0.62, 3.55, 0.85, 0.8], [0.64, 3.5, 0.85, -0.75], [-0.78, 2.8, 0.7, 1.2],
+     [0.8, 2.75, 0.7, -1.15], [-0.4, 2.25, 0.78, 0.5], [0.42, 2.2, 0.78, -0.55]
+    ].forEach(function (cr) {
+      part(body, new THREE.BoxGeometry(0.05, 0.55, 0.05), coreMat,
+        cr[0], cr[1], cr[2], 0, 0, cr[3]);
+    });
+    // ✨ stars across the purple silverback
+    ball(body, 0.72, purpleMat, 0, 3.6, -0.78, 1.15, 0.95, 0.55);
+    var stars = [];
+    for (var st = 0; st < 26; st++) {
+      var sang = st * 2.399, srad = 0.25 + (st % 7) * 0.13;
+      var star = part(body, new THREE.SphereGeometry(0.035 + (st % 3) * 0.014, 7, 6),
+        starMat, Math.cos(sang) * srad * 1.15, 3.62 + Math.sin(sang) * srad * 0.85,
+        -1.12 + Math.abs(Math.cos(sang)) * 0.18);
+      stars.push(star);
+    }
+
+    /* enormous arms, knuckles dragging on the floor (pivot at shoulder) */
+    function makeArm(side) {
+      var shoulder = new THREE.Group();
+      shoulder.position.set(side * 1.18, 3.55, 0.05);
+      ball(shoulder, 0.55, furMat, side * 0.1, 0.05, 0, 1.0, 1.05, 1.0); // deltoid
+      ball(shoulder, 0.34, purpleMat, side * 0.28, 0.42, -0.15, 1.0, 0.7, 1.0);
+      limb(shoulder, side * 0.12, -0.15, 0.02, side * 0.34, -1.55, 0.18, 0.4, 0.3, furMat);
+      ball(shoulder, 0.42, furMat2, side * 0.24, -0.85, 0.1, 0.9, 1.35, 0.95); // bicep
+      limb(shoulder, side * 0.34, -1.55, 0.18, side * 0.42, -2.95, 0.42, 0.3, 0.24, furMat2);
+      ball(shoulder, 0.36, furMat, side * 0.4, -2.25, 0.3, 0.9, 1.4, 0.95); // forearm
+      // glowing cracks down the arm
+      part(shoulder, new THREE.BoxGeometry(0.045, 0.8, 0.045), coreMat,
+        side * 0.62, -0.9, 0.32, 0, 0, side * 0.18);
+      part(shoulder, new THREE.BoxGeometry(0.045, 0.7, 0.045), coreMat,
+        side * 0.68, -2.3, 0.5, 0, 0, side * -0.12);
+      // giant fist, knuckles down
+      var fist = ball(shoulder, 0.42, faceMat, side * 0.44, -3.28, 0.5, 1.0, 0.85, 1.15);
+      fist.castShadow = true;
+      for (var kn = -1; kn <= 1; kn++) {
+        ball(shoulder, 0.16, purpleMat, side * 0.44 + kn * 0.24, -3.42, 0.82, 1, 0.8, 1);
+      }
+      part(shoulder, new THREE.ConeGeometry(0.07, 0.34, 8), boneMat,
+        side * 0.2, -3.3, 0.95, Math.PI / 1.7, 0, side * 0.4); // thumb claw
+      body.add(shoulder);
+      return shoulder;
+    }
+    var armL = makeArm(-1), armR = makeArm(1);
+
+    /* head low between the shoulders: brow ridge, muzzle, fangs */
+    var head = new THREE.Group();
+    head.position.set(0, 4.15, 0.42);
+    body.add(head);
+    ball(head, 0.52, furMat, 0, 0.1, -0.05, 0.95, 1.05, 1.0);
+    ball(head, 0.4, furMat2, 0, 0.48, -0.12, 0.85, 0.75, 0.9); // crest
+    ball(head, 0.34, faceMat, 0, -0.12, 0.34, 1.0, 0.85, 0.95); // muzzle
+    part(head, new THREE.BoxGeometry(0.78, 0.2, 0.3), faceMat, 0, 0.3, 0.34, 0.3); // brow
+    [-1, 1].forEach(function (side) {
+      var eye = part(head, new THREE.SphereGeometry(0.09, 13, 11), eyeMat,
+        side * 0.2, 0.16, 0.46);
+      eye.scale.set(1, 1.25, 0.6);
+      ball(head, 0.17, furMat2, side * 0.52, 0.18, -0.05, 0.45, 1.0, 0.9); // ear
+      part(head, new THREE.SphereGeometry(0.05, 9, 7), mouthMat,
+        side * 0.13, -0.02, 0.66); // nostril
+      // big lower fangs curving up
+      part(head, new THREE.ConeGeometry(0.06, 0.42, 8), boneMat,
+        side * 0.24, -0.3, 0.52, -0.22, 0, side * -0.12);
+      part(head, new THREE.ConeGeometry(0.045, 0.26, 8), boneMat,
+        side * 0.3, -0.34, 0.42, Math.PI, 0, 0); // upper fang
+    });
+    var mouth = ball(head, 0.26, mouthMat, 0, -0.34, 0.42, 1.15, 0.5, 0.9);
+    mouth.castShadow = false;
+    var jaw = new THREE.Group();
+    jaw.position.set(0, -0.4, 0.05);
+    head.add(jaw);
+    var jawMesh = part(jaw, new THREE.BoxGeometry(0.56, 0.18, 0.62),
+      faceMat, 0, -0.05, 0.28);
+    jawMesh.castShadow = true;
+    for (var jt = -2; jt <= 2; jt++) {
+      if (jt === -2 || jt === 2) continue; // fangs already there
+      part(jaw, new THREE.ConeGeometry(0.035, 0.16, 7), boneMat,
+        jt * 0.13, 0.1, 0.52, 0, 0, 0);
+    }
+    // purple energy mohawk spikes
+    for (var ms = 0; ms < 4; ms++) {
+      var mspike = part(head, new THREE.ConeGeometry(0.09 - ms * 0.012, 0.44 - ms * 0.05, 7),
+        coreMat, 0, 0.78 - ms * 0.1, -0.05 - ms * 0.17, -0.45 - ms * 0.12, 0, 0);
+      mspike.scale.set(0.45, 1, 1);
+    }
+
+    function animate(e, dt, moving, lungeAmt) {
+      var state = e.chargeState || "stalk";
+      var swing = Math.sin(e.walkPhase);
+      var knuckle = state === "charge" || moving;
+      if (state === "windup") {
+        // 🦍 beating its chest with both fists — then it charges!
+        var beat = Math.sin(e.t * 11);
+        armL.rotation.x = -1.9 + beat * 0.55;
+        armR.rotation.x = -1.9 - beat * 0.55;
+        armL.rotation.z = 0.55;
+        armR.rotation.z = -0.55;
+        legL.rotation.x = 0.12;
+        legR.rotation.x = -0.12;
+        body.position.y = Math.abs(Math.sin(e.t * 11)) * 0.09;
+        body.rotation.x = -0.08;
+        head.rotation.x = -0.28 + Math.sin(e.t * 11) * 0.08; // roaring up
+        jaw.rotation.x = 0.55;
+      } else {
+        // knuckle-walking: arms swing opposite the legs, body rolling
+        var armAmp = state === "charge" ? 0.62 : moving ? 0.45 : 0.08;
+        armL.rotation.x = swing * armAmp - 0.12 - lungeAmt * 1.5;
+        armR.rotation.x = -swing * armAmp - 0.12 - lungeAmt * 1.5;
+        armL.rotation.z = 0.14 + lungeAmt * 0.4;
+        armR.rotation.z = -0.14 - lungeAmt * 0.4;
+        legL.rotation.x = -swing * (knuckle ? 0.55 : 0.06);
+        legR.rotation.x = swing * (knuckle ? 0.55 : 0.06);
+        body.position.y = (state === "stunned" ? -0.1 : 0) +
+          Math.abs(Math.sin(e.walkPhase)) * (state === "charge" ? 0.12 : moving ? 0.07 : 0.025);
+        body.rotation.x = (state === "charge" ? 0.16 : 0.04) + lungeAmt * 0.2;
+        head.rotation.x = (state === "charge" ? 0.22 : state === "stunned" ? 0.4 : 0.02) +
+          lungeAmt * 0.3 + Math.sin(e.t * 1.8) * 0.04;
+        jaw.rotation.x = state === "charge" ? 0.5
+          : state === "stunned" ? 0.38
+          : state === "recover" ? 0.28 + Math.sin(e.t * 10) * 0.13
+          : 0.08 + lungeAmt * 0.5;
+      }
+      body.rotation.z = swing * (state === "charge" ? 0.08 : 0.045) +
+        (state === "stunned" ? Math.sin(e.t * 3.1) * 0.06 : 0);
+      head.rotation.y = state === "stunned" ? Math.sin(e.t * 2.5) * 0.42
+        : Math.sin(e.t * 1.3) * 0.1;
+      coreMat.emissiveIntensity = 2.7 + Math.sin(time * 5 + e.t * 3) * 0.7 +
+        (state === "windup" || state === "charge" ? 1.1 : 0);
+      coreHot.emissiveIntensity = 3.3 + Math.sin(time * 6.6 + e.t * 4) * 0.8;
+      var pulse = 1 + Math.sin(time * 4.8 + e.t * 3) * 0.09;
+      core.scale.set(0.85 * pulse, 1.25 * pulse, 0.5);
+      coreIn.scale.set(0.8 * pulse, 1.3 * pulse, 0.45);
+      stars.forEach(function (star, si) {
+        var tw = 0.75 + Math.sin(time * 3.4 + si * 1.7 + e.t * 2) * 0.45;
+        star.scale.setScalar(tw);
+      });
+    }
+    grp.scale.setScalar(def.scale);
+    return { group: grp, body: body, head: head, armL: armL, armR: armR,
+      legL: legL, legR: legR, wings: null, eyeMat: eyeMat,
+      hullMat: furMat, animate: animate, bodyBaseY: 0 };
+  }
+
   function buildEnemyMesh(type) {
+    if (type === "bossDino") return buildDinoMesh();
+    if (type === "bossGorilla") return buildGorillaMesh();
     if (SPACE_TYPES[type]) return buildSpaceEnemyMesh(type);
     var def = ENEMY_TYPES[type];
     var grp = new THREE.Group(); // origin at the feet
@@ -4800,6 +5393,7 @@
       // health, grows a little every wave, and the whole cycle comes
       // back stronger after wave 20
       hp: Math.round(def.hp * (type === "boss" ? 1 + (wave / 5 - 1) * 0.35
+        : type === "bossDino" ? 1 // 🦖 its 3000 health is already wave-20 sized
         : def.boss ? (1 + Math.floor(Math.max(0, wave - 1) / 20) * 0.6) * waveBoost : hpScale)),
       t: rand(0, Math.PI * 2),
       walkPhase: rand(0, Math.PI * 2),
@@ -4815,8 +5409,13 @@
       burnTimer: 0, burnTick: 0,
       // how wide this monster is for seat collision / aisle routing:
       // the brute and the boss only fit the wide aisles (see navigation)
-      navR: type === "boss" ? (flyingBoss ? 0.7 : 0.82) : type === "brute" ? 0.6
+      navR: type === "boss" ? (flyingBoss ? 0.7 : 0.82) : type === "bossDino" ? 0.9
+        : type === "brute" ? 0.6
         : type === "spitter" ? 0.38 : type === "speeder" ? 0.33 : 0.36,
+      // 🦖🦍 charging bosses (cinema dinosaur / space gorilla):
+      // stalk -> windup (telegraph) -> charge -> recover / stunned
+      chargeState: "stalk", chargeTimer: 3.4, chargeDirX: 0, chargeDirZ: 1,
+      chargeHitDone: false, enraged: false, seatToast: false,
       trailTimer: 0,
       bubbleAge: 0, bubbleFuse: 0, bubbleBeep: 0, // 🫧 מפלצת בועה (space, wave 9+)
       path: null, pathFor: null, repathT: Math.random() * 0.4,
@@ -4845,23 +5444,27 @@
       else if (Math.random() < 0.5) sfx.growl(0.045);
     } else {
       // climbs out of the movie screen, then drops onto the stage
-      var sx = type === "boss" ? 0 : rand(-6.2, 6.2);
+      var sx = e.isBoss ? 0 : rand(-6.2, 6.2);
       e.emerge = 0;
-      e.emergeFrom = new THREE.Vector3(sx, type === "boss" ? 4.6 : rand(3.1, 4.6), ROOM.zFront + 0.55);
+      e.emergeFrom = new THREE.Vector3(sx, e.isBoss ? 4.6 : rand(3.1, 4.6), ROOM.zFront + 0.55);
       // the flying boss comes out of the screen and stays up in the air
       e.emergeTo = new THREE.Vector3(sx, tierTopAt(-15.5) + (flyingBoss ? BOSS_HOVER_Y : 0), -15.5);
       built.group.position.copy(e.emergeFrom);
       built.group.scale.setScalar(defUsed.scale * 0.22);
-      spawnPortal(e.emergeFrom.clone(), 0xef4444, type === "boss" || type === "brute");
-      spawnBurst(e.emergeFrom, 0xef4444, type === "boss" ? 70 : 26, 3.4, 0.8, 1.6, 0);
-      if (type === "boss") sfx.roar();
+      spawnPortal(e.emergeFrom.clone(), 0xef4444, e.isBoss || type === "brute");
+      spawnBurst(e.emergeFrom, 0xef4444, e.isBoss ? 70 : 26, 3.4, 0.8, 1.6, 0);
+      if (e.isBoss) sfx.roar();
       else if (Math.random() < 0.5) sfx.growl(0.045);
     }
     scene.add(built.group);
     enemies.push(e);
     if (e.isBoss) {
       bossRef = e;
-      $("bossName").textContent = isSpace()
+      $("bossName").textContent = type === "bossDino"
+        ? "🦖 הבוס — דינוזאור קולנוע 🦖"
+        : type === "bossGorilla"
+        ? "🦍 הבוס — גורילת חלל ענקית 🦍"
+        : isSpace()
         ? "👑 " + def.name + " 👑"
         : "👑 הבוס — מפלצת־הענק יצאה מהמסך 👑";
       $("bossBar").style.display = "block";
@@ -5165,6 +5768,7 @@
   var ammo = WEAPONS[0].mag, reloading = 0, reloadTotal = 1, fireCooldown = 0, rapidTimer = 0;
   var spawnQueue = 0, spawnTimer = 0, waveState = "spawning", intermission = 0;
   var bubbleQueue = 0; // 🫧 bubble monsters still to come this wave (space, wave 9+)
+  var gorilla15Pending = false; // 🦍 space wave 15: the gorilla comes after the titan
   var time = 0, shake = 0, dmgFlash = 0, healFlash = 0, lastGrowlTime = -9;
   var firing = false;
   var yaw = 0, pitch = -0.02;
@@ -5374,6 +5978,8 @@
   }
   function startWave(n) {
     wave = n;
+    gorilla15Pending = false;
+    restoreSeats(); // 🦖 the dinosaur's wrecked chairs are repaired
     if (n > achStats.bestWave) achStats.bestWave = n;
     // 🚀 reaching wave 25 in the cinema opens קובי בחלל forever
     if (n >= 25 && !isSpace() && !spaceUnlocked) {
@@ -5410,6 +6016,11 @@
         spawnEnemy(bossType);
         showBanner(n <= 20 ? SPACE_BOSS_BANNER[bossType]
           : "👑 " + ENEMY_TYPES[bossType].name + " חזר — חזק יותר! גל " + n);
+      } else if (n === 20) {
+        // 🦖 wave 20 in the cinema: the cinema dinosaur instead of
+        // the regular boss — it charges through the seats!
+        spawnEnemy("bossDino");
+        showBanner("🦖 בוס בגל 20 — דינוזאור קולנוע ענק שובר כיסאות ורץ אליך! 🦖");
       } else {
         spawnEnemy("boss");
         showBanner(n === 5 ? "👑 בוס בגל 5! 👑" : n === 10 ? "👑 הבוס חזר — קטן יותר, עף ולא יורד למטה!" : "👑 הבוס חזר — גל " + n + "!");
@@ -5439,6 +6050,8 @@
   }
   function clearEntities() {
     removeBoaz();
+    gorilla15Pending = false;
+    restoreSeats(); // 🦖 repair the dinosaur's smashed chairs
     clearHealPillars();
     clearMagmaTrail();
     clearAcidPools();
@@ -5894,7 +6507,14 @@
       var dz = e.mesh.position.z - playerPos.z;
       var d = Math.hypot(dx, dz);
       if (d < 0.01) { dx = 0; dz = -1; d = 1; }
-      var mass = e.isBoss ? 0.55 : (e.type === "brute" || e.type === "magma") ? 0.75 : 1;
+      // 🦖🦍 the dinosaur and the gorilla are the heaviest of all —
+      // and the gust breaks their charge
+      if (e.type === "bossDino" || e.type === "bossGorilla") {
+        e.chargeState = "stalk";
+        e.chargeTimer = Math.max(e.chargeTimer, 1.6);
+      }
+      var mass = (e.type === "bossDino" || e.type === "bossGorilla") ? 0.34
+        : e.isBoss ? 0.55 : (e.type === "brute" || e.type === "magma") ? 0.75 : 1;
       e.knockX += (dx / d) * 52 * mass;
       e.knockZ += (dz / d) * 52 * mass;
       e.knockY = Math.max(e.knockY, 7.5 * mass + 1);
@@ -6210,8 +6830,13 @@
           blending: THREE.AdditiveBlending, depthWrite: false, fog: false
         })
       );
-      shell.scale.set(1, 1.32, 1);
-      shell.position.y = 1.02;
+      if (e.type === "bossDino" || e.type === "bossGorilla") {
+        shell.scale.set(1.45, 2.1, 1.7); // 🦖🦍 ice big enough for a giant
+        shell.position.y = 1.7;
+      } else {
+        shell.scale.set(1, 1.32, 1);
+        shell.position.y = 1.02;
+      }
       shell.renderOrder = 9;
       e.mesh.add(shell);
       e.iceShell = shell;
@@ -7070,7 +7695,9 @@
     requestLock();
     showWeaponToast("🧑‍🚀 בועז הצטרף אליך! הוא יעזור לך להילחם בחייזרים!", 3200);
     sfx.fanfare();
-    // …and now the wave-15 boss arrives, with Boaz at your side
+    // …and now the wave-15 boss arrives, with Boaz at your side.
+    // 🦍 After the titan, the giant space gorilla comes too (wave 15).
+    gorilla15Pending = true;
     spawnEnemy("bossTitan");
     showBanner(SPACE_BOSS_BANNER.bossTitan);
     sfx.alarm();
@@ -8099,6 +8726,8 @@
         e.fireTimer = Math.max(e.fireTimer, 0.6);
         e.burstTimer = Math.max(e.burstTimer, 0.8);
         e.minionTimer = Math.max(e.minionTimer, 1);
+        e.chargeState = "stalk"; // ❄️ frozen mid-charge: the charge is off
+        e.chargeTimer = Math.max(e.chargeTimer, 1.4);
         e.parts.hullMat.emissive.setHex(0x38bdf8);
         e.parts.hullMat.emissiveIntensity = 0.45;
         parts.eyeMat.emissiveIntensity = 0.7;
@@ -8142,6 +8771,8 @@
         e.fireTimer = Math.max(e.fireTimer, 0.6);
         e.burstTimer = Math.max(e.burstTimer, 0.8);
         e.minionTimer = Math.max(e.minionTimer, 1);
+        e.chargeState = "stalk"; // 👻 it lost you — no charge at thin air
+        e.chargeTimer = Math.max(e.chargeTimer, 1.4);
         var idleSwing = Math.sin(e.t * 1.6);
         parts.armL.rotation.x = -0.18 + idleSwing * 0.1;
         parts.armR.rotation.x = -0.18 - idleSwing * 0.1;
@@ -8190,11 +8821,15 @@
       var dirZ = distXZ > 0.001 ? _v1.z / distXZ : 0;
       // A melee monster also keeps coming when a seat row is between it
       // and its target, even inside its range — it has to walk around.
-      var clearToPlayer = e.type === "spitter" || isSpace() ? true
+      var clearToPlayer = e.type === "spitter" || e.type === "bossDino" || isSpace() ? true
         : segmentClear(pos.x, pos.z, targetX, targetZ, 0.02);
       var approach;
       if (e.type === "spitter" || e.def.ranged) {
         approach = distXZ > e.def.range ? 1 : (distXZ < e.def.range * 0.66 ? -0.6 : 0);
+      } else if (e.type === "bossDino" || e.type === "bossGorilla") {
+        // 🦖🦍 giants keep a little distance after trampling you, so
+        // they don't fill the whole screen — they bite/swat from range
+        approach = distXZ > e.def.range ? 1 : distXZ < 2.4 ? -0.55 : 0;
       } else {
         approach = (distXZ > e.def.range || !clearToPlayer) ? 1 : 0;
       }
@@ -8208,9 +8843,72 @@
         if (e.flyTimer <= 0) bossFlyDart(e, false);
       }
 
+      /* 🦖🦍 charging bosses — the cinema dinosaur (wave 20) and the
+         space gorilla (wave 15): stalk toward you, telegraph (the
+         dinosaur paws the floor, the gorilla beats its chest), then
+         CHARGE in a locked straight line — dodge sideways! Crashing
+         into a wall stuns it; under 35% health it enrages. */
+      var isCharger = e.type === "bossDino" || e.type === "bossGorilla";
+      var chargeHold = false, chargeSpeed = 0;
+      if (isCharger) {
+        var dino = e.type === "bossDino";
+        if (!e.enraged && e.hp < e.maxHp * 0.35) {
+          e.enraged = true;
+          addFloater(pos.clone().add(new THREE.Vector3(0, e.def.height + 0.6, 0)),
+            dino ? "🦖 הדינוזאור כועס!" : "🦍 הגורילה כועסת!", "#fca5a5");
+          sfx.roar();
+        }
+        if (e.enraged) speedNow *= 1.22;
+        e.chargeTimer -= dt;
+        if (e.chargeState === "stalk") {
+          if (e.chargeTimer <= 0 && distXZ > 5.5 && distXZ < 13.5 && e.airY < 0.3) {
+            e.chargeState = "windup";
+            e.chargeTimer = dino ? 0.85 : 1.05;
+            e.chargeDirX = dirX; e.chargeDirZ = dirZ;
+            addFloater(pos.clone().add(new THREE.Vector3(0, e.def.height + 0.6, 0)),
+              dino ? "⚠️ הוא עומד להסתער!" : "⚠️ היא עומדת להסתער!", "#fde047");
+            sfx.roar();
+          }
+        } else if (e.chargeState === "windup") {
+          chargeHold = true;
+          // tracks you a little at first, then the line is locked
+          if (e.chargeTimer > 0.35) {
+            e.chargeDirX += (dirX - e.chargeDirX) * Math.min(1, dt * 2.2);
+            e.chargeDirZ += (dirZ - e.chargeDirZ) * Math.min(1, dt * 2.2);
+            var cLen = Math.hypot(e.chargeDirX, e.chargeDirZ) || 1;
+            e.chargeDirX /= cLen; e.chargeDirZ /= cLen;
+          }
+          if (e.chargeTimer <= 0) {
+            e.chargeState = "charge";
+            e.chargeTimer = 2.7;
+            e.chargeHitDone = false;
+            sfx.wind(false);
+          }
+        } else if (e.chargeState === "charge") {
+          approach = 1;
+          chargeSpeed = (dino ? 4.9 : 4.5) * (e.enraged ? 1.18 : 1);
+          if (e.chargeTimer <= 0) {
+            e.chargeState = "recover";
+            e.chargeTimer = 0.9;
+          }
+        } else { // recover / stunned: panting, wide open
+          chargeHold = true;
+          if (e.chargeTimer <= 0) {
+            e.chargeState = "stalk";
+            e.chargeTimer = e.enraged ? rand(2.6, 3.4) : rand(4.2, 5.4);
+            e.path = null; // re-route from wherever it ended up
+          }
+        }
+      }
+
       /* route through the aisles / legroom strips, never through seats */
       var moveX = 0, moveZ = 0;
-      if (approach > 0 && isSpace()) {
+      if (chargeHold) {
+        // winding up / recovering / stunned: planted on the spot
+      } else if (isCharger && e.chargeState === "charge") {
+        moveX = e.chargeDirX;
+        moveZ = e.chargeDirZ;
+      } else if (approach > 0 && isSpace()) {
         // open hangar floor: straight at you across the ship
         moveX = dirX;
         moveZ = dirZ;
@@ -8240,8 +8938,8 @@
         moveX = -dirX;
         moveZ = -dirZ;
       }
-      var vx = moveX * Math.abs(approach) * speedNow + e.knockX;
-      var vz = moveZ * Math.abs(approach) * speedNow + e.knockZ;
+      var vx = moveX * (chargeSpeed || Math.abs(approach) * speedNow) + e.knockX;
+      var vz = moveZ * (chargeSpeed || Math.abs(approach) * speedNow) + e.knockZ;
       // separation so monsters don't stack into each other
       for (var j = 0; j < enemies.length; j++) {
         if (j === i || enemies[j].emerge < 1) continue;
@@ -8260,8 +8958,12 @@
       // 💨 A monster blown hard by the wind cannon flies OVER the seats
       // instead — that's the whole point of the weapon.
       var knockSpeed = Math.hypot(e.knockX, e.knockZ);
-      // the flying boss hovers over the seats, so seats never block it
-      var blown = knockSpeed > 6 || e.flyingBoss;
+      // the flying boss hovers over the seats, so seats never block it;
+      // 🦖 the dinosaur is too big for aisles — it stomps through the
+      // seats (smashing them, below), and 🦍 the charging gorilla
+      // crashes through the ship's crates and consoles
+      var blown = knockSpeed > 6 || e.flyingBoss || e.type === "bossDino" ||
+        (e.type === "bossGorilla" && e.chargeState === "charge");
       var prevX = pos.x, prevZ = pos.z;
       pos.x += vx * dt;
       if (!blown && !isSpace()) resolveSeats(pos, e.navR);
@@ -8323,7 +9025,46 @@
         var floorY = baseFloorY + (blown ? Math.min(1.5, knockSpeed * 0.06) : 0);
         pos.y += (floorY - pos.y) * Math.min(1, dt * 6.5);
       }
-      e.mesh.rotation.y = Math.atan2(targetX - pos.x, targetZ - pos.z);
+      /* 🦖🦍 charge impact: trampling you (or your worker) hurts
+         extra and ends the charge; crashing into a wall stuns it */
+      if (isCharger && e.chargeState === "charge") {
+        var hitDist = Math.hypot(targetX - pos.x, targetZ - pos.z);
+        if (!e.chargeHitDone && hitDist < 2.7 && e.attackTimer <= 0 && e.airY < 0.6) {
+          e.chargeHitDone = true;
+          e.attackTimer = 1.5;
+          e.lunge = 1;
+          sfx.growl(0.13);
+          if (targetWorker) hurtWorker(targetWorker, e.def.dmg * 1.35);
+          else hurtPlayer(e.def.dmg * 1.35);
+          e.chargeState = "recover";
+          e.chargeTimer = 0.9;
+        } else {
+          var boundX = isSpace() ? SHIP.x - 0.7 : ROOM.x - 1.0;
+          var boundFront = isSpace() ? SHIP.zFront + 0.9 : ROOM.zFront + 1.2;
+          var boundBack = isSpace() ? SHIP.zBack - 0.7 : ROOM.zBack - 0.9;
+          // the head / fists reach well ahead of the body centre
+          var reach = e.type === "bossDino" ? 2.9 : 2.2;
+          var hitWall = pos.x + e.chargeDirX * reach <= -boundX ||
+            pos.x + e.chargeDirX * reach >= boundX ||
+            pos.z + e.chargeDirZ * reach <= boundFront ||
+            pos.z + e.chargeDirZ * reach >= boundBack;
+          if (hitWall) {
+            e.chargeState = "stunned";
+            e.chargeTimer = 1.7;
+            e.lunge = 1;
+            spawnBurst(pos.clone().add(new THREE.Vector3(0, 1.6, 0)),
+              e.type === "bossDino" ? 0x8a7a5a : 0xa855f7, 42, 4.2, 0.8, 4.5, 0.4);
+            addFloater(pos.clone().add(new THREE.Vector3(0, e.def.height + 0.6, 0)),
+              e.type === "bossDino" ? "💥 הדינוזאור נתקע בקיר!" : "💥 הגורילה נתקעה בקיר!",
+              "#fde047");
+            if (!reducedMotion) shake = Math.max(shake, 0.45);
+            sfx.boom(true);
+          }
+        }
+      }
+      e.mesh.rotation.y = isCharger && e.chargeState === "charge"
+        ? Math.atan2(e.chargeDirX, e.chargeDirZ)
+        : Math.atan2(targetX - pos.x, targetZ - pos.z);
 
       /* walk cycle + attack lunge (legs move only when it really moves) */
       var actualSpeed = dt > 0
@@ -8334,6 +9075,34 @@
       e.lunge = Math.max(0, e.lunge - dt * 2.4);
       var lungeAmt = Math.sin(clamp(e.lunge, 0, 1) * Math.PI);
       var armSwing = moving ? 0.78 : 0.24;
+      /* 🦖 the dinosaur smashes every seat it stomps through (the
+         whole row while charging); 🦍 the gorilla kicks up purple
+         dust. Both shake the floor as they charge past you. */
+      if (isCharger && moving && e.airY < 0.4) {
+        if (e.type === "bossDino") {
+          var smashedNow = smashSeatsNear(pos,
+            e.chargeState === "charge" ? 1.95 : 0.95);
+          if (smashedNow && !e.seatToast) {
+            e.seatToast = true;
+            addFloater(pos.clone().add(new THREE.Vector3(0, e.def.height + 0.4, 0)),
+              "🦖 הוא שובר את הכיסאות!", "#fca5a5");
+          }
+        }
+        e.trailTimer -= dt;
+        if (e.trailTimer <= 0) {
+          e.trailTimer = e.chargeState === "charge" ? 0.13 : 0.3;
+          var dustAt = pos.clone();
+          dustAt.y = baseFloorY + 0.25;
+          spawnBurst(dustAt, e.type === "bossDino" ? 0x8a7a5a : 0xa855f7,
+            e.chargeState === "charge" ? 9 : 4, 2.2, 0.55, 2.5, 0.35);
+        }
+        if (e.chargeState === "charge" && !reducedMotion) {
+          var shakeDist = Math.hypot(playerPos.x - pos.x, playerPos.z - pos.z);
+          if (shakeDist < 13) {
+            shake = Math.max(shake, 0.2 * (1 - shakeDist / 13));
+          }
+        }
+      }
       if (parts.animate) {
         // 🚀 space creatures move their own way (six legs, eight legs,
         // a rearing worm, flapping dragon wings…)
@@ -8478,9 +9247,12 @@
           enemyShoot(e, 0, 0.85, targetWorker);
           e.fireTimer = Math.max(1.5, rand(2.1, 3.0) - wave * 0.06);
         }
-      } else if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && clearToPlayer && knockSpeed <= 6 && (e.airY < 0.6 || e.flyingBoss)) {
+      } else if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && clearToPlayer && knockSpeed <= 6 && (e.airY < 0.6 || e.flyingBoss) &&
+          !(isCharger && e.chargeState !== "stalk")) {
         // (a monster flying backward from the wind cannon can't hit you;
-        // the flying boss strikes from its hover, since it never lands)
+        // the flying boss strikes from its hover, since it never lands;
+        // 🦖🦍 a charging boss only bites/swats while stalking — its
+        // charge, windup and recovery have their own rules above)
         e.attackTimer = e.isBoss ? 1.15 : 0.95;
         e.lunge = 1;
         sfx.growl(0.11);
@@ -8754,6 +9526,13 @@
             : isSpace() ? clamp(2.2 - wave * 0.08, 1.15, 2.2)
             : clamp(1.9 - wave * 0.08, 0.85, 1.9)) * rand(0.75, 1.25);
         }
+      } else if (enemies.length === 0 && gorilla15Pending && isSpace() && wave === 15) {
+        // 🦍 the titan is down — but wave 15 is not over: the giant
+        // black & purple space gorilla bursts in, Boaz still with you
+        gorilla15Pending = false;
+        spawnEnemy("bossGorilla");
+        showBanner("🦍 ועכשיו — גורילת חלל ענקית סגולה־שחורה! 🦍");
+        sfx.alarm();
       } else if (enemies.length === 0) {
         waveState = "intermission";
         intermission = 2.4;
@@ -9175,12 +9954,12 @@
       : "🎬 סרט אימה · גוף ראשון · תלת־ממד";
     $("homeTitle").textContent = space ? "קובי בחלל" : "קובי בקולנוע";
     $("homeDesc").innerHTML = space
-      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — ב<b>חנות</b> מחכים <b>רובה לייזר</b> ב־5000 ₪ שיורה בלי סוף אבל לא חזק, ו<b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · טיטן גלקסיה בגל 15 · דרקון מגמה בגל 20 · בועז דרקון הפלזמה בגל 25!</b>"
-      : "אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b> ו<b>🚀 בגל 25 נפתח קובי בחלל!</b>";
+      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — ב<b>חנות</b> מחכים <b>רובה לייזר</b> ב־5000 ₪ שיורה בלי סוף אבל לא חזק, ו<b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · טיטן גלקסיה וגורילת חלל ענקית בגל 15 · דרקון מגמה בגל 20 · בועז דרקון הפלזמה בגל 25!</b>"
+      : "אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס, ובגל 20 🦖 דינוזאור קולנוע ענק שובר כיסאות!</b> ו<b>🚀 בגל 25 נפתח קובי בחלל!</b>";
     $("homeWeaponChip").innerHTML = (space ? "🚀" : "🍿") +
       " הנשק שלך: <b id=\"homeWeapon\"></b>";
     $("homeBossChip").textContent = space
-      ? "🚀 אתה בחללית · 👑 בוסים בגלים 5·10·15·20" : "👑 בוס בגל 5";
+      ? "🚀 אתה בחללית · 👑 בוסים בגלים 5·10·15·20" : "👑 בוס בגל 5 · 🦖 דינוזאור בגל 20";
     var legendD = document.querySelectorAll("#legendDesktop span");
     if (legendD.length > 3) {
       legendD[0].textContent = space ? "WASD — תנועה בחללית" : "WASD — תנועה בין הכיסאות";
