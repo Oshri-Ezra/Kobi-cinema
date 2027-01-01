@@ -2272,8 +2272,8 @@
   function setHangarDoor(open) {
     shipFx.doorOpen = open;
     shipFx.doorParts.forEach(function (d) {
-      d.group.position.x = d.baseX + d.dir * open * 3.6;
-      d.group.position.y = d.dir === 0 ? -open * 6.6 : 0; // centre slab sinks
+      d.group.position.x = d.baseX + d.dir * open * 4.1;
+      d.group.position.y = d.dir === 0 ? -open * 7.7 : 0; // centre slab sinks
     });
     if (shipFx.doorSlit) shipFx.doorSlit.visible = open < 0.04;
   }
@@ -2285,8 +2285,9 @@
       : Math.max(shipFx.doorTarget, shipFx.doorOpen - step);
     setHangarDoor(next);
   }
-  // the hangar hall: side walls x=±13.2, hangar door z=-16, back z=13
-  var SHIP = { x: 13.2, zFront: -16, zBack: 13, h: 9 };
+  // the hangar hall, enlarged a bit in every direction (width, length
+  // and height): side walls x=±15.4, hangar door z=-18.6, back z=15.2
+  var SHIP = { x: 15.4, zFront: -18.6, zBack: 15.2, h: 10.6 };
   var shipColliders = []; // crates / consoles / shuttle you can't walk through
   function resolveShip(pos, r) {
     for (var pass = 0; pass < 2; pass++) {
@@ -2353,7 +2354,7 @@
       }
     });
     floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
-    floorTex.repeat.set(4, 4.4);
+    floorTex.repeat.set(4.6, 5.1);
     var floor = new THREE.Mesh(new THREE.PlaneGeometry(SHIP.x * 2, SHIP.zBack - SHIP.zFront),
       new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.55, metalness: 0.55 }));
     floor.rotation.x = -Math.PI / 2;
@@ -2377,7 +2378,7 @@
       }
     });
     hazardTex.wrapS = THREE.RepeatWrapping; hazardTex.repeat.set(6, 1);
-    var hazard = new THREE.Mesh(new THREE.PlaneGeometry(15, 1.1),
+    var hazard = new THREE.Mesh(new THREE.PlaneGeometry(17.5, 1.2),
       new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.8 }));
     hazard.rotation.x = -Math.PI / 2;
     hazard.position.set(0, 0.015, SHIP.zFront + 1.1);
@@ -2412,7 +2413,7 @@
       }
     });
     wallTexShip.wrapS = wallTexShip.wrapT = THREE.RepeatWrapping;
-    wallTexShip.repeat.set(5, 1.7);
+    wallTexShip.repeat.set(5.8, 2);
     var wallMat = new THREE.MeshStandardMaterial({ map: wallTexShip, roughness: 0.6, metalness: 0.45 });
     var darkMetal = std(0x39404b, 0.5, 0.7);
     var midMetal = std(0x596270, 0.55, 0.6);
@@ -2439,7 +2440,7 @@
     for (var bz = SHIP.zFront + 2.5; bz < SHIP.zBack; bz += 4.4) {
       box(SHIP.x * 2, 0.55, 0.7, darkMetal, 0, SHIP.h - 0.3, bz);
     }
-    [-6.5, 0, 6.5].forEach(function (lx) {
+    [-7.8, 0, 7.8].forEach(function (lx) {
       box(0.5, 0.12, SHIP.zBack - SHIP.zFront - 2, glowMat(0xe8f4ff, 2.6),
         lx, SHIP.h - 0.62, (SHIP.zFront + SHIP.zBack) / 2);
       box(0.9, 0.18, SHIP.zBack - SHIP.zFront - 2, darkMetal,
@@ -2451,27 +2452,27 @@
     frontWall.position.set(0, SHIP.h / 2, SHIP.zFront);
     shipGroup.add(frontWall);
     // the dark opening behind the doors (revealed when they slide open)
-    var doorDark = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 6.4),
+    var doorDark = new THREE.Mesh(new THREE.PlaneGeometry(16.8, 7.5),
       new THREE.MeshBasicMaterial({ color: 0x02040a, fog: false }));
-    doorDark.position.set(0, 3.2, SHIP.zFront + 0.06);
+    doorDark.position.set(0, 3.75, SHIP.zFront + 0.06);
     shipGroup.add(doorDark);
-    var doorInnerGlow = box(14.6, 0.18, 0.06, glowMat(0x38bdf8, 1.6),
-      0, 6.32, SHIP.zFront + 0.1);
+    var doorInnerGlow = box(16.8, 0.18, 0.06, glowMat(0x38bdf8, 1.6),
+      0, 7.42, SHIP.zFront + 0.1);
     doorInnerGlow.castShadow = false;
     // the door itself: segmented grey slabs with a glowing centre slit.
     // Each slab is its own group so the doors can really slide open:
     // the left slabs go left, the right slabs go right, the middle sinks.
     var doorMat = std(0x767f8c, 0.5, 0.65);
     for (var ds = 0; ds < 5; ds++) {
-      var slabX = -5.8 + ds * 2.9;
+      var slabX = -6.68 + ds * 3.34;
       var slabGroup = new THREE.Group();
       slabGroup.position.set(slabX, 0, SHIP.zFront + 0.22);
-      var slab = new THREE.Mesh(new THREE.BoxGeometry(2.9, 6.4, 0.35),
+      var slab = new THREE.Mesh(new THREE.BoxGeometry(3.34, 7.5, 0.35),
         ds % 2 ? midMetal : doorMat);
-      slab.position.set(0, 3.2, 0);
+      slab.position.set(0, 3.75, 0);
       slabGroup.add(slab);
-      [5.6, 1.1].forEach(function (trimY) {
-        var trim = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.22, 0.1), darkMetal);
+      [6.6, 1.2].forEach(function (trimY) {
+        var trim = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.22, 0.1), darkMetal);
         trim.position.set(0, trimY, 0.22);
         slabGroup.add(trim);
       });
@@ -2480,17 +2481,17 @@
         dir: slabX < -0.1 ? -1 : slabX > 0.1 ? 1 : 0 });
     }
     shipFx.doorGlow = glowMat(0xff7847, 2.4);
-    shipFx.doorSlit = box(0.14, 6.4, 0.1, shipFx.doorGlow, 0, 3.2, SHIP.zFront + 0.45);
-    box(15.4, 0.7, 0.6, darkMetal, 0, 6.75, SHIP.zFront + 0.3);
-    [-7.9, 7.9].forEach(function (dx) {
-      box(0.9, 7.1, 0.7, darkMetal, dx, 3.55, SHIP.zFront + 0.3);
+    shipFx.doorSlit = box(0.14, 7.5, 0.1, shipFx.doorGlow, 0, 3.75, SHIP.zFront + 0.45);
+    box(17.7, 0.7, 0.6, darkMetal, 0, 7.85, SHIP.zFront + 0.3);
+    [-9.1, 9.1].forEach(function (dx) {
+      box(0.9, 8.3, 0.7, darkMetal, dx, 4.15, SHIP.zFront + 0.3);
     });
     // red alert lights over the door (they pulse — see update())
     for (var al = -3; al <= 3; al++) {
       var alertMat = glowMat(0xef4444, 2.2);
       shipFx.alertMats.push(alertMat);
       var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), alertMat);
-      lamp.position.set(al * 2.1, 6.75, SHIP.zFront + 0.68);
+      lamp.position.set(al * 2.4, 7.85, SHIP.zFront + 0.68);
       shipGroup.add(lamp);
     }
     // big sign over the door
@@ -2501,9 +2502,9 @@
       g.font = "900 84px 'Rubik', 'Segoe UI', Arial, sans-serif";
       g.fillText("🚀 קובי בחלל 🚀", 512, 84);
     });
-    var sign = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 1.48),
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 1.64),
       new THREE.MeshBasicMaterial({ map: signTex, fog: false }));
-    sign.position.set(0, 7.95, SHIP.zFront + 0.12);
+    sign.position.set(0, 9.35, SHIP.zFront + 0.12);
     shipGroup.add(sign);
 
     /* ---- windows onto space (side walls, high up) + a planet ---- */
@@ -2522,14 +2523,14 @@
     });
     var windowMat = new THREE.MeshBasicMaterial({ map: starTex, fog: false });
     [-1, 1].forEach(function (side) {
-      for (var wz = -11; wz <= 8; wz += 6.3) {
+      for (var wz = -13.8; wz <= 11.4; wz += 6.3) {
         var win = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.9), windowMat);
-        win.position.set(side * (SHIP.x - 0.06), 6.9, wz);
+        win.position.set(side * (SHIP.x - 0.06), 8.1, wz);
         win.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         shipGroup.add(win);
-        box(0.18, 2.2, 5.0, darkMetal, side * (SHIP.x - 0.1), 6.9, wz);
+        box(0.18, 2.2, 5.0, darkMetal, side * (SHIP.x - 0.1), 8.1, wz);
         var win2 = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.9), windowMat);
-        win2.position.set(side * (SHIP.x - 0.22), 6.9, wz);
+        win2.position.set(side * (SHIP.x - 0.22), 8.1, wz);
         win2.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         shipGroup.add(win2);
       }
@@ -2550,9 +2551,9 @@
         g.fill();
       }
     });
-    shipFx.planet = new THREE.Mesh(new THREE.SphereGeometry(3.4, 28, 20),
+    shipFx.planet = new THREE.Mesh(new THREE.SphereGeometry(3.8, 28, 20),
       new THREE.MeshBasicMaterial({ map: planetTex, fog: false }));
-    shipFx.planet.position.set(-26, 9.5, -6);
+    shipFx.planet.position.set(-30, 11.5, -7);
     shipGroup.add(shipFx.planet);
 
     /* ---- buttresses, pipes, consoles, crates along the walls ---- */
@@ -2564,7 +2565,7 @@
           side * (SHIP.x - 1.12), SHIP.h / 2, pz);
       }
       // long pipes running the length of the hall
-      [4.6, 5.15].forEach(function (py, pi) {
+      [5.4, 6.0].forEach(function (py, pi) {
         var pipe = new THREE.Mesh(new THREE.CylinderGeometry(pi ? 0.13 : 0.2, pi ? 0.13 : 0.2,
           SHIP.zBack - SHIP.zFront - 1, 12), pi ? lightMetal : darkMetal);
         pipe.rotation.x = Math.PI / 2;
@@ -2583,8 +2584,8 @@
       g.fillStyle = "#04121f";
       g.beginPath(); g.arc(205, 118, 17, 0, Math.PI * 2); g.fill();
     });
-    [[-11.9, -6, Math.PI / 2], [11.9, -1, -Math.PI / 2], [-11.9, 5, Math.PI / 2],
-     [11.9, 8.5, -Math.PI / 2], [-7.5, 12.3, Math.PI], [7.5, 12.3, Math.PI]].forEach(function (cp) {
+    [[-14.1, -7, Math.PI / 2], [14.1, -1, -Math.PI / 2], [-14.1, 5.5, Math.PI / 2],
+     [14.1, 9.5, -Math.PI / 2], [-8.5, 14.4, Math.PI], [8.5, 14.4, Math.PI]].forEach(function (cp) {
       var console_ = new THREE.Group();
       var desk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 0.85), darkMetal);
       desk.position.y = 0.53; desk.castShadow = true;
@@ -2608,7 +2609,7 @@
     });
     // stacked cargo crates + barrels in the corners
     var crateMats = [std(0x6b7280, 0.7, 0.4), std(0x4b5563, 0.7, 0.4), std(0x7c6a4a, 0.8, 0.2)];
-    [[-11.6, -13.8], [11.6, -13.8], [-11.8, 11.6], [11.8, 11.6], [-12, -0.5], [12, 3.5]].forEach(function (cp, ci) {
+    [[-13.9, -16.2], [13.9, -16.2], [-14.1, 13.8], [14.1, 13.8], [-14.3, -0.5], [14.3, 3.5]].forEach(function (cp, ci) {
       var base = box(2.1, 1.5, 2.1, crateMats[ci % 3], cp[0], 0.75, cp[1], ci * 0.4);
       base.castShadow = true;
       var top = box(1.5, 1.1, 1.5, crateMats[(ci + 1) % 3], cp[0] + 0.2, 2.05, cp[1] - 0.15, ci * 0.9);
@@ -2616,7 +2617,7 @@
       box(2.16, 0.16, 2.16, darkMetal, cp[0], 1.52, cp[1], ci * 0.4);
       shipColliders.push({ minX: cp[0] - 1.15, maxX: cp[0] + 1.15, minZ: cp[1] - 1.15, maxZ: cp[1] + 1.15 });
     });
-    [[-10.6, -12.6], [10.6, -12.6], [-10.8, 10.4], [10.8, 10.4]].forEach(function (bp) {
+    [[-12.7, -14.8], [12.7, -14.8], [-12.9, 12.4], [12.9, 12.4]].forEach(function (bp) {
       var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 1.25, 16),
         std(0x54606e, 0.5, 0.6));
       barrel.position.set(bp[0], 0.63, bp[1]);
@@ -2657,10 +2658,10 @@
       legM.position.set(side * 0.75, 0.42, 0.9);
       shuttle.add(legM);
     });
-    shuttle.position.set(8.6, 0, 10.6);
+    shuttle.position.set(9.8, 0, 12.2);
     shuttle.rotation.y = 0.55;
     shipGroup.add(shuttle);
-    shipColliders.push({ minX: 6.2, maxX: 11.4, minZ: 8.2, maxZ: 12.6 });
+    shipColliders.push({ minX: 7.4, maxX: 12.6, minZ: 9.8, maxZ: 14.4 });
 
     /* ---- hangar lighting: cool white from above ---- */
     var sun = new THREE.DirectionalLight(0xe6f0ff, 2.1);
@@ -2675,8 +2676,8 @@
     shipGroup.add(sun.target);
     shipGroup.add(new THREE.HemisphereLight(0xbdd3f2, 0x3a414c, 0.85));
     if (!lowPower) {
-      [[0, 7.6, -9], [0, 7.6, 2], [0, 7.6, 10]].forEach(function (lp) {
-        var pl = new THREE.PointLight(0xcfe6ff, 60, 30, 1.7);
+      [[0, 9, -11], [0, 9, 2], [0, 9, 12]].forEach(function (lp) {
+        var pl = new THREE.PointLight(0xcfe6ff, 60, 34, 1.7);
         pl.position.set(lp[0], lp[1], lp[2]);
         shipGroup.add(pl);
       });
@@ -3285,10 +3286,13 @@
     bossWorm:   { name: "הבוס — תולעת ירח ענקית", hp: 1600, speed: 1.35, radius: 1.25, height: 3.8, score: 6000, color: 0x9aa3ad, belly: 0xa3e635, eye: 0xf43f5e, range: 2.9, dmg: 30, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.82 },
     bossTitan:  { name: "הבוס — טיטן גלקסיה", hp: 2200, speed: 1.0, radius: 1.7, height: 5.3, score: 8000, color: 0x2e1065, belly: 0xec4899, eye: 0xf472b6, range: 10.5, dmg: 34, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
     bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 7500, speed: 1.35, radius: 2.55, height: 6.8, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 5.0, dmg: 65, scale: 1.55, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true },
-    /* 👽 בועז, הבוס האחרון של הירח (גל 25): he helped you from wave 15
-       and was an alien all along — REALLY hard to kill (9000 health,
-       stronger hits than before) */
-    bossBoaz:   { name: "הבוס האחרון של הירח — בועז החייזר", hp: 9000, speed: 1.5, radius: 1.3, height: 4.7, score: 20000, color: 0x4c1d95, belly: 0xec4899, eye: 0xf43f5e, range: 10.5, dmg: 50, scale: 1.35, boss: true, ranged: true, coins: 1000, achKey: "boss", headFrac: 0.9 }
+    /* 🐉 בועז, הבוס בגל 25: he helped you from wave 15 and was an
+       alien all along — he turns into the SAME dragon as the wave-20
+       lava dragon, but black & purple with purple wings, spitting
+       plasma balls instead of fireballs. Two black pillars with
+       plasma balls on them heal him until you break the balls.
+       REALLY hard to kill (9000 health, stronger hits than before) */
+    bossBoaz:   { name: "הבוס האחרון — בועז דרקון הפלזמה", hp: 9000, speed: 1.45, radius: 2.55, height: 6.8, score: 20000, color: 0x170a26, belly: 0xa855f7, eye: 0xe879f9, range: 5.0, dmg: 50, scale: 1.55, boss: true, coins: 1000, achKey: "boss", headFrac: 0.86 }
   };
   function isBossType(t) { return !!(ENEMY_TYPES[t] && ENEMY_TYPES[t].boss); }
   var SPACE_BOSS_CYCLE = ["bossAstro", "bossWorm", "bossTitan", "bossDragon"];
@@ -3666,7 +3670,7 @@
         eyeGlow.material.opacity = 0.6 + Math.sin(time * 5 + e.t * 2) * 0.2 + fuse * 0.4;
         head.rotation.y = Math.sin(e.t * 1.4) * 0.2;
       };
-    } else if (type === "bossAstro" || type === "bossBoaz") {
+    } else if (type === "bossAstro") {
       /* 🧑‍🚀 wave-5 boss: a giant astronaut who throws moon rocks.
          The same suit (smaller) is Boaz, who joins you at wave 15 —
          his alien parts stay hidden inside until wave 25 👽 */
@@ -3773,7 +3777,7 @@
           tentacles.push({ g: tent, side: side, idx: ti });
         }
       });
-      alienGroup.visible = type === "bossBoaz";
+      alienGroup.visible = false; // Boaz the friend keeps it hidden inside the suit
       body.add(alienGroup);
       grp.userData.alienGroup = alienGroup;
       animate = function (e, dt, moving, lungeAmt) {
@@ -3960,21 +3964,24 @@
         armRo.orb.scale.setScalar(1 + Math.sin(time * 9 + e.t * 5) * 0.16);
         armLo.orb.scale.setScalar(1 + Math.cos(time * 8 + e.t * 5) * 0.16);
       };
-    } else if (type === "bossDragon") {
+    } else if (type === "bossDragon" || type === "bossBoaz") {
       /* 🐉 wave-20 boss: a towering magma dragon standing on two legs,
          like the reference picture — black-red volcanic rock body with
          glowing lava cracks, a bright molten core down its chest, big
          curved horns, huge spread wings with hook claws at the tips,
-         long clawed arms, spikes everywhere and a curled tail. */
-      var dragMat = std(0x2e130c, 0.92);
-      var dragDark = std(0x180b07, 0.95);
-      var dragRed = std(0x571f10, 0.9);
-      var lavaMat2 = glow(0xff5a00, 2.6);
-      var lavaHot2 = glow(0xffc400, 3.2);
-      var coreWhite = glow(0xffedb0, 3.6);
-      var flameMat = glow(0xff7a00, 2.4);
+         long clawed arms, spikes everywhere and a curled tail.
+         🟣 Boaz (wave 25) is EXACTLY the same dragon, only black &
+         purple with purple wings and a plasma core instead of lava. */
+      var plasmaDragon = type === "bossBoaz";
+      var dragMat = std(plasmaDragon ? 0x170a26 : 0x2e130c, 0.92);
+      var dragDark = std(plasmaDragon ? 0x0b0614 : 0x180b07, 0.95);
+      var dragRed = std(plasmaDragon ? 0x3b1470 : 0x571f10, 0.9);
+      var lavaMat2 = glow(plasmaDragon ? 0xa855f7 : 0xff5a00, 2.6);
+      var lavaHot2 = glow(plasmaDragon ? 0xe879f9 : 0xffc400, 3.2);
+      var coreWhite = glow(plasmaDragon ? 0xf5d0fe : 0xffedb0, 3.6);
+      var flameMat = glow(plasmaDragon ? 0x9333ea : 0xff7a00, 2.4);
       flameMat.transparent = true; flameMat.opacity = 0.85;
-      var flameMatY = glow(0xffd23f, 2.8);
+      var flameMatY = glow(plasmaDragon ? 0xf472b6 : 0xffd23f, 2.8);
       flameMatY.transparent = true; flameMatY.opacity = 0.9;
       hullMat = dragMat;
       bodyBaseY = 0;
@@ -4112,8 +4119,11 @@
 
       /* ---- huge spread wings, hook claws at the tips ---- */
       var wingsD = [];
-      var wingMat = new THREE.MeshStandardMaterial({ color: 0x300f08, emissive: 0xa63a00,
-        emissiveIntensity: 0.42, roughness: 0.9, side: THREE.DoubleSide });
+      var wingMat = new THREE.MeshStandardMaterial({
+        color: plasmaDragon ? 0x2a0a4a : 0x300f08,
+        emissive: plasmaDragon ? 0x7e22ce : 0xa63a00,
+        emissiveIntensity: plasmaDragon ? 0.6 : 0.42,
+        roughness: 0.9, side: THREE.DoubleSide });
       [-1, 1].forEach(function (side) {
         var wing = new THREE.Group();
         wing.position.set(side * 0.52, 3.38, -0.4);
@@ -4557,6 +4567,196 @@
   }
   var pickups = [];
   var bossRef = null;
+
+  /* ---------------- 🟣 עמודי הפלזמה המרפאים של בועז ----------------
+     When Boaz turns into the black & purple plasma dragon (wave 25),
+     two BLACK pillars rise on both sides of the hangar, each with a
+     crackling plasma ball on top. While a ball is whole it heals
+     Boaz with a purple beam — shoot the balls to break them and the
+     healing stops. */
+  var healPillars = [];
+  var HEAL_ORB_HP = 240;      // shots needed to break one plasma ball
+  var HEAL_ORB_RATE = 18;     // health per second, per whole ball
+  function clearHealPillars() {
+    healPillars.forEach(function (hp) {
+      scene.remove(hp.mesh);
+      scene.remove(hp.beam);
+    });
+    healPillars = [];
+    shipColliders = shipColliders.filter(function (c) { return !c.healPillar; });
+  }
+  function spawnHealPillars() {
+    clearHealPillars();
+    [-1, 1].forEach(function (side) {
+      var x = side * 9.2, z = -6;
+      var grp = new THREE.Group();
+      grp.position.set(x, 0, z);
+      var blackMat = std(0x0a0a12, 0.85, 0.35);
+      var blackMat2 = std(0x171126, 0.9, 0.25);
+      function ppart(geo, mat, px, py, pz, rx, ry, rz) {
+        var m = new THREE.Mesh(geo, mat);
+        m.position.set(px, py, pz);
+        m.rotation.set(rx || 0, ry || 0, rz || 0);
+        m.castShadow = true;
+        grp.add(m);
+        return m;
+      }
+      // wide black base + tall tapered black pillar
+      ppart(new THREE.BoxGeometry(1.9, 0.5, 1.9), blackMat2, 0, 0.25, 0);
+      ppart(new THREE.BoxGeometry(1.5, 0.35, 1.5), blackMat, 0, 0.65, 0, 0, Math.PI / 4, 0);
+      ppart(new THREE.CylinderGeometry(0.52, 0.82, 3.3, 10), blackMat, 0, 2.45, 0);
+      // glowing purple trim rings up the pillar
+      var trimMat = new THREE.MeshStandardMaterial({ color: 0x140b06,
+        emissive: 0xa855f7, emissiveIntensity: 2.1, roughness: 0.45 });
+      trimMat.toneMapped = false;
+      [1.25, 2.35, 3.45].forEach(function (ry) {
+        var ring = ppart(new THREE.TorusGeometry(0.72 - (ry - 1.25) * 0.09, 0.05, 8, 24),
+          trimMat, 0, ry, 0, Math.PI / 2);
+        ring.castShadow = false;
+      });
+      // black claws curling up around the plasma ball
+      for (var ci = 0; ci < 4; ci++) {
+        var ca = ci * Math.PI / 2 + Math.PI / 4;
+        ppart(new THREE.ConeGeometry(0.13, 1.15, 8), blackMat,
+          Math.cos(ca) * 0.62, 4.35, Math.sin(ca) * 0.62,
+          Math.sin(ca) * 0.55, 0, -Math.cos(ca) * 0.55);
+      }
+      ppart(new THREE.CylinderGeometry(0.62, 0.4, 0.35, 10), blackMat2, 0, 4.05, 0);
+      /* the plasma ball itself: white-pink core, purple shell, glow
+         and two crackling rings spinning around it */
+      var orb = new THREE.Group();
+      orb.position.set(0, 4.85, 0);
+      var coreMat = new THREE.MeshBasicMaterial({ color: 0xfdf4ff, fog: false });
+      coreMat.toneMapped = false;
+      orb.add(new THREE.Mesh(new THREE.SphereGeometry(0.4, 18, 14), coreMat));
+      var shellMat = new THREE.MeshBasicMaterial({ color: 0xa855f7,
+        transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending,
+        depthWrite: false, fog: false });
+      orb.add(new THREE.Mesh(new THREE.SphereGeometry(0.68, 20, 16), shellMat));
+      var orbGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: softSprite(), color: 0xc084fc, transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      orbGlow.scale.set(3.4, 3.4, 1);
+      orb.add(orbGlow);
+      var orbRings = [];
+      [0.95, 1.12].forEach(function (rr, ri) {
+        var rmat = new THREE.MeshBasicMaterial({ color: ri ? 0xe879f9 : 0xa855f7,
+          transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending,
+          depthWrite: false, fog: false });
+        rmat.toneMapped = false;
+        var r = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.035, 8, 36), rmat);
+        r.rotation.set(ri ? 1.1 : 0.45, ri * 1.3, 0);
+        orb.add(r);
+        orbRings.push(r);
+      });
+      grp.add(orb);
+      // a little sign over the ball so it is clear what it does
+      var labelCanvas = document.createElement("canvas");
+      labelCanvas.width = 512; labelCanvas.height = 96;
+      var lg = labelCanvas.getContext("2d");
+      lg.fillStyle = "rgba(24,8,40,.82)";
+      lg.beginPath();
+      if (lg.roundRect) lg.roundRect(6, 10, 500, 76, 38); else lg.rect(6, 10, 500, 76);
+      lg.fill();
+      lg.strokeStyle = "rgba(192,132,252,.95)"; lg.lineWidth = 5; lg.stroke();
+      lg.fillStyle = "#f3e8ff";
+      lg.font = "900 44px 'Rubik', 'Segoe UI', Arial, sans-serif";
+      lg.textAlign = "center"; lg.textBaseline = "middle";
+      lg.fillText("🟣 מרפא את בועז — שבור אותי!", 256, 50);
+      var labelTex = new THREE.CanvasTexture(labelCanvas);
+      if (THREE.SRGBColorSpace !== undefined) labelTex.colorSpace = THREE.SRGBColorSpace;
+      var label = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: labelTex, transparent: true, depthWrite: false, fog: false }));
+      label.scale.set(4.6, 0.86, 1);
+      label.position.set(0, 6.35, 0);
+      grp.add(label);
+      scene.add(grp);
+      // the healing beam from the ball to Boaz (stretched every frame)
+      var beamMat = new THREE.MeshBasicMaterial({ color: 0xc084fc,
+        transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending,
+        depthWrite: false, fog: false });
+      beamMat.toneMapped = false;
+      var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 8), beamMat);
+      beam.visible = false;
+      scene.add(beam);
+      healPillars.push({
+        mesh: grp, orb: orb, orbRings: orbRings, shellMat: shellMat,
+        trimMat: trimMat, label: label, beam: beam,
+        center: new THREE.Vector3(x, 4.85, z), radius: 0.95,
+        hp: HEAL_ORB_HP, maxHp: HEAL_ORB_HP, broken: false,
+        phase: side * 1.7, flash: 0
+      });
+      shipColliders.push({ minX: x - 0.95, maxX: x + 0.95,
+        minZ: z - 0.95, maxZ: z + 0.95, healPillar: true });
+      spawnBurst(new THREE.Vector3(x, 4.85, z), 0xa855f7, 42, 4, 0.9, 1.5, 0.45);
+      spawnBurst(new THREE.Vector3(x, 1.2, z), 0x7e22ce, 26, 3, 0.8, 2.5, 0.4);
+    });
+  }
+  function damageHealOrb(pillar, dmg, hitPos) {
+    if (!pillar || pillar.broken) return;
+    pillar.hp -= dmg;
+    pillar.flash = 0.12;
+    spawnBurst(hitPos || pillar.center, 0xc084fc, 12, 2.8, 0.55, 1.5, 0.35);
+    spawnBurst(hitPos || pillar.center, 0xf0abfc, 6, 2, 0.45, 1, 0.3);
+    if (pillar.hp > 0) {
+      showHitmarker("");
+      sfx.hit(false);
+      return;
+    }
+    // 💥 the plasma ball breaks — this pillar heals no more
+    pillar.broken = true;
+    pillar.orb.visible = false;
+    pillar.label.visible = false;
+    pillar.beam.visible = false;
+    pillar.trimMat.emissiveIntensity = 0.25; // the pillar goes dark
+    spawnBurst(pillar.center, 0xa855f7, 70, 6, 1.05, 3.5, 0.5);
+    spawnBurst(pillar.center, 0xe879f9, 44, 4.6, 0.9, 3, 0.42);
+    spawnBurst(pillar.center, 0xffffff, 24, 3.4, 0.7, 2, 0.35);
+    sfx.boom(true);
+    sfx.zap();
+    if (!reducedMotion) shake = Math.max(shake, 0.3);
+    showHitmarker("kill");
+    var left = healPillars.filter(function (x) { return !x.broken; }).length;
+    showWeaponToast(left > 0
+      ? "💥 כדור פלזמה נשבר! נשאר עוד אחד שמרפא את בועז 🟣"
+      : "💥 שני כדורי הפלזמה נשברו — בועז לא מתרפא יותר! 🐉", 3600);
+  }
+  var _beamDir = new THREE.Vector3();
+  var _beamTarget = new THREE.Vector3();
+  function updateHealPillars(dt) {
+    if (!healPillars.length) return;
+    var boss = (bossRef && bossRef.type === "bossBoaz" && !bossRef.dead)
+      ? bossRef : null;
+    var healing = boss && state === "playing" && !boazCutsceneActive();
+    healPillars.forEach(function (pillar) {
+      if (pillar.broken) { pillar.beam.visible = false; return; }
+      pillar.flash = Math.max(0, pillar.flash - dt);
+      var pulse = 1 + Math.sin(time * 5 + pillar.phase) * 0.07 +
+        pillar.flash * 1.6;
+      pillar.orb.scale.setScalar(pulse);
+      pillar.orb.rotation.y += dt * 1.6;
+      pillar.orbRings[0].rotation.x += dt * 2.2;
+      pillar.orbRings[1].rotation.y += dt * 2.8;
+      pillar.shellMat.opacity = 0.4 + Math.sin(time * 6 + pillar.phase) * 0.12 +
+        pillar.flash * 2;
+      if (!healing) { pillar.beam.visible = false; return; }
+      // 💜 the ball heals Boaz while it is whole
+      boss.hp = Math.min(boss.maxHp, boss.hp + HEAL_ORB_RATE * dt);
+      _beamTarget.copy(boss.mesh.position);
+      _beamTarget.y += 4.4; // into the plasma core in his chest
+      _beamDir.copy(_beamTarget).sub(pillar.center);
+      var len = _beamDir.length() || 1;
+      pillar.beam.visible = true;
+      pillar.beam.position.copy(pillar.center).add(_beamTarget).multiplyScalar(0.5);
+      pillar.beam.scale.set(1, len, 1);
+      pillar.beam.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0), _beamDir.normalize());
+      pillar.beam.material.opacity = 0.38 + Math.sin(time * 7 + pillar.phase) * 0.16;
+      if (Math.random() < dt * 7) {
+        spawnBurst(_beamTarget, 0xc084fc, 2, 0.9, 0.55, -1.6, 0.4);
+      }
+    });
+  }
   // 👑 The flying boss (wave 10+) hovers this high above the floor and
   // NEVER goes down — not to the floor, and not even back down after
   // darting up: it stays at whatever height it reached (up to the
@@ -4627,8 +4827,8 @@
       built.group.position.copy(atPos);
     } else if (isSpace()) {
       // 🚀 comes through the giant hangar door at the far end of the ship
-      var mx = e.isBoss ? 0 : rand(-9.5, 9.5);
-      var mz = e.isBoss ? -13.2 : rand(-14.2, -11.8);
+      var mx = e.isBoss ? 0 : rand(-11, 11);
+      var mz = e.isBoss ? -15.8 : rand(-16.8, -14.2);
       e.emerge = 0;
       e.emergeFrom = new THREE.Vector3(mx, e.isBoss ? 2.6 : rand(1.6, 3.2), SHIP.zFront + 0.7);
       // 🫧 the bubble monster floats in high and stays up in the air
@@ -5238,6 +5438,7 @@
   }
   function clearEntities() {
     removeBoaz();
+    clearHealPillars();
     clearMagmaTrail();
     clearAcidPools();
     enemies.forEach(function (e) { scene.remove(e.mesh); });
@@ -5266,7 +5467,7 @@
     shieldTimer = 0; invisibleTimer = 0; shieldFlash = 0;
     forceField.visible = false;
     yaw = 0; pitch = -0.02;
-    if (isSpace()) playerPos.set(0, 0, 10);
+    if (isSpace()) playerPos.set(0, 0, 11.8);
     else playerPos.set(0, tierTopAt(9.8), 9.8);
     playerVel.set(0, 0, 0);
     jumpY = 0; jumpVel = 0; grounded = true;
@@ -5330,6 +5531,19 @@
         hits.push({ e: e, t: tHead, crit: true, point: headPoint });
       } else if (bodyHit) {
         hits.push({ e: e, t: tBody, crit: false, point: bodyPoint });
+      }
+    }
+    // 🟣 Boaz's healing plasma balls can be shot and broken
+    for (var pi = 0; pi < healPillars.length; pi++) {
+      var pillar = healPillars[pi];
+      if (pillar.broken) continue;
+      _toEnemy.copy(pillar.center).sub(origin);
+      var tOrb = _toEnemy.dot(dir);
+      if (tOrb < 0.4 || tOrb > 70) continue;
+      _hitPoint.copy(origin).addScaledVector(dir, tOrb);
+      if (_hitPoint.distanceTo(pillar.center) < pillar.radius) {
+        hits.push({ e: null, orb: pillar, t: tOrb, crit: false,
+          point: _hitPoint.clone() });
       }
     }
     hits.sort(function (a, b) { return a.t - b.t; });
@@ -5406,6 +5620,14 @@
         e.knockZ += away.z * w.knock;
       }
       damageEnemy(e, w.dmg * falloff, c, false);
+    });
+    healPillars.slice().forEach(function (pillar) {
+      if (pillar.broken) return;
+      var dOrb = pillar.center.distanceTo(pos);
+      var reachOrb = w.splash + pillar.radius * 0.5;
+      if (dOrb > reachOrb) return;
+      damageHealOrb(pillar,
+        w.dmg * (1 - 0.5 * clamp(dOrb / reachOrb, 0, 1)), pillar.center);
     });
   }
   function launchPopcorn(dir, w) {
@@ -5526,6 +5748,14 @@
           Math.abs(pos.x) > ROOM.x - 0.2 || pos.y > ROOM.h - 0.2 ||
           pos.y < tierTopAt(pos.z) + 0.25);
       if (!hit) {
+        for (var hpj = 0; hpj < healPillars.length; hpj++) {
+          var hpp = healPillars[hpj];
+          if (!hpp.broken && pos.distanceTo(hpp.center) < hpp.radius + 0.3) {
+            hit = true; break;
+          }
+        }
+      }
+      if (!hit) {
         for (var j = 0; j < enemies.length; j++) {
           var e = enemies[j];
           if (e.dead || e.emerge < 0.55) continue;
@@ -5562,6 +5792,11 @@
       var end = rayEndPoint(camera.position, _rayDir);
       spawnLightningBolt(_muzzleWorld.clone(), end);
       spawnBurst(end, 0xfde047, 8, 2, 0.4, 4, 0.3);
+      return;
+    }
+    if (hits[0].orb) { // ⚡ zapping a healing plasma ball
+      spawnLightningBolt(_muzzleWorld.clone(), hits[0].orb.center);
+      damageHealOrb(hits[0].orb, w.dmg, hits[0].point);
       return;
     }
     var chainDmg = [w.dmg, 24, 17, 12];
@@ -5618,6 +5853,15 @@
       e.burnTimer = 2.0;
       if (e.burnTick <= 0) e.burnTick = 0.5;
       damageEnemy(e, w.dmg, c, false);
+    });
+    healPillars.slice().forEach(function (pillar) {
+      if (pillar.broken) return;
+      _toEnemy.copy(pillar.center).sub(origin);
+      var distOrb = _toEnemy.length();
+      if (distOrb > w.range + pillar.radius) return;
+      var cosOrb = distOrb > 0.001 ? _toEnemy.dot(_rayDir) / distOrb : 1;
+      if (cosOrb < (distOrb < 2.2 ? 0.35 : 0.82)) return;
+      damageHealOrb(pillar, w.dmg, pillar.center);
     });
   }
   /* 💨 תותח רוח is a SUPERPOWER now (bought per use in the shop, not
@@ -5830,6 +6074,10 @@
       }
       for (var hi = 0; hi < Math.min(hits.length, maxHits); hi++) {
         var hit = hits[hi];
+        if (hit.orb) { // 🟣 shooting a healing plasma ball
+          damageHealOrb(hit.orb, w.dmg, hit.point);
+          continue;
+        }
         if (w.knock) {
           hit.e.knockX += _rayDir.x * w.knock;
           hit.e.knockZ += _rayDir.z * w.knock;
@@ -5934,6 +6182,7 @@
     }
     if (e.isBoss) {
       bossRef = null;
+      if (e.type === "bossBoaz") clearHealPillars(); // 🟣 his healing pillars fall with him
       $("bossBar").style.display = "none";
       spawnPickup(center.clone().add(new THREE.Vector3(0, -0.4, 1.2)));
     } else if (awardScore && Math.random() < 0.17) {
@@ -6912,15 +7161,27 @@
     boaz.transformT = 0;
     boaz.roared = false;
     requestLock();
-    var alien = boaz.mesh.userData.alienGroup;
-    if (alien) alien.visible = true; // 👽 horns, tentacles, third eye…
-    if (boaz.visor) boaz.visor.visible = false; // the hidden face is revealed 👽
-    boaz.parts.eyeMat.emissive.setHex(0xf43f5e); // …and red eyes
-    boaz.parts.hullMat.color.setHex(0x4c1d95); // the suit turns alien purple
-    boaz.rifle.visible = false;
-    boaz.label.visible = false;
+    /* 🐉🟣 the suit bursts apart and Boaz becomes the SAME dragon as
+       the wave-20 lava dragon — only black & purple, with purple
+       wings and plasma instead of lava. The two black pillars with
+       the healing plasma balls rise on both sides of the hangar. */
+    var oldPos = boaz.mesh.position.clone();
+    var oldRotY = boaz.mesh.rotation.y;
+    scene.remove(boaz.mesh);
+    var built = buildEnemyMesh("bossBoaz");
+    built.group.position.copy(oldPos);
+    built.group.rotation.y = oldRotY;
+    built.group.scale.setScalar(0.38); // grows to full dragon size
+    scene.add(built.group);
+    boaz.mesh = built.group;
+    boaz.parts = built;
+    spawnHealPillars();
+    spawnBurst(oldPos.clone().add(new THREE.Vector3(0, 1.6, 0)),
+      0xa855f7, 70, 5.5, 1, 2.5, 0.5);
+    spawnBurst(oldPos.clone().add(new THREE.Vector3(0, 1.6, 0)),
+      0xe879f9, 44, 4.2, 0.9, 2, 0.42);
     sfx.roar();
-    showBanner("👽 בועז היה חייזר כל הזמן!!!");
+    showBanner("🐉 בועז היה חייזר כל הזמן — דרקון פלזמה שחור־סגול!!!");
   }
   function boazBecomeFinalBoss() {
     var baseDef = ENEMY_TYPES.bossBoaz;
@@ -6951,7 +7212,9 @@
     $("bossBar").style.display = "block";
     $("bossFill").style.width = "100%";
     boaz = null; // your friend is gone — only the boss remains
-    showBanner("👑 הבוס האחרון של הירח — בועז החייזר! 👽");
+    if (!healPillars.length) spawnHealPillars();
+    showBanner("👑 הבוס האחרון — בועז דרקון הפלזמה! 🐉🟣");
+    showWeaponToast("🟣 כדורי הפלזמה על העמודים השחורים מרפאים את בועז — שבור אותם!", 4600);
     sfx.alarm();
     sfx.roar();
     if (!reducedMotion) shake = Math.max(shake, 0.55);
@@ -7020,14 +7283,14 @@
       boaz.transformT += dt;
       var f = clamp(boaz.transformT / 2.2, 0, 1);
       var ease = f * f * (3 - 2 * f);
-      boaz.mesh.scale.setScalar(0.55 + (ENEMY_TYPES.bossBoaz.scale - 0.55) * ease);
+      boaz.mesh.scale.setScalar(0.38 + (ENEMY_TYPES.bossBoaz.scale - 0.38) * ease);
       boazFace(playerPos.x, playerPos.z, dt);
       boaz.parts.animate(boaz, dt, false, Math.sin(f * Math.PI));
       boaz.parts.armL.rotation.x = -2.7 * Math.sin(f * Math.PI);
       boaz.parts.armR.rotation.x = -2.7 * Math.sin(f * Math.PI);
       if (Math.random() < 0.85) {
         spawnBurst(pos.clone().add(new THREE.Vector3(
-          rand(-0.9, 0.9), rand(0.3, 3.4), rand(-0.9, 0.9))),
+          rand(-1.5, 1.5), rand(0.3, 5.6), rand(-1.5, 1.5))),
           Math.random() < 0.5 ? 0xec4899 : 0xa855f7, 5, 2.6, 0.7, 2.5, 0.6);
       }
       if (!reducedMotion) shake = Math.max(shake, 0.12 + f * 0.3);
@@ -7107,7 +7370,7 @@
   var BOMB_TYPES = [
     { id: "small",  name: "פצצה קטנה",     icon: "🧨", price: 50,  desc: "הורגת רק מפלצות שקרובות אליך" },
     { id: "medium", name: "פצצה בינונית",  icon: "💣", price: 110, desc: "הורגת את המפלצות החלשות ופוגעת בחזקות" },
-    { id: "big",    name: "פצצה בומבסטית", icon: "☄️", price: 1250, desc: "הורגת את כל המפלצות!" }
+    { id: "big",    name: "פצצה בומבסטית", icon: "☄️", price: 1250, desc: "הורגת את כל המפלצות! אבל לבוסים היא מורידה רק רבע מהחיים" }
   ];
   function bombDef(id) {
     for (var i = 0; i < BOMB_TYPES.length; i++) if (BOMB_TYPES[i].id === id) return BOMB_TYPES[i];
@@ -7346,14 +7609,34 @@
         if (e.isBoss) damageEnemy(e, 150, e.mesh.position.clone().add(new THREE.Vector3(0, 2, 0)), false);
         else killEnemy(e, true);
       });
+      healPillars.slice().forEach(function (pillar) {
+        var dOrb = Math.hypot(pillar.center.x - playerPos.x,
+          pillar.center.z - playerPos.z);
+        if (dOrb <= 5.5) damageHealOrb(pillar, 150, pillar.center);
+      });
     } else if (type === "medium") {
       // kills the weaker monsters; the strong ones only get hurt
       snapshot.forEach(function (e) {
         damageEnemy(e, 170, e.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)), false);
       });
+      healPillars.slice().forEach(function (pillar) {
+        damageHealOrb(pillar, 170, pillar.center);
+      });
     } else {
-      // bombastic: kills everybody, boss included
-      snapshot.forEach(function (e) { killEnemy(e, true); });
+      /* ☄️ bombastic: kills every regular monster — but ANY boss
+         (cinema boss, every space boss, Boaz) only loses a QUARTER
+         of its health. The healing plasma balls break too. */
+      snapshot.forEach(function (e) {
+        if (e.isBoss) {
+          damageEnemy(e, e.maxHp * 0.25,
+            e.mesh.position.clone().add(new THREE.Vector3(0, 2, 0)), false);
+        } else {
+          killEnemy(e, true);
+        }
+      });
+      healPillars.slice().forEach(function (pillar) {
+        damageHealOrb(pillar, 9999, pillar.center);
+      });
     }
     addFloater(center.clone().add(new THREE.Vector3(0, 0.8, -2.5)), def.icon + " " + def.name + "!", "#fde68a");
     updateHUD();
@@ -8122,31 +8405,25 @@
           else hurtPlayer(e.def.dmg);
         }
       } else if (e.type === "bossBoaz") {
-        /* 👽 the final boss of the moon: plasma volleys, moon rocks,
-           a heavy swat up close — and now and then he sends a bubble
-           monster or a magma monster at you, but not too many:
-           at most two of them alive at once, one every ~14 seconds */
+        /* 🐉🟣 Boaz the plasma dragon fights exactly like the wave-20
+           lava dragon (see below), only instead of fireballs he
+           spits plasma balls — and now and then he still sends a
+           bubble monster or a magma monster at you, but not too
+           many: at most two alive at once, one every ~14 seconds */
         e.fireTimer -= dt;
-        if (e.fireTimer <= 0 && distXZ < 25 && distXZ > 2.8) {
+        if (e.fireTimer <= 0 && distXZ > 6.5 && distXZ < 25) {
           e.lunge = 1;
-          e.attackFlip = !e.attackFlip;
-          if (e.attackFlip) {
-            for (var pb = -1; pb <= 1; pb++) {
-              enemyShoot(e, pb * 0.12, 0.85, targetWorker,
-                { kind: "plasma", dmg: 42, size: 2.4,
-                  color: pb === 0 ? 0xec4899 : 0xa855f7, fromFrac: 0.62 });
-            }
-          } else {
-            enemyShoot(e, 0, 0.95, targetWorker,
-              { kind: "rock", dmg: 36, gravity: 7.5, fromFrac: 0.82 });
-            enemyShoot(e, rand(-0.13, 0.13), 0.9, targetWorker,
-              { kind: "rock", dmg: 36, gravity: 7.5, fromFrac: 0.82 });
+          for (var pb = -1; pb <= 1; pb++) {
+            enemyShoot(e, pb * 0.11, 0.92, targetWorker,
+              { kind: "plasma", dmg: 46, size: 2.7,
+                color: pb === 0 ? 0xe879f9 : 0xa855f7, fromFrac: 0.85 });
           }
-          e.fireTimer = e.hp < e.maxHp * 0.35 ? rand(1.6, 2.1)
-            : e.hp < e.maxHp * 0.65 ? rand(2.0, 2.6) : rand(2.5, 3.2);
+          sfx.roar();
+          e.fireTimer = e.hp < e.maxHp * 0.35 ? rand(1.7, 2.3)
+            : e.hp < e.maxHp * 0.65 ? rand(2.1, 2.8) : rand(2.5, 3.2);
         }
-        if (distXZ <= 3.4 && e.attackTimer <= 0 && knockSpeed <= 6) {
-          e.attackTimer = 1.1;
+        if (distXZ <= e.def.range + 0.3 && e.attackTimer <= 0 && knockSpeed <= 6 && e.airY < 0.6) {
+          e.attackTimer = 1.15;
           e.lunge = 1;
           sfx.growl(0.12);
           if (targetWorker) hurtWorker(targetWorker, e.def.dmg);
@@ -8165,8 +8442,8 @@
             e.summonCount++;
             e.summonTimer = 14;
             addFloater(pos.clone().add(new THREE.Vector3(0, 4.6, 0)),
-              summonType === "bubble" ? "👽 בועז שלח מפלצת בועה! 🫧"
-                : "👽 בועז שלח מפלצת מגמה! 🌋",
+              summonType === "bubble" ? "🐉 בועז שלח מפלצת בועה! 🫧"
+                : "🐉 בועז שלח מפלצת מגמה! 🌋",
               summonType === "bubble" ? "#67e8f9" : "#fb923c");
             sfx.alarm();
           } else {
@@ -8331,6 +8608,7 @@
     }
     updateMagmaTrail(dt);
     updateAcidPools(dt);
+    updateHealPillars(dt); // 🟣 Boaz's plasma balls pulse and heal him
     updateParticles(dt);
     updateTracers(dt);
     updatePortals(dt);
@@ -8791,9 +9069,9 @@
     if (enemies.length) return;
     if (isSpace()) {
       // the ship's monsters swaying in the hangar behind the title 🚀
-      spawnEnemy("gspider", new THREE.Vector3(-4.2, 0, -10.5));
-      spawnEnemy("magma", new THREE.Vector3(0.2, 0, -11.4));
-      spawnEnemy("scorpion", new THREE.Vector3(4.4, 0, -10.8));
+      spawnEnemy("gspider", new THREE.Vector3(-5, 0, -12.6));
+      spawnEnemy("magma", new THREE.Vector3(0.2, 0, -13.6));
+      spawnEnemy("scorpion", new THREE.Vector3(5.2, 0, -12.9));
       return;
     }
     spawnEnemy("monster", new THREE.Vector3(-3.4, tierTopAt(-15.3), -15.3));
@@ -8896,7 +9174,7 @@
       : "🎬 סרט אימה · גוף ראשון · תלת־ממד";
     $("homeTitle").textContent = space ? "קובי בחלל" : "קובי בקולנוע";
     $("homeDesc").innerHTML = space
-      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — ב<b>חנות</b> מחכים <b>רובה לייזר</b> ב־5000 ₪ שיורה בלי סוף אבל לא חזק, ו<b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · טיטן גלקסיה בגל 15 · דרקון מגמה בגל 20!</b>"
+      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — ב<b>חנות</b> מחכים <b>רובה לייזר</b> ב־5000 ₪ שיורה בלי סוף אבל לא חזק, ו<b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · טיטן גלקסיה בגל 15 · דרקון מגמה בגל 20 · בועז דרקון הפלזמה בגל 25!</b>"
       : "אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס!</b> ו<b>🚀 בגל 25 נפתח קובי בחלל!</b>";
     $("homeWeaponChip").innerHTML = (space ? "🚀" : "🍿") +
       " הנשק שלך: <b id=\"homeWeapon\"></b>";
