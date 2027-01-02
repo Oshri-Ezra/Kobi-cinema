@@ -72,13 +72,40 @@
   #crosshair .s { left: 50%; bottom: 0; width: 2px; height: 9px; transform: translateX(-50%); }
   #crosshair .w { top: 50%; left: 0; height: 2px; width: 9px; transform: translateY(-50%); }
   #crosshair .e { top: 50%; right: 0; height: 2px; width: 9px; transform: translateY(-50%); }
-  /* 🎯 looking through the כוונת: a red scope ring with a red dot */
-  #crosshair { transition: width .16s ease, height .16s ease; }
-  #crosshair.scoped {
-    width: 58px; height: 58px; border-radius: 50%;
-    border: 2.5px solid rgba(248,113,113,.9);
-    box-shadow: 0 0 0 2px rgba(0,0,0,.45), inset 0 0 18px rgba(0,0,0,.35);
+  /* 🎯 looking through the כוונת: a big clear lens fills the screen
+     with a red reticle — the 3D tube's hole was too small and dark
+     to actually see through, so aiming shows this lens instead and
+     the weapon itself hides (see updatePlayer) */
+  #scopeView {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    display: none; opacity: 0;
   }
+  #scopeView .lens {
+    position: absolute; left: 50%; top: 50%;
+    width: 88vmin; height: 88vmin; transform: translate(-50%, -50%);
+    border-radius: 50%; overflow: hidden;
+    border: 5px solid rgba(10,10,12,.95);
+    box-shadow: 0 0 0 3px rgba(239,68,68,.55),
+      0 0 0 9999px rgba(0,0,0,.94), inset 0 0 60px rgba(0,0,0,.45);
+    background: radial-gradient(circle, transparent 62%,
+      rgba(56,189,248,.07) 84%, rgba(0,0,0,.28) 100%);
+  }
+  #scopeView .lens::before, #scopeView .lens::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #scopeView .lens::before {
+    width: 100%; height: 1.5px;
+    background: linear-gradient(90deg, transparent,
+      rgba(248,113,113,.8) 18%, rgba(248,113,113,.8) 82%, transparent);
+  }
+  #scopeView .lens::after {
+    width: 1.5px; height: 100%;
+    background: linear-gradient(180deg, transparent,
+      rgba(248,113,113,.8) 18%, rgba(248,113,113,.8) 82%, transparent);
+  }
+  #crosshair { transition: width .16s ease, height .16s ease; }
+  #crosshair.scoped { width: 72px; height: 72px; }
   #crosshair.scoped .dot { width: 6px; height: 6px; background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,.95); }
   #crosshair.scoped .arm { background: rgba(248,113,113,.95); }
   #crosshair.scoped .n, #crosshair.scoped .s { height: 15px; }
@@ -884,6 +911,7 @@
   <div id="waveBanner"><span id="waveBannerText">גל 1</span></div>
   <div id="resumeCountdown" hidden><div class="resume-count-inner"><div class="resume-count-label">מתכוננים…</div><div id="resumeCountNum">3</div></div></div>
 
+  <div id="scopeView" aria-hidden="true"><div class="lens"></div></div>
   <div id="crosshair"><i class="arm n"></i><i class="arm s"></i><i class="arm w"></i><i class="arm e"></i><i class="dot"></i></div>
   <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
 
@@ -5778,7 +5806,7 @@
   var shieldVal = $("shieldVal"), shieldFill = $("shieldFill");
   var ammoVal = $("ammoVal"), reloadHint = $("reloadHint"), rapidChip = $("rapidChip");
   var bombCount = $("bombCount");
-  var crosshair = $("crosshair"), hitmarker = $("hitmarker");
+  var crosshair = $("crosshair"), hitmarker = $("hitmarker"), scopeView = $("scopeView");
   var dmgVignette = $("dmgVignette"), healVignette = $("healVignette"), teleportVignette = $("teleportVignette");
 
   function updateHUD() {
@@ -8440,6 +8468,13 @@
       camera.updateProjectionMatrix();
     }
     crosshair.classList.toggle("scoped", aimEase > 0.55);
+    // 🎯 through the כוונת you see a big clear lens, not the dark
+    // inside of the 3D tube: the lens fades in as you aim and the
+    // weapon hides so nothing blocks the middle of the screen
+    var scopeAmt = clamp((aimEase - 0.45) / 0.4, 0, 1);
+    scopeView.style.display = scopeAmt > 0 ? "block" : "none";
+    scopeView.style.opacity = String(scopeAmt);
+    gun.visible = aimEase < 0.82;
     // gun bob / sway / recoil
     gunKick = Math.max(0, gunKick - dt * 7.5);
     lookSwayX *= Math.pow(0.0001, dt);
@@ -9418,6 +9453,7 @@
       aimOn = false; aimAmt = 0;
       if (camera.fov !== baseFov) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
       crosshair.classList.remove("scoped");
+      scopeView.style.display = "none"; scopeView.style.opacity = "0";
       // idle monsters swaying on the stage behind the title (no attacks)
       enemies.forEach(function (e) {
         e.t += dt;
@@ -9434,7 +9470,10 @@
       return;
     }
     gun.visible = true;
-    if (state !== "playing") return;
+    if (state !== "playing") { // 🎯 no scope lens behind menus
+      scopeView.style.display = "none"; scopeView.style.opacity = "0";
+      return;
+    }
 
     // health regenerates on its own once you've gone 3 seconds
     // without being hit: +5 per second until full — the red bar and
