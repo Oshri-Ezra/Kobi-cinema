@@ -933,6 +933,84 @@
   @keyframes keyPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
   #settingsMsg { min-height: 26px; margin-top: 12px; text-align: center; font-size: 16px; font-weight: 900; color: #fff7e8; }
   #settingsResetBtn { width: 100%; margin-top: 4px; }
+  .layout-open-btn { width: 100%; margin-top: 10px; min-height: 52px; font-size: 19px; }
+
+  /* ---------- ✋ הזזת כפתורים על המסך (כמו בבראול סטארס) ----------
+     From עריכת מקשים in the settings: every on-screen button — and
+     the ❤️ חיים / 🛡️ מגן rectangle — can be dragged anywhere, then
+     saved, or reset back to the normal places. While editing, the
+     real buttons sit above a dim dotted backdrop with dashed gold
+     outlines and name tags, even the ones that only appear in a
+     game when you own a bomb / power / worker / sight. */
+  #layoutEditor { position: absolute; inset: 0; pointer-events: none; }
+  #layoutEditor::before {
+    content: ""; position: absolute; inset: 0; z-index: 13; pointer-events: auto;
+    background: rgba(5, 3, 8, .62);
+    background-image: radial-gradient(rgba(232, 195, 122, .17) 1.5px, transparent 1.6px);
+    background-size: 34px 34px;
+  }
+  #layoutEditor[hidden] { display: none !important; }
+  /* slim top row like Brawl Stars: reset in one corner, save in the
+     other, title between — so it never covers the buttons below */
+  .layout-bar {
+    position: absolute; z-index: 31; pointer-events: none;
+    top: calc(max(env(safe-area-inset-top, 0px), 0px) + 8px);
+    right: max(8px, env(safe-area-inset-right, 0px));
+    left: max(8px, env(safe-area-inset-left, 0px));
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .layout-bar-text {
+    pointer-events: auto; text-align: center; padding: 7px 16px 8px; border-radius: 14px;
+    background: rgba(12, 7, 12, .9); border: 1.5px solid rgba(216, 164, 65, .6);
+    box-shadow: 0 10px 26px rgba(0,0,0,.55);
+  }
+  .layout-title { font-size: 19px; font-weight: 900; color: #fff7e8; white-space: nowrap; }
+  .layout-sub { font-size: 13px; font-weight: 700; color: #d8c49a; line-height: 1.4; }
+  .layout-bar-btns { display: flex; gap: 8px; }
+  .layout-btn {
+    pointer-events: auto;
+    min-height: 46px; padding: 7px 18px; font-size: 16.5px; font-weight: 900; font-family: inherit;
+    color: #2a0a0a; border: 0; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(180deg, #e7e5e4, #a8a29e);
+    box-shadow: 0 6px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .layout-btn.save { background: linear-gradient(180deg, #fde68a, #f59e0b 58%, #d97706); }
+  .layout-btn:active { transform: translateY(2px) scale(.97); }
+  body.layout-editing #touchUI { display: block !important; }
+  body.layout-editing [data-layout-id] {
+    z-index: 20 !important; pointer-events: auto !important;
+    outline: 2px dashed rgba(253, 224, 71, .9); outline-offset: 3px;
+    touch-action: none !important; cursor: grab;
+  }
+  body.layout-editing .touch-btn { display: grid !important; }
+  body.layout-editing #joyBase, body.layout-editing #hpBox,
+  body.layout-editing #bombChip { display: block !important; }
+  body.layout-editing #powerBtn, body.layout-editing #workerBtn {
+    display: grid !important; place-items: center;
+  }
+  body.layout-editing [data-layout-id]::after {
+    content: attr(data-layout-name);
+    position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%);
+    padding: 2px 10px; border-radius: 99px; white-space: nowrap; pointer-events: none;
+    font-size: 12.5px; font-weight: 900; color: #fde68a;
+    background: rgba(12, 7, 12, .88); border: 1px solid rgba(216, 164, 65, .65);
+  }
+  body.layout-editing [data-layout-id].layout-dragging {
+    outline: 3px solid #fde047; cursor: grabbing;
+    filter: brightness(1.25); box-shadow: 0 14px 34px rgba(0,0,0,.65);
+  }
+  @media (max-width: 620px) {
+    .layout-sub { display: none; } /* the settings note already explains */
+    .layout-title { font-size: 16px; }
+    .layout-bar-text { padding: 9px 10px; }
+    .layout-btn { min-height: 42px; padding: 6px 12px; font-size: 14.5px; }
+    .layout-bar-btns { gap: 6px; }
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .layout-title { font-size: 17px; }
+    .layout-sub { font-size: 12.5px; }
+    .layout-btn { min-height: 42px; padding: 6px 16px; font-size: 15.5px; }
+  }
   @media (orientation: landscape) and (max-height: 540px) {
     .set-section { margin-top: 10px; padding: 10px 12px; }
     .key-row { padding: 5px 10px; }
@@ -1222,11 +1300,27 @@
       </section>
       <section class="set-section" aria-label="עריכת מקשים">
         <div class="set-head"><span>⌨️ עריכת מקשים</span></div>
-        <div class="set-note">לחץ על מקש כדי לשנות אותו, ואז לחץ על המקש החדש במקלדת. אם המקש כבר תפוס, שני המקשים יתחלפו. החלפת נשק נשארת <span dir="ltr">1–0</span>, החצים תמיד מזיזים, ו־<span dir="ltr">F</span> תמיד גם פצצה.</div>
+        <div class="set-note">✋ אפשר גם להזיז את הכפתורים על המסך כמו בבראול סטארס — גוררים כל כפתור לאן שרוצים, גם את הריבוע של החיים והמגן ❤️🛡️, ואפשר לאפס הכול לרגיל.</div>
+        <button class="big-btn layout-open-btn" id="layoutEditBtn">✋ הזז כפתורים על המסך</button>
+        <div class="set-note">⌨️ במקלדת: לחץ על מקש כדי לשנות אותו, ואז לחץ על המקש החדש במקלדת. אם המקש כבר תפוס, שני המקשים יתחלפו. החלפת נשק נשארת <span dir="ltr">1–0</span>, החצים תמיד מזיזים, ו־<span dir="ltr">F</span> תמיד גם פצצה.</div>
         <div id="keyList"></div>
       </section>
       <div id="settingsMsg" aria-live="polite"></div>
       <button class="big-btn ghost" id="settingsResetBtn">↩️ איפוס הגדרות</button>
+    </div>
+  </div>
+
+  <div id="layoutEditor" hidden>
+    <div class="layout-bar" role="dialog" aria-label="הזזת כפתורים על המסך">
+      <button class="layout-btn" id="layoutResetBtn">↩️ איפוס</button>
+      <div class="layout-bar-text">
+        <div class="layout-title">✋ הזזת כפתורים</div>
+        <div class="layout-sub" id="layoutMsg">גרור כל כפתור לאן שאתה רוצה — גם את הריבוע של החיים והמגן ❤️🛡️</div>
+      </div>
+      <div class="layout-bar-btns">
+        <button class="layout-btn" id="layoutCancelBtn">ביטול</button>
+        <button class="layout-btn save" id="layoutSaveBtn">✓ שמור</button>
+      </div>
     </div>
   </div>
 
@@ -1333,10 +1427,26 @@
       var c = setKeysIn[id];
       if (typeof c === "string" && /^[A-Za-z][A-Za-z0-9]{0,23}$/.test(c)) setKeys[id] = c;
     });
+    // ✋ מיקומי הכפתורים על המסך (הזזה כמו בבראול סטארס): x/y are
+    // fractions of the screen for each draggable button / the
+    // ❤️ חיים + 🛡️ מגן rectangle; missing = the normal place.
+    var setLayoutIn = (setIn.layout && typeof setIn.layout === "object") ? setIn.layout : {};
+    var setLayout = {};
+    ["joyBase","fireBtn","jumpBtn","bombBtn","reloadBtn","swapBtn","aimBtn",
+     "powerBtn","workerBtn","bombChip","hpBox"].forEach(function (id) {
+      var pos = setLayoutIn[id];
+      if (pos && isFinite(Number(pos.x)) && isFinite(Number(pos.y))) {
+        setLayout[id] = {
+          x: Math.min(1, Math.max(0, Number(pos.x))),
+          y: Math.min(1, Math.max(0, Number(pos.y)))
+        };
+      }
+    });
     var settings = {
       camSpeed: isFinite(Number(setIn.camSpeed))
         ? Math.min(100, Math.max(0, Math.round(Number(setIn.camSpeed)))) : 50,
-      keys: setKeys
+      keys: setKeys,
+      layout: setLayout
     };
     var hadWindCannon = Array.isArray(inv.weapons) && inv.weapons.indexOf("windCannon") !== -1;
     // 🚀 קובי בחלל opens forever once wave 25 is reached in the cinema
@@ -5967,10 +6077,20 @@
     KEY_ACTIONS.forEach(function (def) { out[def.id] = def.code; });
     return out;
   }
+  // ✋ Every on-screen control that can be dragged to a new place
+  // (כמו בבראול סטארס), including the ❤️ חיים / 🛡️ מגן rectangle.
+  var LAYOUT_IDS = ["joyBase", "fireBtn", "jumpBtn", "bombBtn", "reloadBtn",
+    "swapBtn", "aimBtn", "powerBtn", "workerBtn", "bombChip", "hpBox"];
+  var LAYOUT_NAMES = {
+    joyBase: "🕹️ תנועה", fireBtn: "ירי", jumpBtn: "קפיצה", bombBtn: "💣 פצצה",
+    reloadBtn: "טעינה", swapBtn: "החלף נשק", aimBtn: "🎯 כוונת",
+    powerBtn: "⚡ כוח־על", workerBtn: "👷 פועל", bombChip: "סוג פצצה",
+    hpBox: "❤️ חיים ומגן 🛡️"
+  };
   // Repair a saved key map into a complete one: every action ends up
   // with its own key, whatever an old or edited save contained.
   function normalizeSettings(s) {
-    var out = { camSpeed: 50, keys: {} };
+    var out = { camSpeed: 50, keys: {}, layout: {} };
     if (s && isFinite(Number(s.camSpeed)))
       out.camSpeed = clamp(Math.round(Number(s.camSpeed)), 0, 100);
     var saved = (s && s.keys && typeof s.keys === "object") ? s.keys : {};
@@ -5995,16 +6115,89 @@
     KEY_ACTIONS.forEach(function (def) {
       if (!out.keys[def.id]) out.keys[def.id] = spare.shift();
     });
+    // ✋ dragged button places: fractions of the screen, repaired
+    // into range; anything missing stays in its normal place.
+    var savedLayout = (s && s.layout && typeof s.layout === "object") ? s.layout : {};
+    LAYOUT_IDS.forEach(function (id) {
+      var pos = savedLayout[id];
+      if (pos && isFinite(Number(pos.x)) && isFinite(Number(pos.y)))
+        out.layout[id] = { x: clamp(Number(pos.x), 0, 1), y: clamp(Number(pos.y), 0, 1) };
+    });
     return out;
   }
   var savedSettings = normalizeSettings(savedProfile && savedProfile.settings);
   var camSpeedPct = savedSettings.camSpeed; // 🎥 50 = the normal speed
   var keyBindings = savedSettings.keys;     // ⌨️ action id -> keyboard code
+  var buttonLayout = savedSettings.layout;  // ✋ button id -> {x, y} screen fractions
+  var layoutEditing = false;                // the drag editor is open
+  var layoutDraft = null;                   // places being dragged (not saved yet)
+  function copyLayout(lay) {
+    var out = {};
+    LAYOUT_IDS.forEach(function (id) {
+      if (lay && lay[id]) out[id] = { x: lay[id].x, y: lay[id].y };
+    });
+    return out;
+  }
   function settingsSnapshot() {
     var ks = {};
     KEY_ACTIONS.forEach(function (def) { ks[def.id] = keyBindings[def.id]; });
-    return { camSpeed: camSpeedPct, keys: ks };
+    return { camSpeed: camSpeedPct, keys: ks, layout: copyLayout(buttonLayout) };
   }
+  // ✋ Put every dragged button (and the חיים/מגן rectangle) where it
+  // was left; buttons never dragged keep their normal CSS place.
+  // Places are screen fractions, clamped so nothing can leave the
+  // screen when the phone turns sideways or back.
+  function applyLayout() {
+    if (!buttonLayout) return;
+    var lay = layoutEditing ? (layoutDraft || {}) : buttonLayout;
+    var W = stage.clientWidth || window.innerWidth;
+    var H = stage.clientHeight || window.innerHeight;
+    LAYOUT_IDS.forEach(function (id) {
+      var el = $(id), pos = lay[id];
+      if (!pos) {
+        el.style.left = ""; el.style.top = "";
+        el.style.right = ""; el.style.bottom = "";
+        return;
+      }
+      var w = el.offsetWidth || 0, h = el.offsetHeight || 0;
+      el.style.left = clamp(pos.x * W, 2, Math.max(2, W - w - 2)) + "px";
+      el.style.top = clamp(pos.y * H, 2, Math.max(2, H - h - 2)) + "px";
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+    });
+    // The ⚡ / 👷 chooser menus follow their button when it moved.
+    placeLayoutMenu("powerMenu", "powerBtn", lay, W, H, 272);
+    placeLayoutMenu("workerMenu", "workerBtn", lay, W, H, 172);
+  }
+  function placeLayoutMenu(menuId, btnId, lay, W, H, estH) {
+    var menu = $(menuId);
+    if (!lay[btnId]) {
+      menu.style.left = ""; menu.style.top = "";
+      menu.style.right = ""; menu.style.bottom = "";
+      return;
+    }
+    var sr = stage.getBoundingClientRect();
+    var br = $(btnId).getBoundingClientRect();
+    var mw = menu.offsetWidth || 200, mh = menu.offsetHeight || estH;
+    var x = clamp(br.left - sr.left + br.width / 2 - mw / 2, 6, Math.max(6, W - mw - 6));
+    var y = br.top - sr.top - mh - 10; // above the button, like always…
+    if (y < 6) y = br.bottom - sr.top + 10; // …unless it moved to the top
+    y = clamp(y, 6, Math.max(6, H - mh - 6));
+    menu.style.left = x + "px";
+    menu.style.top = y + "px";
+    menu.style.right = "auto";
+    menu.style.bottom = "auto";
+  }
+  LAYOUT_IDS.forEach(function (id) {
+    $(id).setAttribute("data-layout-id", id);
+    $(id).setAttribute("data-layout-name", LAYOUT_NAMES[id]);
+  });
+  window.addEventListener("resize", applyLayout);
+  window.addEventListener("orientationchange", function () {
+    setTimeout(applyLayout, 60);
+    setTimeout(applyLayout, 320);
+  });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", applyLayout);
   function keyLabel(code) {
     var special = {
       Space: "רווח", ShiftLeft: "Shift", ShiftRight: "Shift",
@@ -6188,6 +6381,7 @@
     updateShopUI();
     updateUpgradesUI();
     updateWorldsUI();
+    applyLayout(); // ✋ dragged buttons stay where they were left
     // save: persist everything whenever it changes (held during a
     // wheel spin so a half-finished spin is never saved).
     queueSave();
@@ -10030,6 +10224,11 @@
     }
   }
   window.addEventListener("keydown", function (ev) {
+    // ✋ while dragging buttons, keys do nothing (Esc cancels)
+    if (layoutEditing) {
+      if (ev.code === "Escape") closeLayoutEditor(false);
+      return;
+    }
     // ⌨️ עריכת מקשים: while the settings wait for a new key, the
     // next key pressed becomes that action's key (Esc cancels).
     if (listeningAction) { captureKeyBinding(ev); return; }
@@ -10254,6 +10453,12 @@
     $("settingsOverlay").hidden = true;
     settingsReturn = null;
     listeningAction = null;
+    if (layoutEditing) { // ✋ never start a game mid-drag
+      layoutEditing = false;
+      layoutDraft = null;
+      document.body.classList.remove("layout-editing");
+      $("layoutEditor").hidden = true;
+    }
     cancelResumeCountdown(false);
     $("startOverlay").hidden = false;
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
@@ -11416,7 +11621,7 @@
     queueSave();
   }
   function openSettings() {
-    if (countingDown) return;
+    if (countingDown || layoutEditing) return;
     if (!$("settingsOverlay").hidden || !$("shopOverlay").hidden ||
         !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden ||
         !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
@@ -11459,7 +11664,7 @@
     if (!settingsResetArmed) {
       settingsResetArmed = true;
       $("settingsResetBtn").textContent = "בטוח? לחץ שוב לאיפוס ↩️";
-      settingsSay("זה יחזיר את מהירות המצלמה ל־50% ואת כל המקשים לרגיל");
+      settingsSay("זה יחזיר את מהירות המצלמה ל־50%, את כל המקשים לרגיל ואת מיקומי הכפתורים לרגיל");
       return;
     }
     settingsResetArmed = false;
@@ -11467,13 +11672,138 @@
     listeningAction = null;
     camSpeedPct = 50;
     keyBindings = defaultKeyBindings();
+    buttonLayout = {}; // ✋ every button back to its normal place
+    applyLayout();
     keys = {};
     sfx.equip();
-    settingsSay("✓ ההגדרות אופסו — מצלמה 50% ומקשים רגילים");
+    settingsSay("✓ ההגדרות אופסו — מצלמה 50%, מקשים רגילים וכפתורים במקום הרגיל");
     renderSettingsUI();
     updateKeyLegend();
     queueSave();
   }
+
+  /* ✋ הזזת כפתורים על המסך — כמו בבראול סטארס.
+     Opened from עריכת מקשים in the settings: the panel hides and
+     the real buttons (joystick, fire, jump, bomb, reload, swap,
+     aim, superpower, worker, bomb type — and the ❤️ חיים / 🛡️ מגן
+     rectangle) can be dragged anywhere with a finger or mouse,
+     two at once if you like. ↩️ איפוס puts them all back to the
+     normal places, ✓ שמור keeps the new places (saved on this
+     device with the progress), ביטול throws the dragging away. */
+  function openLayoutEditor() {
+    if (layoutEditing || $("settingsOverlay").hidden) return;
+    ensureAudio();
+    listeningAction = null;
+    layoutDraft = copyLayout(buttonLayout);
+    layoutEditing = true;
+    firing = false;
+    keys = {};
+    joyVec.x = 0; joyVec.y = 0;
+    $("powerMenu").classList.remove("show");
+    $("workerMenu").classList.remove("show");
+    // friendly names even for buttons you do not own yet
+    $("bombBtn").textContent = "💣 פצצה";
+    $("aimBtn").textContent = "🎯 כוונת";
+    $("powerBtn").textContent = "⚡ כוח־על";
+    $("workerBtn").textContent = "👷 פועל";
+    $("layoutMsg").textContent =
+      "גרור כל כפתור לאן שאתה רוצה — גם את הריבוע של החיים והמגן ❤️🛡️";
+    $("settingsOverlay").hidden = true;
+    $("layoutEditor").hidden = false;
+    document.body.classList.add("layout-editing");
+    applyLayout();
+    if (!layoutDraft.workerBtn && !layoutDraft.aimBtn) {
+      var wr = $("workerBtn").getBoundingClientRect();
+      var ar = $("aimBtn").getBoundingClientRect();
+      var overlapX = Math.min(wr.right, ar.right) - Math.max(wr.left, ar.left);
+      var overlapY = Math.min(wr.bottom, ar.bottom) - Math.max(wr.top, ar.top);
+      if (overlapX > wr.width / 2 && overlapY > wr.height / 2) {
+        var sr = stage.getBoundingClientRect();
+        var W = stage.clientWidth || window.innerWidth;
+        var H = stage.clientHeight || window.innerHeight;
+        layoutDraft.workerBtn = {
+          x: clamp((ar.left - sr.left - wr.width - 12) / W, 0, 1),
+          y: clamp((ar.top - sr.top) / H, 0, 1)
+        };
+        applyLayout();
+      }
+    }
+  }
+  function closeLayoutEditor(save) {
+    if (!layoutEditing) return;
+    if (save) {
+      buttonLayout = copyLayout(layoutDraft);
+      queueSave(); // ✋ the new places stay on this device
+      sfx.equip();
+    }
+    layoutEditing = false;
+    layoutDraft = null;
+    layoutDrags = {};
+    firing = false;
+    joyVec.x = 0; joyVec.y = 0;
+    $("joyKnob").style.transform = "translate(-50%, -50%)";
+    document.body.classList.remove("layout-editing");
+    $("layoutEditor").hidden = true;
+    $("settingsOverlay").hidden = false;
+    settingsSay(save
+      ? "✓ מיקומי הכפתורים נשמרו — ככה הם יהיו במשחק ✋"
+      : "בוטל — הכפתורים נשארו איפה שהיו");
+    updateHUD(); // real labels / visibility back, places applied
+  }
+  function resetLayoutDraft() {
+    if (!layoutEditing) return;
+    layoutDraft = {}; // every button back to its normal place
+    applyLayout();
+    sfx.equip();
+    $("layoutMsg").textContent = "↩️ כל הכפתורים חזרו למקום הרגיל — לחץ ✓ שמור כדי לאשר";
+  }
+  // Dragging: caught on the way down (capture) so a drag never also
+  // fires / jumps / uses a power; one entry per finger.
+  var layoutDrags = {}; // pointerId -> { id, dx, dy }
+  document.addEventListener("pointerdown", function (ev) {
+    if (!layoutEditing) return;
+    var el = ev.target && ev.target.closest
+      ? ev.target.closest("[data-layout-id]") : null;
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    layoutDrags[ev.pointerId] = {
+      id: el.getAttribute("data-layout-id"),
+      dx: ev.clientX - r.left, dy: ev.clientY - r.top
+    };
+    el.classList.add("layout-dragging");
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
+  window.addEventListener("pointermove", function (ev) {
+    if (!layoutEditing) return;
+    var drag = layoutDrags[ev.pointerId];
+    if (!drag) return;
+    var el = $(drag.id);
+    var sr = stage.getBoundingClientRect();
+    var W = stage.clientWidth || window.innerWidth;
+    var H = stage.clientHeight || window.innerHeight;
+    var x = clamp(ev.clientX - sr.left - drag.dx, 2, Math.max(2, W - el.offsetWidth - 2));
+    var y = clamp(ev.clientY - sr.top - drag.dy, 2, Math.max(2, H - el.offsetHeight - 2));
+    layoutDraft[drag.id] = { x: x / W, y: y / H };
+    applyLayout();
+    ev.preventDefault();
+  }, { passive: false });
+  function layoutDragEnd(ev) {
+    var drag = layoutDrags[ev.pointerId];
+    if (!drag) return;
+    delete layoutDrags[ev.pointerId];
+    $(drag.id).classList.remove("layout-dragging");
+  }
+  window.addEventListener("pointerup", layoutDragEnd);
+  window.addEventListener("pointercancel", layoutDragEnd);
+  // a drag must not end as a click on the button underneath
+  document.addEventListener("click", function (ev) {
+    if (!layoutEditing) return;
+    if (ev.target && ev.target.closest && ev.target.closest("[data-layout-id]")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  }, true);
 
   /* ⏱️ Resume countdown: 3… 2… 1… then the monsters move again.
      The game stays frozen (state "paused") while it counts; pressing
@@ -11533,6 +11863,12 @@
     $("settingsOverlay").hidden = true;
     settingsReturn = null;
     listeningAction = null;
+    if (layoutEditing) { // ✋ never start a game mid-drag
+      layoutEditing = false;
+      layoutDraft = null;
+      document.body.classList.remove("layout-editing");
+      $("layoutEditor").hidden = true;
+    }
     cancelResumeCountdown(false);
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
     state = "playing";
@@ -11551,6 +11887,7 @@
   }
   function togglePause(fromLockLoss) {
     if (countingDown) { cancelResumeCountdown(true); updateHUD(); return; }
+    if (layoutEditing) return;
     if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden || !$("settingsOverlay").hidden) return;
     if (state === "playing") {
       state = "paused";
@@ -11636,6 +11973,10 @@
   $("settingsBtn").addEventListener("click", openSettings);
   $("settingsClose").addEventListener("click", function () { ensureAudio(); closeSettings(); });
   $("settingsResetBtn").addEventListener("click", function () { ensureAudio(); resetSettings(); });
+  $("layoutEditBtn").addEventListener("click", openLayoutEditor);
+  $("layoutSaveBtn").addEventListener("click", function () { ensureAudio(); closeLayoutEditor(true); });
+  $("layoutCancelBtn").addEventListener("click", function () { ensureAudio(); closeLayoutEditor(false); });
+  $("layoutResetBtn").addEventListener("click", function () { ensureAudio(); resetLayoutDraft(); });
   $("camSpeedRange").addEventListener("input", function (ev) {
     camSpeedPct = clamp(Math.round(Number(ev.target.value) || 0), 0, 100);
     $("camSpeedVal").textContent = camSpeedPct + "%";
@@ -11660,6 +12001,8 @@
       var appliedSettings = normalizeSettings(s.settings);
       camSpeedPct = appliedSettings.camSpeed;
       keyBindings = appliedSettings.keys;
+      if (!layoutEditing) buttonLayout = appliedSettings.layout;
+      applyLayout();
       updateKeyLegend();
       if (!$("settingsOverlay").hidden) renderSettingsUI();
     }
