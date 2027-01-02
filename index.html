@@ -3813,6 +3813,17 @@
       }
     }
   }
+  /* how far a point is from the segment a→b (for beam hits) */
+  function distToSegment(p, a, b) {
+    var abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z;
+    var len2 = abx * abx + aby * aby + abz * abz || 1;
+    var t = ((p.x - a.x) * abx + (p.y - a.y) * aby + (p.z - a.z) * abz) / len2;
+    t = clamp(t, 0, 1);
+    var dx = p.x - (a.x + abx * t);
+    var dy = p.y - (a.y + aby * t);
+    var dz = p.z - (a.z + abz * t);
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
 
   var portals = [];
   function spawnPortal(pos, colorHex, big) {
@@ -3889,7 +3900,8 @@
     /* 🐉 בועז, הבוס בגל 25: he helped you from wave 15 and was an
        alien all along — he turns into the SAME dragon as the wave-20
        lava dragon, but black & purple with purple wings, spitting
-       plasma balls instead of fireballs. Two black pillars with
+       plasma balls instead of fireballs — and firing a purple
+       laser too (thin warning beam, then the fat beam). Two black pillars with
        plasma balls on them heal him until you break the balls.
        REALLY hard to kill (9000 health, stronger hits than before) */
     bossBoaz:   { name: "הבוס האחרון — בועז דרקון הפלזמה", hp: 9000, speed: 1.45, radius: 2.55, height: 6.8, score: 20000, color: 0x170a26, belly: 0xa855f7, eye: 0xe879f9, range: 5.0, dmg: 50, scale: 1.55, boss: true, coins: 1000, achKey: "boss", headFrac: 0.86 }
@@ -8512,6 +8524,7 @@
       t: boaz.t, walkPhase: boaz.walkPhase,
       fireTimer: 1.6, attackTimer: 0, growlTimer: 2,
       burstTimer: 3.6, minionTimer: 6.5,
+      laserTimer: 4.5, laserState: "idle", laserT: 0, laserTo: null, laserTick: 0,
       summonTimer: 9, summonCount: 0, summonFlip: false, attackFlip: false,
       hitFlash: 0, lunge: 0, dead: false,
       knockX: 0, knockZ: 0, knockY: 0, airY: 0, slamming: false,
@@ -8531,7 +8544,7 @@
     boaz = null; // your friend is gone — only the boss remains
     if (!healPillars.length) spawnHealPillars();
     showBanner("👑 הבוס האחרון — בועז דרקון הפלזמה! 🐉🟣");
-    showWeaponToast("🟣 כדורי הפלזמה על העמודים השחורים מרפאים את בועז — שבור אותם!", 4600);
+    showWeaponToast("🟣 כדורי הפלזמה על העמודים השחורים מרפאים את בועז — שבור אותם! והיזהר, הוא יורה גם לייזר סגול!", 5400);
     sfx.alarm();
     sfx.roar();
     if (!reducedMotion) shake = Math.max(shake, 0.55);
@@ -9886,9 +9899,88 @@
            lava dragon (see below), only instead of fireballs he
            spits plasma balls — and now and then he still sends a
            bubble monster or a magma monster at you, but not too
-           many: at most two alive at once, one every ~14 seconds */
+           many: at most two alive at once, one every ~14 seconds.
+           🔆🟣 He ALSO fires a purple laser: a thin warning beam
+           locks onto where you stand, then the fat beam blasts
+           along that line — step aside while it charges or it
+           burns you (and any worker standing in it) */
+        if (e.laserTimer === undefined) {
+          e.laserTimer = 4.5; e.laserState = "idle"; e.laserT = 0;
+          e.laserTo = null; e.laserTick = 0;
+        }
+        var laserMouth = pos.clone();
+        laserMouth.y += e.def.height * 0.85;
+        if (e.laserState === "idle") {
+          e.laserTimer -= dt;
+          if (e.laserTimer <= 0 && distXZ > 7 && distXZ < 26 &&
+              knockSpeed <= 6 && e.airY < 0.6) {
+            e.laserState = "charge";
+            e.laserT = 0.75;
+            e.lunge = 1;
+            e.laserTo = targetWorker ? workerCenter(targetWorker)
+              : camera.position.clone();
+            if (!targetWorker) {
+              e.laserTo.y -= 0.12;
+              e.laserTo.x += playerVel.x * 0.3; // leads you a little
+              e.laserTo.z += playerVel.z * 0.3;
+            }
+            addFloater(pos.clone().add(new THREE.Vector3(0, e.def.height + 0.5, 0)),
+              "🟣 בועז מטעין לייזר סגול — זוז הצידה!", "#e879f9");
+            sfx.shoot("laser");
+          } else if (e.laserTimer <= 0) {
+            e.laserTimer = 0.4; // too close or too far — try again soon
+          }
+        } else {
+          e.laserT -= dt;
+          var laserDir = e.laserTo.clone().sub(laserMouth).normalize();
+          var laserEnd = laserMouth.clone().addScaledVector(laserDir, 42);
+          if (e.laserState === "charge") {
+            // the thin purple warning beam, locked on your old spot
+            spawnTracer(laserMouth, laserEnd, 0xa855f7, 1.8, 0.06);
+            spawnTracer(laserMouth, laserEnd, 0xf5d0fe, 0.7, 0.06);
+            if (Math.random() < 0.8) {
+              spawnBurst(laserMouth, 0xc084fc, 2, 1.4, 0.35, 0.5, 0.3);
+            }
+            if (e.laserT <= 0) {
+              e.laserState = "fire";
+              e.laserT = 0.85;
+              e.laserTick = 0;
+              e.lunge = 1;
+              sfx.zap();
+              sfx.shoot("laser");
+            }
+          } else {
+            // 🔆 the fat purple beam itself: glow, violet, white core
+            spawnTracer(laserMouth, laserEnd, 0x7e22ce, 17, 0.06);
+            spawnTracer(laserMouth, laserEnd, 0xa855f7, 10, 0.06);
+            spawnTracer(laserMouth, laserEnd, 0xf5d0fe, 4.5, 0.06);
+            spawnBurst(laserMouth, 0xe879f9, 3, 2, 0.35, 0.5, 0.3);
+            e.laserTick -= dt;
+            if (e.laserTick <= 0) {
+              e.laserTick = 0.22;
+              var laserDmg = 13 * (e.waveBoost || 1);
+              if (distToSegment(camera.position, laserMouth, laserEnd) < 1.0) {
+                spawnBurst(camera.position.clone(), 0xc084fc, 10, 2.2, 0.4, 2, 0.3);
+                hurtPlayer(laserDmg);
+              }
+              for (var lwi = 0; lwi < workers.length; lwi++) {
+                if (distToSegment(workerCenter(workers[lwi]), laserMouth, laserEnd) < 1.0) {
+                  hurtWorker(workers[lwi], laserDmg);
+                }
+              }
+            }
+            if (e.laserT <= 0) {
+              e.laserState = "idle";
+              e.laserTo = null;
+              // the weaker he gets, the more often the laser comes
+              e.laserTimer = e.hp < e.maxHp * 0.35 ? rand(4.2, 5.2)
+                : e.hp < e.maxHp * 0.65 ? rand(5.2, 6.4) : rand(6.2, 7.6);
+              e.fireTimer = Math.max(e.fireTimer, 1.0); // a breath before plasma
+            }
+          }
+        }
         e.fireTimer -= dt;
-        if (e.fireTimer <= 0 && distXZ > 6.5 && distXZ < 25) {
+        if (e.laserState === "idle" && e.fireTimer <= 0 && distXZ > 6.5 && distXZ < 25) {
           e.lunge = 1;
           for (var pb = -1; pb <= 1; pb++) {
             enemyShoot(e, pb * 0.11, 0.92, targetWorker,
