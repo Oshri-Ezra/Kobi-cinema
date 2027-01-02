@@ -63,7 +63,7 @@
 
   /* ---------- Crosshair / hitmarker ---------- */
   #crosshair {
-    position: absolute; left: 50%; top: 50%; z-index: 5; width: 34px; height: 34px;
+    position: absolute; left: 50%; top: 50%; z-index: 8; width: 34px; height: 34px;
     transform: translate(-50%, -50%); pointer-events: none; display: none;
   }
   #crosshair .dot { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: #fff; transform: translate(-50%,-50%); box-shadow: 0 0 6px rgba(0,0,0,.9); }
@@ -75,20 +75,23 @@
   /* 🎯 looking through the כוונת: a big clear lens fills the screen
      with a red reticle — the 3D tube's hole was too small and dark
      to actually see through, so aiming shows this lens instead and
-     the weapon itself hides (see updatePlayer) */
+     the weapon itself hides (see updatePlayer). Only what is inside
+     the lens is visible: everything around it is solid black, HUD
+     included (z-index 7 sits above the HUD plates, below the touch
+     buttons so fire / aim / joystick stay usable on the black) */
   #scopeView {
-    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    position: absolute; inset: 0; z-index: 7; pointer-events: none;
     display: none; opacity: 0;
   }
   #scopeView .lens {
     position: absolute; left: 50%; top: 50%;
-    width: 88vmin; height: 88vmin; transform: translate(-50%, -50%);
+    width: 96vmin; height: 96vmin; transform: translate(-50%, -50%);
     border-radius: 50%; overflow: hidden;
-    border: 5px solid rgba(10,10,12,.95);
+    border: 8px solid #000;
     box-shadow: 0 0 0 3px rgba(239,68,68,.55),
-      0 0 0 9999px rgba(0,0,0,.94), inset 0 0 60px rgba(0,0,0,.45);
-    background: radial-gradient(circle, transparent 62%,
-      rgba(56,189,248,.07) 84%, rgba(0,0,0,.28) 100%);
+      0 0 0 9999px #000, inset 0 0 40px rgba(0,0,0,.25);
+    background: radial-gradient(circle, transparent 80%,
+      rgba(56,189,248,.05) 92%, rgba(0,0,0,.16) 100%);
   }
   #scopeView .lens::before, #scopeView .lens::after {
     content: ""; position: absolute; left: 50%; top: 50%;
@@ -111,7 +114,7 @@
   #crosshair.scoped .n, #crosshair.scoped .s { height: 15px; }
   #crosshair.scoped .w, #crosshair.scoped .e { width: 15px; }
   #hitmarker {
-    position: absolute; left: 50%; top: 50%; z-index: 5; width: 26px; height: 26px;
+    position: absolute; left: 50%; top: 50%; z-index: 8; width: 26px; height: 26px;
     transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; opacity: 0;
   }
   #hitmarker i { position: absolute; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.9); }
