@@ -996,6 +996,52 @@
   }
   .layout-btn.save { background: linear-gradient(180deg, #fde68a, #f59e0b 58%, #d97706); }
   .layout-btn:active { transform: translateY(2px) scale(.97); }
+  /* ↔️ גודל הכפתור: tap a button while editing and this line with
+     a dot appears at the top center — the normal size is 75%,
+     down to 1% and up to 100% (75% = the size it always had). */
+  .layout-size {
+    position: absolute; z-index: 31; pointer-events: auto;
+    top: calc(max(env(safe-area-inset-top, 0px), 0px) + 78px);
+    left: 50%; transform: translateX(-50%);
+    width: min(440px, 92vw); padding: 8px 16px 10px; border-radius: 16px;
+    background: rgba(12, 7, 12, .92); border: 1.5px solid rgba(216, 164, 65, .65);
+    box-shadow: 0 10px 26px rgba(0,0,0,.55); color: #fff7e8;
+  }
+  .layout-size[hidden] { display: none !important; }
+  .layout-size-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 16px; font-weight: 900; white-space: nowrap;
+  }
+  .layout-size-head b { color: #fde047; font-size: 22px; direction: ltr; font-variant-numeric: tabular-nums; }
+  .layout-size-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 2px;
+    font-weight: 900; color: #c9b18a; font-size: 14px;
+  }
+  #layoutSizeRange {
+    flex: 1; min-width: 0; height: 38px; cursor: pointer; touch-action: none;
+    -webkit-appearance: none; appearance: none; background: transparent;
+  }
+  #layoutSizeRange::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 99px;
+    background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a);
+  }
+  #layoutSizeRange::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff7e8, #f59e0b 72%);
+    border: 2px solid #fde68a; box-shadow: 0 4px 12px rgba(0,0,0,.55);
+  }
+  #layoutSizeRange::-moz-range-track {
+    height: 6px; border-radius: 99px;
+    background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a);
+  }
+  #layoutSizeRange::-moz-range-thumb {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff7e8, #f59e0b 72%);
+    border: 2px solid #fde68a; box-shadow: 0 4px 12px rgba(0,0,0,.55);
+  }
+  /* every draggable button / the חיים+מגן rectangle scales around
+     its center by its chosen size (75% = scale 1, the normal size) */
+  [data-layout-id] { scale: var(--btn-scale, 1); }
   body.layout-editing #touchUI { display: block !important; }
   body.layout-editing [data-layout-id] {
     z-index: 20 !important; pointer-events: auto !important;
@@ -1010,9 +1056,20 @@
   }
   /* 🚫 no name tag above (or below) a button while dragging — the
      only writing is the text inside the button itself */
-  body.layout-editing [data-layout-id]::before,
-  body.layout-editing [data-layout-id]::after {
+  body.layout-editing [data-layout-id]::before {
     content: none !important; display: none !important;
+  }
+  /* invisible tap halo while editing, so even a button shrunk
+     toward 1% can still be grabbed and grown back (in the game
+     it really is that small) */
+  body.layout-editing [data-layout-id]::after {
+    content: "" !important; display: block !important;
+    position: absolute; inset: calc(-1 * var(--btn-hit, 0px));
+    border-radius: inherit; background: transparent;
+  }
+  /* the tapped button — the one the size slider is changing */
+  body.layout-editing [data-layout-id].layout-selected {
+    outline: 3px solid #fde047; filter: brightness(1.18);
   }
   body.layout-editing .touch-btn, body.layout-editing #powerBtn,
   body.layout-editing #workerBtn {
@@ -1028,11 +1085,14 @@
     .layout-bar-text { padding: 9px 10px; }
     .layout-btn { min-height: 42px; padding: 6px 12px; font-size: 14.5px; }
     .layout-bar-btns { gap: 6px; }
+    .layout-size { top: calc(max(env(safe-area-inset-top, 0px), 0px) + 62px); padding: 6px 12px 8px; }
+    .layout-size-head { font-size: 14.5px; }
   }
   @media (orientation: landscape) and (max-height: 540px) {
     .layout-title { font-size: 17px; }
     .layout-sub { font-size: 12.5px; }
     .layout-btn { min-height: 42px; padding: 6px 16px; font-size: 15.5px; }
+    .layout-size { top: calc(max(env(safe-area-inset-top, 0px), 0px) + 68px); padding: 5px 14px 7px; }
   }
   @media (orientation: landscape) and (max-height: 540px) {
     .set-section { margin-top: 10px; padding: 10px 12px; }
@@ -1323,7 +1383,7 @@
       </section>
       <section class="set-section" aria-label="עריכת מקשים">
         <div class="set-head"><span>⌨️ עריכת מקשים</span></div>
-        <div class="set-note">✋ אפשר גם להזיז את הכפתורים על המסך כמו בבראול סטארס — גוררים כל כפתור לאן שרוצים, גם את הריבוע של החיים והמגן ❤️🛡️, ואפשר לאפס הכול לרגיל.</div>
+        <div class="set-note">✋ אפשר גם להזיז את הכפתורים על המסך כמו בבראול סטארס — גוררים כל כפתור לאן שרוצים, גם את הריבוע של החיים והמגן ❤️🛡️. לחיצה על כפתור פותחת למעלה באמצע קו עם נקודה לשינוי הגודל שלו: הגודל הרגיל הוא <span dir="ltr">75%</span>, אפשר להוריד עד <span dir="ltr">1%</span> ולהעלות עד <span dir="ltr">100%</span>. אפשר לאפס הכול לרגיל.</div>
         <button class="big-btn layout-open-btn" id="layoutEditBtn">✋ הזז כפתורים על המסך</button>
         <div class="set-note">⌨️ במקלדת: לחץ על מקש כדי לשנות אותו, ואז לחץ על המקש החדש במקלדת. אם המקש כבר תפוס, שני המקשים יתחלפו. החלפת נשק נשארת <span dir="ltr">1–0</span>, החצים תמיד מזיזים, ו־<span dir="ltr">F</span> תמיד גם פצצה.</div>
         <div id="keyList"></div>
@@ -1343,6 +1403,14 @@
       <div class="layout-bar-btns">
         <button class="layout-btn" id="layoutCancelBtn">ביטול</button>
         <button class="layout-btn save" id="layoutSaveBtn">✓ שמור</button>
+      </div>
+    </div>
+    <div class="layout-size" id="layoutSizeBar" hidden>
+      <div class="layout-size-head"><span>↔️ גודל הכפתור · הרגיל 75%</span><b id="layoutSizeVal">75%</b></div>
+      <div class="layout-size-row" dir="ltr">
+        <span>1%</span>
+        <input type="range" id="layoutSizeRange" min="1" max="100" step="1" value="75" aria-label="גודל הכפתור באחוזים" />
+        <span>100%</span>
       </div>
     </div>
   </div>
@@ -1450,20 +1518,28 @@
       var c = setKeysIn[id];
       if (typeof c === "string" && /^[A-Za-z][A-Za-z0-9]{0,23}$/.test(c)) setKeys[id] = c;
     });
-    // ✋ מיקומי הכפתורים על המסך (הזזה כמו בבראול סטארס): x/y are
-    // fractions of the screen for each draggable button / the
-    // ❤️ חיים + 🛡️ מגן rectangle; missing = the normal place.
+    // ✋ מיקומי וגדלי הכפתורים על המסך (הזזה כמו בבראול סטארס):
+    // x/y are fractions of the screen for each draggable button /
+    // the ❤️ חיים + 🛡️ מגן rectangle; missing = the normal place.
+    // s is the button size in percent: the normal size is 75,
+    // from 1 to 100; missing (or 75) = the normal size.
     var setLayoutIn = (setIn.layout && typeof setIn.layout === "object") ? setIn.layout : {};
     var setLayout = {};
     ["joyBase","fireBtn","jumpBtn","bombBtn","reloadBtn","swapBtn","aimBtn",
      "powerBtn","workerBtn","bombChip","hpBox"].forEach(function (id) {
       var pos = setLayoutIn[id];
-      if (pos && isFinite(Number(pos.x)) && isFinite(Number(pos.y))) {
-        setLayout[id] = {
-          x: Math.min(1, Math.max(0, Number(pos.x))),
-          y: Math.min(1, Math.max(0, Number(pos.y)))
-        };
+      if (!pos || typeof pos !== "object") return;
+      var entry = {};
+      if (pos.x != null && pos.y != null &&
+          isFinite(Number(pos.x)) && isFinite(Number(pos.y))) {
+        entry.x = Math.min(1, Math.max(0, Number(pos.x)));
+        entry.y = Math.min(1, Math.max(0, Number(pos.y)));
       }
+      if (pos.s != null && isFinite(Number(pos.s))) {
+        var sv = Math.min(100, Math.max(1, Math.round(Number(pos.s))));
+        if (sv !== 75) entry.s = sv;
+      }
+      if ("x" in entry || "s" in entry) setLayout[id] = entry;
     });
     var settings = {
       camSpeed: isFinite(Number(setIn.camSpeed))
@@ -1616,6 +1692,10 @@
     pending = cleaned;
     if (!timer) timer = setTimeout(flush, 250);
   };
+  // Write the pending save to this device right now (no debounce) —
+  // used the moment a permanent upgrade is bought, so a כוונת 🎯
+  // (or any שידרוג) is saved even if the game is closed at once.
+  window.__kobiFlushSave = flush;
   window.__kobiRecordRun = function () {}; // the run is already in the snapshot's leaderboard
   window.__kobiSaveReady = function () {};
   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
@@ -6132,13 +6212,25 @@
     KEY_ACTIONS.forEach(function (def) {
       if (!out.keys[def.id]) out.keys[def.id] = spare.shift();
     });
-    // ✋ dragged button places: fractions of the screen, repaired
-    // into range; anything missing stays in its normal place.
+    // ✋ dragged button places and sizes: x/y are fractions of the
+    // screen, s is the size in percent (the normal size is 75,
+    // from 1 to 100) — repaired into range; anything missing
+    // stays in its normal place / normal size.
     var savedLayout = (s && s.layout && typeof s.layout === "object") ? s.layout : {};
     LAYOUT_IDS.forEach(function (id) {
       var pos = savedLayout[id];
-      if (pos && isFinite(Number(pos.x)) && isFinite(Number(pos.y)))
-        out.layout[id] = { x: clamp(Number(pos.x), 0, 1), y: clamp(Number(pos.y), 0, 1) };
+      if (!pos || typeof pos !== "object") return;
+      var entry = {};
+      if (pos.x != null && pos.y != null &&
+          isFinite(Number(pos.x)) && isFinite(Number(pos.y))) {
+        entry.x = clamp(Number(pos.x), 0, 1);
+        entry.y = clamp(Number(pos.y), 0, 1);
+      }
+      if (pos.s != null && isFinite(Number(pos.s))) {
+        var sv = clamp(Math.round(Number(pos.s)), 1, 100);
+        if (sv !== 75) entry.s = sv;
+      }
+      if ("x" in entry || "s" in entry) out.layout[id] = entry;
     });
     return out;
   }
@@ -6147,14 +6239,38 @@
   var keyBindings = savedSettings.keys;     // ⌨️ action id -> keyboard code
   var buttonLayout = savedSettings.layout;  // ✋ button id -> {x, y} screen fractions
   var layoutEditing = false;                // the drag editor is open
-  var layoutDraft = null;                   // places being dragged (not saved yet)
+  var layoutDraft = null;                   // places/sizes being edited (not saved yet)
+  var layoutSelected = null;                // tapped button — the size slider changes it
   var layoutBackdrop = null;                // 🎬 scene state saved while the empty-cinema backdrop shows
   function copyLayout(lay) {
     var out = {};
     LAYOUT_IDS.forEach(function (id) {
-      if (lay && lay[id]) out[id] = { x: lay[id].x, y: lay[id].y };
+      var e = lay && lay[id];
+      if (!e) return;
+      var entry = {};
+      if (e.x != null && e.y != null) { entry.x = e.x; entry.y = e.y; }
+      if (e.s != null) entry.s = e.s;
+      if ("x" in entry || "s" in entry) out[id] = entry;
     });
     return out;
+  }
+  // ↔️ A button's chosen size in percent: 75 is the normal size
+  // (scale 1), down to 1 and up to 100.
+  function layoutSizePct(lay, id) {
+    var e = lay && lay[id];
+    return e && e.s != null && isFinite(Number(e.s))
+      ? clamp(Math.round(Number(e.s)), 1, 100) : 75;
+  }
+  // Clamp a layout-box left/top so the visible (scaled) button
+  // stays on screen — scaling is around the button's center.
+  function layoutClampPos(el, id, lay, W, H, x, y) {
+    var w = el.offsetWidth || 0, h = el.offsetHeight || 0;
+    var f = layoutSizePct(lay, id) / 75;
+    var minX = 2 - (w - w * f) / 2, minY = 2 - (h - h * f) / 2;
+    return {
+      x: clamp(x, minX, Math.max(minX, W - 2 - (w + w * f) / 2)),
+      y: clamp(y, minY, Math.max(minY, H - 2 - (h + h * f) / 2))
+    };
   }
   function settingsSnapshot() {
     var ks = {};
@@ -6162,9 +6278,10 @@
     return { camSpeed: camSpeedPct, keys: ks, layout: copyLayout(buttonLayout) };
   }
   // ✋ Put every dragged button (and the חיים/מגן rectangle) where it
-  // was left; buttons never dragged keep their normal CSS place.
-  // Places are screen fractions, clamped so nothing can leave the
-  // screen when the phone turns sideways or back.
+  // was left, at the size it was left; buttons never dragged keep
+  // their normal CSS place. Places are screen fractions, clamped
+  // so nothing can leave the screen when the phone turns sideways
+  // or back, or when a button grows toward 100%.
   function applyLayout() {
     if (!buttonLayout) return;
     var lay = layoutEditing ? (layoutDraft || {}) : buttonLayout;
@@ -6172,14 +6289,22 @@
     var H = stage.clientHeight || window.innerHeight;
     LAYOUT_IDS.forEach(function (id) {
       var el = $(id), pos = lay[id];
-      if (!pos) {
+      var pct = layoutSizePct(lay, id);
+      el.style.setProperty("--btn-scale", pct / 75);
+      var w = el.offsetWidth || 0, h = el.offsetHeight || 0;
+      var f = pct / 75;
+      // invisible tap halo while editing (see the ::after rule), so
+      // even a 1% button can still be grabbed and grown back
+      el.style.setProperty("--btn-hit", w && h
+        ? Math.max(0, (46 - Math.min(w, h) * f) / 2 / f) + "px" : "0px");
+      if (!pos || pos.x == null || pos.y == null) {
         el.style.left = ""; el.style.top = "";
         el.style.right = ""; el.style.bottom = "";
         return;
       }
-      var w = el.offsetWidth || 0, h = el.offsetHeight || 0;
-      el.style.left = clamp(pos.x * W, 2, Math.max(2, W - w - 2)) + "px";
-      el.style.top = clamp(pos.y * H, 2, Math.max(2, H - h - 2)) + "px";
+      var c = layoutClampPos(el, id, lay, W, H, pos.x * W, pos.y * H);
+      el.style.left = c.x + "px";
+      el.style.top = c.y + "px";
       el.style.right = "auto";
       el.style.bottom = "auto";
     });
@@ -10338,7 +10463,11 @@
     var max = r.width / 2 - 8;
     var d = Math.hypot(dx, dy);
     if (d > max) { dx = dx / d * max; dy = dy / d * max; }
-    joyKnob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
+    // the knob lives inside the (possibly resized) base, so its
+    // offset is divided by the base's scale to track the finger
+    var joyScale = joyBase.offsetWidth ? r.width / joyBase.offsetWidth : 1;
+    joyKnob.style.transform = "translate(calc(-50% + " + (dx / joyScale) +
+      "px), calc(-50% + " + (dy / joyScale) + "px))";
     var dead = 7;
     joyVec.x = Math.abs(dx) < dead ? 0 : dx / max;
     joyVec.y = Math.abs(dy) < dead ? 0 : dy / max;
@@ -10493,6 +10622,7 @@
     if (layoutEditing) { // ✋ never start a game mid-drag
       layoutEditing = false;
       layoutDraft = null;
+      deselectLayoutButton();
       document.body.classList.remove("layout-editing");
       $("layoutEditor").hidden = true;
       hideLayoutBackdrop();
@@ -11301,6 +11431,7 @@
     coinBurst(false, $("upgradeItems"));
     upgradeSay("❤️ שידרגת חיים! עכשיו יש לך " + maxHp + " חיים לתמיד");
     updateHUD();
+    queueSave(true); // 💾 saved on this device right away
   }
   function buyWeaponUpgrade(idx, kind) {
     ensureAudio();
@@ -11323,6 +11454,7 @@
       ? "💥 הנזק של " + w.name + " עלה! " + weaponStatsText(w)
       : "⚡ מהירות הירי של " + w.name + " עלתה! " + weaponStatsText(w));
     updateHUD();
+    queueSave(true); // 💾 saved on this device right away
   }
   function buySight(idx) {
     ensureAudio();
@@ -11339,8 +11471,9 @@
     refreshScopes(); // the scope appears on the weapon right away
     sfx.fanfare();
     coinBurst(false, $("upgradeItems"));
-    upgradeSay("🎯 שמת כוונת על " + w.name + "! במשחק לחץ על כפתור 🎯 כדי לכוון ולזום");
+    upgradeSay("🎯 שמת כוונת על " + w.name + " — נשמרת לתמיד 💾 במשחק לחץ על כפתור 🎯 כדי לכוון ולזום");
     updateHUD();
+    queueSave(true); // 💾 the כוונת is saved on this device right away, for good
   }
   function buyWorkerUpgrade(def) {
     ensureAudio();
@@ -11375,6 +11508,7 @@
     coinBurst(false, $("upgradeItems"));
     upgradeSay("👷 ל" + def.name + " יש עכשיו " + workerMaxHp(def.id) + " חיים לתמיד");
     updateHUD();
+    queueSave(true); // 💾 saved on this device right away
   }
   function openUpgrades() {
     // ⬆️ שידרוגים lives on the home screen only — not in pause/game over.
@@ -11399,7 +11533,7 @@
      together, green, purple, fire-spitting and brutes). The first
      monster, the boss, headshots, best wave and best combo stay
      one-off achievements. Unlocking anything pops a toast. */
-  function queueSave() {
+  function queueSave(immediate) {
     if (!window.__kobiSaveHold && window.__kobiQueueSave) {
       window.__kobiQueueSave({
         world: world, spaceUnlocked: spaceUnlocked,
@@ -11408,6 +11542,9 @@
         stats: JSON.parse(JSON.stringify(achStats)),
         settings: settingsSnapshot()
       });
+      // 💾 permanent purchases (שידרוגים, incl. the 🎯 כוונת) are
+      // written to this device the moment they are bought
+      if (immediate && window.__kobiFlushSave) window.__kobiFlushSave();
     }
   }
   function totalKills(st) {
@@ -11702,7 +11839,7 @@
     if (!settingsResetArmed) {
       settingsResetArmed = true;
       $("settingsResetBtn").textContent = "בטוח? לחץ שוב לאיפוס ↩️";
-      settingsSay("זה יחזיר את מהירות המצלמה ל־50%, את כל המקשים לרגיל ואת מיקומי הכפתורים לרגיל");
+      settingsSay("זה יחזיר את מהירות המצלמה ל־50%, את כל המקשים לרגיל ואת מיקומי וגדלי הכפתורים לרגיל");
       return;
     }
     settingsResetArmed = false;
@@ -11710,11 +11847,11 @@
     listeningAction = null;
     camSpeedPct = 50;
     keyBindings = defaultKeyBindings();
-    buttonLayout = {}; // ✋ every button back to its normal place
+    buttonLayout = {}; // ✋ every button back to its normal place and size
     applyLayout();
     keys = {};
     sfx.equip();
-    settingsSay("✓ ההגדרות אופסו — מצלמה 50%, מקשים רגילים וכפתורים במקום הרגיל");
+    settingsSay("✓ ההגדרות אופסו — מצלמה 50%, מקשים רגילים וכפתורים במקום ובגודל הרגיל");
     renderSettingsUI();
     updateKeyLegend();
     queueSave();
@@ -11725,9 +11862,12 @@
      the real buttons (joystick, fire, jump, bomb, reload, swap,
      aim, superpower, worker, bomb type — and the ❤️ חיים / 🛡️ מגן
      rectangle) can be dragged anywhere with a finger or mouse,
-     two at once if you like. ↩️ איפוס puts them all back to the
-     normal places, ✓ שמור keeps the new places (saved on this
-     device with the progress), ביטול throws the dragging away.
+     two at once if you like. Tapping a button opens the size
+     slider at the top center (a line with a dot): the normal
+     size is 75%, down to 1% and up to 100%, per button.
+     ↩️ איפוס puts them all back to the normal places and sizes,
+     ✓ שמור keeps the new places and sizes (saved on this device
+     with the progress), ביטול throws the editing away.
      Behind the buttons you see only the empty hall of your world
      (the cinema, or the spaceship in קובי בחלל) — no monsters, no
      menus, nothing written above the buttons. */
@@ -11823,6 +11963,7 @@
     ensureAudio();
     listeningAction = null;
     layoutDraft = copyLayout(buttonLayout);
+    deselectLayoutButton(); // no size slider until a button is tapped
     layoutEditing = true;
     firing = false;
     keys = {};
@@ -11835,7 +11976,7 @@
     $("powerBtn").textContent = "⚡ כוח־על";
     $("workerBtn").textContent = "👷 פועל";
     $("layoutMsg").textContent =
-      "גרור כל כפתור לאן שאתה רוצה — גם את הריבוע של החיים והמגן ❤️🛡️";
+      "גרור כל כפתור לאן שאתה רוצה ❤️🛡️ — ולחץ על כפתור כדי לשנות את הגודל שלו ↔️";
     $("settingsOverlay").hidden = true;
     $("layoutEditor").hidden = false;
     document.body.classList.add("layout-editing");
@@ -11868,6 +12009,7 @@
     layoutEditing = false;
     layoutDraft = null;
     layoutDrags = {};
+    deselectLayoutButton();
     firing = false;
     joyVec.x = 0; joyVec.y = 0;
     $("joyKnob").style.transform = "translate(-50%, -50%)";
@@ -11876,16 +12018,36 @@
     hideLayoutBackdrop(); // 🎬🚀 monsters / hall / camera back exactly as they were
     $("settingsOverlay").hidden = false;
     settingsSay(save
-      ? "✓ מיקומי הכפתורים נשמרו — ככה הם יהיו במשחק ✋"
-      : "בוטל — הכפתורים נשארו איפה שהיו");
+      ? "✓ מיקומי וגדלי הכפתורים נשמרו — ככה הם יהיו במשחק ✋"
+      : "בוטל — הכפתורים נשארו איפה שהיו ובגודל שהיו");
     updateHUD(); // real labels / visibility back, places applied
   }
   function resetLayoutDraft() {
     if (!layoutEditing) return;
-    layoutDraft = {}; // every button back to its normal place
+    layoutDraft = {}; // every button back to its normal place and size
     applyLayout();
+    if (layoutSelected) selectLayoutButton(layoutSelected); // slider back to 75%
     sfx.equip();
-    $("layoutMsg").textContent = "↩️ כל הכפתורים חזרו למקום הרגיל — לחץ ✓ שמור כדי לאשר";
+    $("layoutMsg").textContent = "↩️ כל הכפתורים חזרו למקום ולגודל הרגיל — לחץ ✓ שמור כדי לאשר";
+  }
+  // ↔️ Tapping a button selects it: the size slider appears at the
+  // top center showing that button's size (75% = normal).
+  function selectLayoutButton(id) {
+    layoutSelected = id;
+    LAYOUT_IDS.forEach(function (bid) {
+      $(bid).classList.toggle("layout-selected", bid === id);
+    });
+    var pct = layoutSizePct(layoutDraft, id);
+    $("layoutSizeRange").value = pct;
+    $("layoutSizeVal").textContent = pct + "%";
+    $("layoutSizeBar").hidden = false;
+  }
+  function deselectLayoutButton() {
+    layoutSelected = null;
+    LAYOUT_IDS.forEach(function (bid) {
+      $(bid).classList.remove("layout-selected");
+    });
+    $("layoutSizeBar").hidden = true;
   }
   // Dragging: caught on the way down (capture) so a drag never also
   // fires / jumps / uses a power; one entry per finger.
@@ -11894,11 +12056,22 @@
     if (!layoutEditing) return;
     var el = ev.target && ev.target.closest
       ? ev.target.closest("[data-layout-id]") : null;
-    if (!el) return;
+    if (!el) {
+      // tapping the empty hall hides the size slider; tapping the
+      // slider itself or the top bar keeps the button selected
+      if (!(ev.target && ev.target.closest &&
+            ev.target.closest("#layoutSizeBar, .layout-bar")))
+        deselectLayoutButton();
+      return;
+    }
+    selectLayoutButton(el.getAttribute("data-layout-id"));
     var r = el.getBoundingClientRect();
     layoutDrags[ev.pointerId] = {
       id: el.getAttribute("data-layout-id"),
-      dx: ev.clientX - r.left, dy: ev.clientY - r.top
+      // offset from the layout box (scaling is around the center,
+      // so the visible box is shifted by half the size difference)
+      dx: ev.clientX - r.left + (el.offsetWidth - r.width) / 2,
+      dy: ev.clientY - r.top + (el.offsetHeight - r.height) / 2
     };
     el.classList.add("layout-dragging");
     ev.preventDefault();
@@ -11912,9 +12085,12 @@
     var sr = stage.getBoundingClientRect();
     var W = stage.clientWidth || window.innerWidth;
     var H = stage.clientHeight || window.innerHeight;
-    var x = clamp(ev.clientX - sr.left - drag.dx, 2, Math.max(2, W - el.offsetWidth - 2));
-    var y = clamp(ev.clientY - sr.top - drag.dy, 2, Math.max(2, H - el.offsetHeight - 2));
-    layoutDraft[drag.id] = { x: x / W, y: y / H };
+    var pos = layoutClampPos(el, drag.id, layoutDraft, W, H,
+      ev.clientX - sr.left - drag.dx, ev.clientY - sr.top - drag.dy);
+    var entry = layoutDraft[drag.id] || {}; // keep its chosen size
+    entry.x = pos.x / W;
+    entry.y = pos.y / H;
+    layoutDraft[drag.id] = entry;
     applyLayout();
     ev.preventDefault();
   }, { passive: false });
@@ -11934,6 +12110,28 @@
       ev.stopPropagation();
     }
   }, true);
+  // ↔️ The size slider (top center): 75% is the normal size,
+  // down to 1% and up to 100%, for the tapped button only.
+  $("layoutSizeRange").addEventListener("input", function (ev) {
+    if (!layoutEditing || !layoutSelected) return;
+    var pct = clamp(Math.round(Number(ev.target.value) || 75), 1, 100);
+    var entry = layoutDraft[layoutSelected] || {};
+    if (entry.x == null || entry.y == null) {
+      // pin the button where it stands so growing it can be
+      // clamped on screen instead of spilling over the edge
+      var el = $(layoutSelected);
+      var sr = stage.getBoundingClientRect();
+      var r = el.getBoundingClientRect();
+      var W = stage.clientWidth || window.innerWidth;
+      var H = stage.clientHeight || window.innerHeight;
+      entry.x = clamp((r.left - sr.left - (el.offsetWidth - r.width) / 2) / W, 0, 1);
+      entry.y = clamp((r.top - sr.top - (el.offsetHeight - r.height) / 2) / H, 0, 1);
+    }
+    if (pct === 75) delete entry.s; else entry.s = pct;
+    layoutDraft[layoutSelected] = entry;
+    $("layoutSizeVal").textContent = pct + "%";
+    applyLayout(); // the button grows/shrinks live under the slider
+  });
 
   /* ⏱️ Resume countdown: 3… 2… 1… then the monsters move again.
      The game stays frozen (state "paused") while it counts; pressing
@@ -11996,6 +12194,7 @@
     if (layoutEditing) { // ✋ never start a game mid-drag
       layoutEditing = false;
       layoutDraft = null;
+      deselectLayoutButton();
       document.body.classList.remove("layout-editing");
       $("layoutEditor").hidden = true;
       hideLayoutBackdrop();
