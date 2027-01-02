@@ -934,6 +934,11 @@
   #settingsMsg { min-height: 26px; margin-top: 12px; text-align: center; font-size: 16px; font-weight: 900; color: #fff7e8; }
   #settingsResetBtn { width: 100%; margin-top: 4px; }
   .layout-open-btn { width: 100%; margin-top: 10px; min-height: 52px; font-size: 19px; }
+  /* 📱 הזזת כפתורים היא רק במחשב: בטלפון (מגע) אין כפתור הזזה
+     בהגדרות ואין עורך — הכפתורים תמיד במקום ובגודל הרגיל
+     (applyLayout מתעלם ממיקומים שמורים במגע). */
+  body.touch #layoutEditBtn, body.touch #layoutEditNote,
+  body.touch #layoutEditor { display: none !important; }
 
   /* ---------- ✋ הזזת כפתורים על המסך (כמו בבראול סטארס) ----------
      From עריכת מקשים in the settings: every on-screen button — and
@@ -1383,7 +1388,7 @@
       </section>
       <section class="set-section" aria-label="עריכת מקשים">
         <div class="set-head"><span>⌨️ עריכת מקשים</span></div>
-        <div class="set-note">✋ אפשר גם להזיז את הכפתורים על המסך כמו בבראול סטארס — גוררים כל כפתור לאן שרוצים, גם את הריבוע של החיים והמגן ❤️🛡️. לחיצה על כפתור פותחת למעלה באמצע קו עם נקודה לשינוי הגודל שלו: הגודל הרגיל הוא <span dir="ltr">75%</span>, אפשר להוריד עד <span dir="ltr">1%</span> ולהעלות עד <span dir="ltr">100%</span>. אפשר לאפס הכול לרגיל.</div>
+        <div class="set-note" id="layoutEditNote">✋ אפשר גם להזיז את הכפתורים על המסך כמו בבראול סטארס — גוררים כל כפתור לאן שרוצים, גם את הריבוע של החיים והמגן ❤️🛡️. לחיצה על כפתור פותחת למעלה באמצע קו עם נקודה לשינוי הגודל שלו: הגודל הרגיל הוא <span dir="ltr">75%</span>, אפשר להוריד עד <span dir="ltr">1%</span> ולהעלות עד <span dir="ltr">100%</span>. אפשר לאפס הכול לרגיל.</div>
         <button class="big-btn layout-open-btn" id="layoutEditBtn">✋ הזז כפתורים על המסך</button>
         <div class="set-note">⌨️ במקלדת: לחץ על מקש כדי לשנות אותו, ואז לחץ על המקש החדש במקלדת. אם המקש כבר תפוס, שני המקשים יתחלפו. החלפת נשק נשארת <span dir="ltr">1–0</span>, החצים תמיד מזיזים, ו־<span dir="ltr">F</span> תמיד גם פצצה.</div>
         <div id="keyList"></div>
@@ -6284,7 +6289,10 @@
   // or back, or when a button grows toward 100%.
   function applyLayout() {
     if (!buttonLayout) return;
-    var lay = layoutEditing ? (layoutDraft || {}) : buttonLayout;
+    // 📱 הזזת כפתורים היא רק במחשב: בטלפון מתעלמים ממיקומים
+    // וגדלים שמורים — כל הכפתורים במקום ובגודל הרגיל.
+    var lay = isTouch ? {}
+      : layoutEditing ? (layoutDraft || {}) : buttonLayout;
     var W = stage.clientWidth || window.innerWidth;
     var H = stage.clientHeight || window.innerHeight;
     LAYOUT_IDS.forEach(function (id) {
@@ -11857,7 +11865,8 @@
     queueSave();
   }
 
-  /* ✋ הזזת כפתורים על המסך — כמו בבראול סטארס.
+  /* ✋ הזזת כפתורים על המסך — כמו בבראול סטארס (רק במחשב;
+     בטלפון אין הזזה — הכפתורים תמיד במקום ובגודל הרגיל).
      Opened from עריכת מקשים in the settings: the panel hides and
      the real buttons (joystick, fire, jump, bomb, reload, swap,
      aim, superpower, worker, bomb type — and the ❤️ חיים / 🛡️ מגן
@@ -11959,7 +11968,7 @@
     b.hidden.forEach(function (pair) { pair[0].visible = pair[1]; });
   }
   function openLayoutEditor() {
-    if (layoutEditing || $("settingsOverlay").hidden) return;
+    if (isTouch || layoutEditing || $("settingsOverlay").hidden) return; // 📱 רק במחשב
     ensureAudio();
     listeningAction = null;
     layoutDraft = copyLayout(buttonLayout);
