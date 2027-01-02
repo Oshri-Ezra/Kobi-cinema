@@ -938,16 +938,35 @@
   /* ---------- ✋ הזזת כפתורים על המסך (כמו בבראול סטארס) ----------
      From עריכת מקשים in the settings: every on-screen button — and
      the ❤️ חיים / 🛡️ מגן rectangle — can be dragged anywhere, then
-     saved, or reset back to the normal places. While editing, the
-     real buttons sit above a dim dotted backdrop with dashed gold
-     outlines and name tags, even the ones that only appear in a
-     game when you own a bomb / power / worker / sight. */
+     saved, or reset back to the normal places. While editing you
+     see only the empty cinema behind the buttons (no monsters, no
+     menus — see showLayoutCinema), the buttons keep dashed gold
+     outlines, and nothing is written above them: only the text
+     inside each button shows, even for the ones that only appear
+     in a game when you own a bomb / power / worker / sight. */
   #layoutEditor { position: absolute; inset: 0; pointer-events: none; }
   #layoutEditor::before {
+    /* invisible shield over the cinema: it swallows stray taps so
+       they cannot hit anything under the editor, but the hall
+       itself stays fully visible — no dimming, no dots */
     content: ""; position: absolute; inset: 0; z-index: 13; pointer-events: auto;
-    background: rgba(5, 3, 8, .62);
-    background-image: radial-gradient(rgba(232, 195, 122, .17) 1.5px, transparent 1.6px);
-    background-size: 34px 34px;
+    background: transparent;
+  }
+  /* 🎬 only the cinema + the dragged buttons + the editor bar:
+     home / pause / game-over screens and every other HUD piece
+     hide while dragging (the layout buttons below stay) */
+  body.layout-editing .overlay,
+  body.layout-editing #topBar, body.layout-editing #settingsBtn,
+  body.layout-editing #bossBar, body.layout-editing #ammoBox,
+  body.layout-editing #weaponToast, body.layout-editing #crosshair,
+  body.layout-editing #hitmarker, body.layout-editing #scopeView,
+  body.layout-editing #waveBanner, body.layout-editing #resumeCountdown,
+  body.layout-editing #dialogueBox, body.layout-editing #rapidChip,
+  body.layout-editing #powerMenu, body.layout-editing #workerMenu,
+  body.layout-editing #dmgVignette, body.layout-editing #healVignette,
+  body.layout-editing #invisibleVignette,
+  body.layout-editing #teleportVignette, body.layout-editing .floater {
+    display: none !important;
   }
   #layoutEditor[hidden] { display: none !important; }
   /* slim top row like Brawl Stars: reset in one corner, save in the
@@ -987,13 +1006,6 @@
   body.layout-editing #bombChip { display: block !important; }
   body.layout-editing #powerBtn, body.layout-editing #workerBtn {
     display: grid !important; place-items: center;
-  }
-  body.layout-editing [data-layout-id]::after {
-    content: attr(data-layout-name);
-    position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%);
-    padding: 2px 10px; border-radius: 99px; white-space: nowrap; pointer-events: none;
-    font-size: 12.5px; font-weight: 900; color: #fde68a;
-    background: rgba(12, 7, 12, .88); border: 1px solid rgba(216, 164, 65, .65);
   }
   body.layout-editing [data-layout-id].layout-dragging {
     outline: 3px solid #fde047; cursor: grabbing;
@@ -6081,12 +6093,6 @@
   // (כמו בבראול סטארס), including the ❤️ חיים / 🛡️ מגן rectangle.
   var LAYOUT_IDS = ["joyBase", "fireBtn", "jumpBtn", "bombBtn", "reloadBtn",
     "swapBtn", "aimBtn", "powerBtn", "workerBtn", "bombChip", "hpBox"];
-  var LAYOUT_NAMES = {
-    joyBase: "🕹️ תנועה", fireBtn: "ירי", jumpBtn: "קפיצה", bombBtn: "💣 פצצה",
-    reloadBtn: "טעינה", swapBtn: "החלף נשק", aimBtn: "🎯 כוונת",
-    powerBtn: "⚡ כוח־על", workerBtn: "👷 פועל", bombChip: "סוג פצצה",
-    hpBox: "❤️ חיים ומגן 🛡️"
-  };
   // Repair a saved key map into a complete one: every action ends up
   // with its own key, whatever an old or edited save contained.
   function normalizeSettings(s) {
@@ -6131,6 +6137,7 @@
   var buttonLayout = savedSettings.layout;  // ✋ button id -> {x, y} screen fractions
   var layoutEditing = false;                // the drag editor is open
   var layoutDraft = null;                   // places being dragged (not saved yet)
+  var layoutBackdrop = null;                // 🎬 scene state saved while the empty-cinema backdrop shows
   function copyLayout(lay) {
     var out = {};
     LAYOUT_IDS.forEach(function (id) {
@@ -6190,7 +6197,6 @@
   }
   LAYOUT_IDS.forEach(function (id) {
     $(id).setAttribute("data-layout-id", id);
-    $(id).setAttribute("data-layout-name", LAYOUT_NAMES[id]);
   });
   window.addEventListener("resize", applyLayout);
   window.addEventListener("orientationchange", function () {
@@ -9880,7 +9886,7 @@
     });
     // horror-movie light spilling from the screen, with lightning pops
     // (off in the ship — there is no cinema screen in there)
-    screenLight.intensity = isSpace() ? 0
+    screenLight.intensity = isSpace() && !layoutEditing ? 0
       : 540 + Math.sin(time * 9) * 24 + (Math.random() < 0.02 ? 170 : 0);
     if (isSpace()) {
       // 🚨 red alert lights over the hangar door pulse; the planet
@@ -9905,6 +9911,19 @@
     healVignette.style.opacity = String(clamp(healFlash, 0, 1) * 0.8);
     teleportVignette.style.opacity = String(clamp(teleportFlash, 0, 1) * 0.9);
 
+    if (layoutEditing) {
+      // ✋ הזזת כפתורים: behind the buttons there is only the empty
+      // cinema — a slow pan across the hall, no monsters (they are
+      // hidden by showLayoutCinema), no gun, no scope lens. The
+      // game itself stays frozen exactly as it was.
+      var layoutPanYaw = Math.sin(time * 0.16) * 0.15;
+      camera.position.set(Math.sin(time * 0.1) * 0.8,
+        tierTopAt(9.8) + 1.85 + Math.sin(time * 0.23) * 0.12, 9.8);
+      camera.rotation.set(-0.03 + Math.sin(time * 0.13) * 0.035, layoutPanYaw, 0);
+      gun.visible = false;
+      scopeView.style.display = "none"; scopeView.style.opacity = "0";
+      return;
+    }
     var cinematic = state === "menu" || state === "over";
     if (cinematic) {
       // slow cinematic pan behind the overlay: across the auditorium in
@@ -10458,6 +10477,7 @@
       layoutDraft = null;
       document.body.classList.remove("layout-editing");
       $("layoutEditor").hidden = true;
+      hideLayoutCinema();
     }
     cancelResumeCountdown(false);
     $("startOverlay").hidden = false;
@@ -11689,7 +11709,95 @@
      rectangle) can be dragged anywhere with a finger or mouse,
      two at once if you like. ↩️ איפוס puts them all back to the
      normal places, ✓ שמור keeps the new places (saved on this
-     device with the progress), ביטול throws the dragging away. */
+     device with the progress), ביטול throws the dragging away.
+     Behind the buttons you see only the empty cinema — no
+     monsters, no menus, nothing written above the buttons. */
+  // 🎬 Swap the whole backdrop for the empty cinema hall while
+  // dragging: the ship (if you are in קובי בחלל), every monster,
+  // worker and Boaz hide, and the cinema lights come back. The
+  // exact scene state is saved first and put back untouched by
+  // hideLayoutCinema, so the game continues exactly as it was.
+  function showLayoutCinema() {
+    if (layoutBackdrop) return;
+    layoutBackdrop = {
+      cinema: cinemaGroup.visible, ship: shipGroup.visible,
+      bg: scene.background.getHex(),
+      fog: scene.fog.color.getHex(), fogDensity: scene.fog.density,
+      hemi: hemiLight.color.getHex(), hemiGround: hemiLight.groundColor.getHex(),
+      hemiI: hemiLight.intensity,
+      amb: ambientLight.color.getHex(), ambI: ambientLight.intensity,
+      warm: warmFill ? warmFill.visible : false, screen: screenLight.visible,
+      camPos: camera.position.clone(), camRot: camera.rotation.clone(),
+      fov: camera.fov, aspect: camera.aspect,
+      gun: gun.visible, force: forceField.visible
+    };
+    cinemaGroup.visible = true;
+    shipGroup.visible = false;
+    scene.background.setHex(0x07050a);
+    scene.fog.color.setHex(0x07050a);
+    scene.fog.density = 0.011;
+    hemiLight.color.setHex(0x9db4dd);
+    hemiLight.groundColor.setHex(0x3a1420);
+    hemiLight.intensity = 0.95;
+    ambientLight.color.setHex(0x7a5a6e);
+    ambientLight.intensity = 0.8;
+    if (warmFill) warmFill.visible = true;
+    screenLight.visible = true;
+    camera.fov = baseFov; // never zoomed in behind the buttons
+    camera.updateProjectionMatrix();
+    gun.visible = false;
+    forceField.visible = false;
+    enemies.forEach(function (e) { e.mesh.visible = false; }); // 👹 no monsters
+    workers.forEach(function (w) { w.mesh.visible = false; w.bar.visible = false; });
+    if (boaz) {
+      boaz.mesh.visible = false;
+      if (boaz.rocket) boaz.rocket.mesh.visible = false;
+    }
+    // frozen mid-fight leftovers would float in the empty hall
+    projectiles.forEach(function (p) { p.mesh.visible = false; });
+    playerProjectiles.forEach(function (p) { p.mesh.visible = false; });
+    workerProjectiles.forEach(function (p) { p.mesh.visible = false; });
+    pickups.forEach(function (p) { p.mesh.visible = false; });
+    healPillars.forEach(function (p) { p.mesh.visible = false; p.beam.visible = false; });
+    magmaTrail.forEach(function (p) { p.mesh.visible = false; p.glow.visible = false; });
+    acidPools.forEach(function (p) { p.mesh.visible = false; p.rim.visible = false; p.glow.visible = false; });
+  }
+  function hideLayoutCinema() {
+    if (!layoutBackdrop) return;
+    var b = layoutBackdrop;
+    layoutBackdrop = null;
+    cinemaGroup.visible = b.cinema;
+    shipGroup.visible = b.ship;
+    scene.background.setHex(b.bg);
+    scene.fog.color.setHex(b.fog);
+    scene.fog.density = b.fogDensity;
+    hemiLight.color.setHex(b.hemi);
+    hemiLight.groundColor.setHex(b.hemiGround);
+    hemiLight.intensity = b.hemiI;
+    ambientLight.color.setHex(b.amb);
+    ambientLight.intensity = b.ambI;
+    if (warmFill) warmFill.visible = b.warm;
+    screenLight.visible = b.screen;
+    camera.position.copy(b.camPos);
+    camera.rotation.copy(b.camRot);
+    camera.fov = camera.aspect === b.aspect ? b.fov : baseFov;
+    camera.updateProjectionMatrix();
+    gun.visible = b.gun;
+    forceField.visible = b.force;
+    enemies.forEach(function (e) { e.mesh.visible = true; });
+    workers.forEach(function (w) { w.mesh.visible = true; w.bar.visible = true; });
+    if (boaz) {
+      boaz.mesh.visible = true;
+      if (boaz.rocket) boaz.rocket.mesh.visible = true;
+    }
+    projectiles.forEach(function (p) { p.mesh.visible = true; });
+    playerProjectiles.forEach(function (p) { p.mesh.visible = true; });
+    workerProjectiles.forEach(function (p) { p.mesh.visible = true; });
+    pickups.forEach(function (p) { p.mesh.visible = true; });
+    healPillars.forEach(function (p) { p.mesh.visible = true; }); // beam follows updateHealPillars
+    magmaTrail.forEach(function (p) { p.mesh.visible = true; p.glow.visible = true; });
+    acidPools.forEach(function (p) { p.mesh.visible = true; p.rim.visible = true; p.glow.visible = true; });
+  }
   function openLayoutEditor() {
     if (layoutEditing || $("settingsOverlay").hidden) return;
     ensureAudio();
@@ -11711,6 +11819,7 @@
     $("settingsOverlay").hidden = true;
     $("layoutEditor").hidden = false;
     document.body.classList.add("layout-editing");
+    showLayoutCinema(); // 🎬 only the empty cinema behind the buttons
     applyLayout();
     if (!layoutDraft.workerBtn && !layoutDraft.aimBtn) {
       var wr = $("workerBtn").getBoundingClientRect();
@@ -11744,6 +11853,7 @@
     $("joyKnob").style.transform = "translate(-50%, -50%)";
     document.body.classList.remove("layout-editing");
     $("layoutEditor").hidden = true;
+    hideLayoutCinema(); // 🎬 monsters / ship / camera back exactly as they were
     $("settingsOverlay").hidden = false;
     settingsSay(save
       ? "✓ מיקומי הכפתורים נשמרו — ככה הם יהיו במשחק ✋"
@@ -11868,6 +11978,7 @@
       layoutDraft = null;
       document.body.classList.remove("layout-editing");
       $("layoutEditor").hidden = true;
+      hideLayoutCinema();
     }
     cancelResumeCountdown(false);
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
