@@ -72,6 +72,17 @@
   #crosshair .s { left: 50%; bottom: 0; width: 2px; height: 9px; transform: translateX(-50%); }
   #crosshair .w { top: 50%; left: 0; height: 2px; width: 9px; transform: translateY(-50%); }
   #crosshair .e { top: 50%; right: 0; height: 2px; width: 9px; transform: translateY(-50%); }
+  /* 🎯 looking through the כוונת: a red scope ring with a red dot */
+  #crosshair { transition: width .16s ease, height .16s ease; }
+  #crosshair.scoped {
+    width: 58px; height: 58px; border-radius: 50%;
+    border: 2.5px solid rgba(248,113,113,.9);
+    box-shadow: 0 0 0 2px rgba(0,0,0,.45), inset 0 0 18px rgba(0,0,0,.35);
+  }
+  #crosshair.scoped .dot { width: 6px; height: 6px; background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,.95); }
+  #crosshair.scoped .arm { background: rgba(248,113,113,.95); }
+  #crosshair.scoped .n, #crosshair.scoped .s { height: 15px; }
+  #crosshair.scoped .w, #crosshair.scoped .e { width: 15px; }
   #hitmarker {
     position: absolute; left: 50%; top: 50%; z-index: 5; width: 26px; height: 26px;
     transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; opacity: 0;
@@ -272,11 +283,12 @@
     border: 1.5px solid rgba(232,195,122,.6); background: rgba(12,7,12,.5);
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
-  .touch-btn:active, .touch-btn.held { background: rgba(185,28,28,.65); }
+  .touch-btn:active, .touch-btn.held, .touch-btn.aiming { background: rgba(185,28,28,.65); border-color: rgba(248,113,113,.9); }
   #fireBtn { right: 22px; bottom: 118px; width: 96px; height: 96px; font-size: 17px; border-color: rgba(248,113,113,.75); }
   #jumpBtn { right: 134px; bottom: 104px; width: 62px; height: 62px; font-size: 13px; }
   #bombBtn { right: 40px; bottom: 230px; width: 62px; height: 62px; font-size: 13px; }
   #reloadBtn { right: 150px; bottom: 182px; width: 56px; height: 56px; font-size: 12px; }
+  #aimBtn { right: 40px; bottom: 304px; width: 62px; height: 62px; font-size: 13px; }
   body.touch #hpBox { bottom: auto; top: 76px; left: 12px; width: 168px; }
   body.touch #bombChip { bottom: auto; top: 184px; left: 12px; }
   body.touch #ammoBox { bottom: 16px; }
@@ -713,6 +725,7 @@
     #bombBtn { width: 54px; height: 54px; font-size: 12px; right: calc(var(--cluster-r) + 10px); bottom: calc(var(--cluster-b) + 106px); }
     #reloadBtn { width: 60px; height: 60px; font-size: 12.5px; right: calc(var(--cluster-r) + 106px); bottom: calc(var(--cluster-b) + 88px); }
     #swapBtn { width: 54px; height: 54px; font-size: 11.5px; left: 36px; bottom: 124px; }
+    #aimBtn { width: 54px; height: 54px; font-size: 11.5px; right: calc(var(--cluster-r) + 10px); bottom: calc(var(--cluster-b) + 168px); }
     body.touch #powerBtn { width: 54px; height: 54px; font-size: 11px; left: 104px; bottom: 124px; }
     body.touch #powerMenu { left: 168px; bottom: 118px; }
     body.touch #workerBtn { width: 54px; height: 54px; font-size: 11px; left: 172px; right: auto; bottom: 124px; }
@@ -909,6 +922,7 @@
     <button class="touch-btn" id="bombBtn">פופקורן</button>
     <button class="touch-btn" id="reloadBtn">טעינה</button>
     <button class="touch-btn" id="swapBtn">החלף נשק</button>
+    <button class="touch-btn" id="aimBtn" style="display:none">🎯 כוונת</button>
   </div>
 
   <div id="dialogueBox" hidden role="dialog" aria-live="polite">
@@ -923,7 +937,7 @@
   <div class="overlay" id="startOverlay">
     <div class="kicker" id="homeKicker">🎬 סרט אימה · גוף ראשון · תלת־ממד</div>
     <h1 id="homeTitle">קובי בקולנוע</h1>
-    <p id="homeDesc">אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס, ובגל 20 🦖 דינוזאור קולנוע ענק שובר כיסאות!</b></p>
+    <p id="homeDesc">אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים, פועלים וכוונות 🎯 לתמיד. יש לך <b>חיים אדומים (<span id="homeMaxHp">100</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס, ובגל 20 🦖 דינוזאור קולנוע ענק שובר כיסאות!</b></p>
     <div class="chip-row">
       <span class="chip" id="homeWeaponChip">🍿 הנשק שלך: <b id="homeWeapon">פופקורן</b></span>
       <span class="chip">🪙 יש לך <b id="homeCoins">150 ₪</b></span>
@@ -960,7 +974,7 @@
     </div>
     <div class="legend" id="legendDesktop">
       <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
-      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>X — 💨 תותח רוח</span><span>Y — 👷 זימון פועל</span><span>רווח — קפיצה</span><span>B — חנות</span><span>U — שידרוגים</span><span>G — גלגל מזל</span>
+      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>X — 💨 תותח רוח</span><span>Y — 👷 זימון פועל</span><span>Z — 🎯 כוונת</span><span>רווח — קפיצה</span><span>B — חנות</span><span>U — שידרוגים</span><span>G — גלגל מזל</span>
     </div>
     <div class="legend" id="legendTouch" hidden>
       <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה / תותח רוח</span><span>👷 פועל — לזמן פועל שמחכה</span><span>לחיצה על המטבעות — גלגל מזל</span>
@@ -1045,6 +1059,7 @@
       <div class="shop-tabs" role="tablist" aria-label="קטגוריות שידרוגים">
         <button class="shop-tab active" id="upTabLife" role="tab" aria-selected="true">❤️ חיים</button>
         <button class="shop-tab" id="upTabWeapons" role="tab" aria-selected="false">🔫 נשקים</button>
+        <button class="shop-tab" id="upTabSights" role="tab" aria-selected="false">🎯 כוונת</button>
         <button class="shop-tab" id="upTabWorkers" role="tab" aria-selected="false">👷 פועלים</button>
       </div>
       <div class="shop-items" id="upgradeItems"></div>
@@ -1135,9 +1150,11 @@
     // fire-rate levels and per-worker health levels, each 0–3.
     var up = (inv.upgrades && typeof inv.upgrades === "object") ? inv.upgrades : {};
     var upWeapons = {};
+    var upSights = {};
     ["popcorn"].concat(WEAPONS).forEach(function (id) {
       var u = (up.weapons && up.weapons[id]) || {};
       upWeapons[id] = { dmg: num(u.dmg, 3), rate: num(u.rate, 3) };
+      upSights[id] = !!(up.sights && up.sights[id] === true); // 🎯 כוונת
     });
     var upWorkers = up.workers || {};
     var board = Array.isArray(s.leaderboard) ? s.leaderboard.filter(function (e) {
@@ -1198,7 +1215,8 @@
         upgrades: {
           life: num(up.life, 3),
           weapons: upWeapons,
-          workers: { weak: num(upWorkers.weak, 3), mahmoud: num(upWorkers.mahmoud, 3), super: num(upWorkers.super, 3) }
+          workers: { weak: num(upWorkers.weak, 3), mahmoud: num(upWorkers.mahmoud, 3), super: num(upWorkers.super, 3) },
+          sights: upSights
         }
       }
     };
@@ -1542,6 +1560,7 @@
   scene.background = new THREE.Color(0x07050a);
   scene.fog = new THREE.FogExp2(0x07050a, 0.011);
   var camera = new THREE.PerspectiveCamera(72, 1, 0.08, 140);
+  var baseFov = 72; // 🎯 the כוונת zooms in from this fov
   camera.rotation.order = "YXZ";
   scene.add(camera);
   // 🌍 Two worlds: "cinema" (קובי בקולנוע) and "space" (קובי בחלל,
@@ -1558,7 +1577,8 @@
     var h = stage.clientHeight || window.innerHeight;
     renderer.setSize(w, h);
     camera.aspect = w / h;
-    camera.fov = camera.aspect < 0.85 ? 86 : camera.aspect < 1.25 ? 78 : camera.aspect > 1.9 ? 64 : 70;
+    baseFov = camera.aspect < 0.85 ? 86 : camera.aspect < 1.25 ? 78 : camera.aspect > 1.9 ? 64 : 70;
+    camera.fov = baseFov;
     camera.updateProjectionMatrix();
     if (typeof GUN_BASE !== "undefined" && GUN_BASE) {
       GUN_BASE.x = camera.aspect < 0.85 ? 0.175 : camera.aspect < 1.25 ? 0.21 : 0.27;
@@ -2831,6 +2851,25 @@
   var muzzle = new THREE.Object3D();
   var muzzleFlash, muzzleLight;
   var weaponGroups = [];
+  var scopeGroups = []; // 🎯 the bought כוונת on top of each weapon
+  // [x, y, z, mount drop, scale] of the scope on each weapon, in the
+  // weapon group's own coordinates (same order as weaponGroups)
+  var SCOPE_POS = [
+    [0, 0.15, -0.04, 0.13, 1],    // popcorn (yes, a scope on the bucket!)
+    [0, 0.115, -0.13, 0.045, 1],  // pistol
+    [0, 0.12, -0.08, 0.045, 1],   // uzi
+    [0, 0.125, -0.3, 0.045, 1],   // shotgun
+    [0, 0.18, -0.06, 0.03, 1],    // minigun (over the carry handle)
+    [0, 0.135, -0.05, 0.06, 1],   // AK-47
+    [0, 0.14, 0.02, 0.055, 1],    // popcorn cannon
+    [0, 0.14, -0.02, 0.06, 1],    // freeze rifle
+    [0, 0.145, 0, 0.06, 1],       // lightning rifle
+    [0, 0.145, 0, 0.06, 1],       // flamethrower
+    [0, 0.185, -0.06, 0.06, 1.3], // RPG (a big scope over its optic)
+    [0, 0.14, 0, 0.06, 1],        // laser rifle
+    [0, 0.15, 0.1, 0.065, 1],     // plasma rifle (behind the chamber)
+    [0, 0.15, 0.1, 0.065, 1]      // sun rifle
+  ];
   var MUZZLE_POS = [
     new THREE.Vector3(0, 0.1, -0.3),     // popcorn bucket
     new THREE.Vector3(0, 0.035, -0.42),  // pistol
@@ -3193,6 +3232,31 @@
     sunGun.position.set(0, 0, 0.1);
     weaponGroups.push(sunGun);
 
+    // 🎯 כוונת: a telescopic scope for every weapon, hidden until it
+    // is bought in שידרוגים (twice the weapon's price) — then it sits
+    // on top of the weapon for good (see refreshScopes).
+    weaponGroups.forEach(function (grp, i) {
+      var p = SCOPE_POS[i];
+      var scope = new THREE.Group();
+      part(scope, new THREE.CylinderGeometry(0.027, 0.027, 0.19, 16), darkMat, 0, 0, 0, Math.PI / 2);       // tube
+      part(scope, new THREE.CylinderGeometry(0.04, 0.031, 0.055, 16), bodyMat, 0, 0, -0.11, Math.PI / 2);    // front bell
+      part(scope, new THREE.CylinderGeometry(0.034, 0.034, 0.008, 16), accent(0x38bdf8), 0, 0, -0.138, Math.PI / 2); // front lens
+      part(scope, new THREE.TorusGeometry(0.04, 0.008, 8, 20), accent(0xef4444), 0, 0, -0.125);               // red ring
+      part(scope, new THREE.CylinderGeometry(0.033, 0.028, 0.045, 16), darkMat, 0, 0, 0.105, Math.PI / 2);   // eyepiece
+      var rearLens = part(scope, new THREE.CylinderGeometry(0.025, 0.025, 0.008, 16),
+        new THREE.MeshStandardMaterial({ color: 0x2a0505, emissive: 0xef4444, emissiveIntensity: 0.55,
+          transparent: true, opacity: 0.32, roughness: 0.2 }), 0, 0, 0.128, Math.PI / 2); // rear lens (see-through)
+      part(scope, new THREE.CylinderGeometry(0.016, 0.016, 0.032, 12), bodyMat, 0, 0.038, -0.01);             // top turret
+      part(scope, new THREE.CylinderGeometry(0.014, 0.014, 0.03, 12), bodyMat, 0.038, 0, -0.01, 0, 0, Math.PI / 2); // side knob
+      part(scope, new THREE.BoxGeometry(0.02, p[3], 0.03), darkMat, 0, -(p[3] / 2 + 0.012), -0.055);          // mount legs
+      part(scope, new THREE.BoxGeometry(0.02, p[3], 0.03), darkMat, 0, -(p[3] / 2 + 0.012), 0.055);
+      part(scope, new THREE.BoxGeometry(0.032, 0.016, 0.17), darkMat, 0, -(p[3] + 0.016), 0);                 // rail
+      scope.position.set(p[0], p[1], p[2]);
+      scope.scale.setScalar(p[4]);
+      scope.visible = false;
+      grp.add(scope);
+      scopeGroups.push(scope);
+    });
     weaponGroups.forEach(function (grp, i) {
       grp.visible = i === 0;
       gun.add(grp);
@@ -3384,7 +3448,7 @@
        paws the floor, roars, then CHARGES straight at you through
        the seats, smashing every chair in its way (see smashSeatsNear
        and the charge logic in updateEnemies) */
-    bossDino: { name: "הבוס — דינוזאור קולנוע", hp: 3000, speed: 1.85, radius: 1.65, height: 4.9, score: 12000, color: 0x4a6b2f, belly: 0xd9c58f, eye: 0xff2a2a, range: 3.4, dmg: 32, scale: 1.55, boss: true, coins: 600, achKey: "boss", headFrac: 0.83 },
+    bossDino: { name: "הבוס — דינוזאור קולנוע", hp: 4500, speed: 1.85, radius: 1.65, height: 4.9, score: 12000, color: 0x4a6b2f, belly: 0xd9c58f, eye: 0xff2a2a, range: 3.4, dmg: 32, scale: 1.55, boss: true, coins: 600, achKey: "boss", headFrac: 0.83 },
     /* 🚀 קובי בחלל monsters — the magma monster is exactly as strong as
        the red brute in the cinema: same health (320), same damage (24),
        same speed. Only the look is different. */
@@ -3396,16 +3460,15 @@
        flies over your head, explodes there and leaves radioactive
        acid only where it burst (see updateBubble) */
     bubble:   { name: "מפלצת בועה",   hp: 110,  speed: 3.2,  radius: 0.95, height: 2.0,  score: 350,  color: 0x14161c, belly: 0x22d3ee, eye: 0x38bdf8, range: 1.6,  dmg: 18, scale: 1, coins: 25, achKey: "monster", headFrac: 0.55 },
-    /* 🚀 the space bosses: astronaut 5 · moon worm 10 · galaxy titan 15
-       · magma dragon 20 (then the cycle repeats, stronger) */
+    /* 🚀 the space bosses: astronaut 5 · moon worm 10 · space gorilla
+       15 · magma dragon 20 (then the cycle repeats, stronger) */
     bossAstro:  { name: "הבוס — אסטרונאוט ענק", hp: 1100, speed: 1.25, radius: 1.05, height: 3.45, score: 5000, color: 0xe8ecf2, belly: 0xb9c1cc, eye: 0xf43f5e, range: 9.5, dmg: 22, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
     bossWorm:   { name: "הבוס — תולעת ירח ענקית", hp: 1600, speed: 1.35, radius: 1.25, height: 3.8, score: 6000, color: 0x9aa3ad, belly: 0xa3e635, eye: 0xf43f5e, range: 2.9, dmg: 30, scale: 1, boss: true, coins: 300, achKey: "boss", headFrac: 0.82 },
-    bossTitan:  { name: "הבוס — טיטן גלקסיה", hp: 2200, speed: 1.0, radius: 1.7, height: 5.3, score: 8000, color: 0x2e1065, belly: 0xec4899, eye: 0xf472b6, range: 10.5, dmg: 34, scale: 1, boss: true, ranged: true, coins: 300, achKey: "boss" },
     /* 🦍 גורילת חלל — a giant black & purple galaxy gorilla in the
-       ship at wave 15, right after the galaxy titan (Boaz helps you
-       against both): it beats its chest, then charges on its
+       ship at wave 15, right after you meet Boaz (he helps you
+       against it): it beats its chest, then charges on its
        knuckles straight at you (see the charge logic in updateEnemies) */
-    bossGorilla: { name: "הבוס — גורילת חלל ענקית", hp: 1900, speed: 1.55, radius: 1.8, height: 5.2, score: 10000, color: 0x17111f, belly: 0x7e22ce, eye: 0xe879f9, range: 3.6, dmg: 34, scale: 1, boss: true, coins: 500, achKey: "boss", headFrac: 0.8 },
+    bossGorilla: { name: "הבוס — גורילת חלל ענקית", hp: 3000, speed: 1.55, radius: 1.8, height: 5.2, score: 10000, color: 0x17111f, belly: 0x7e22ce, eye: 0xe879f9, range: 3.6, dmg: 34, scale: 1, boss: true, coins: 500, achKey: "boss", headFrac: 0.8 },
     bossDragon: { name: "הבוס — דרקון מגמה ענק", hp: 7500, speed: 1.35, radius: 2.55, height: 6.8, score: 10000, color: 0x33150e, belly: 0xff6a00, eye: 0xffc400, range: 5.0, dmg: 65, scale: 1.55, boss: true, coins: 300, achKey: "boss", headFrac: 0.86, magmaTrail: true },
     /* 🐉 בועז, הבוס בגל 25: he helped you from wave 15 and was an
        alien all along — he turns into the SAME dragon as the wave-20
@@ -3416,14 +3479,14 @@
     bossBoaz:   { name: "הבוס האחרון — בועז דרקון הפלזמה", hp: 9000, speed: 1.45, radius: 2.55, height: 6.8, score: 20000, color: 0x170a26, belly: 0xa855f7, eye: 0xe879f9, range: 5.0, dmg: 50, scale: 1.55, boss: true, coins: 1000, achKey: "boss", headFrac: 0.86 }
   };
   function isBossType(t) { return !!(ENEMY_TYPES[t] && ENEMY_TYPES[t].boss); }
-  var SPACE_BOSS_CYCLE = ["bossAstro", "bossWorm", "bossTitan", "bossDragon"];
+  var SPACE_BOSS_CYCLE = ["bossAstro", "bossWorm", "bossGorilla", "bossDragon"];
   function spaceBossForWave(n) {
     return SPACE_BOSS_CYCLE[(Math.floor(n / 5) - 1) % SPACE_BOSS_CYCLE.length];
   }
   var SPACE_BOSS_BANNER = {
     bossAstro: "👑 בוס בגל 5 — אסטרונאוט ענק זורק אבני ירח! 🧑‍🚀",
     bossWorm: "👑 בוס בגל 10 — תולעת ירח ענקית! 🪱",
-    bossTitan: "👑 בוס בגל 15 — טיטן גלקסיה זורק כדורי פלזמה חזקים! 🌌",
+    bossGorilla: "👑 בוס בגל 15 — גורילת חלל ענקית סגולה־שחורה! 🦍",
     bossDragon: "👑 בוס בגל 20 — דרקון מגמה ענק! 🐉🌋"
   };
 
@@ -3435,11 +3498,11 @@
        🦂 עקרב גלקסיה — a purple scorpion crawling on six legs
        🕷️ עכביש גלקסיה — a galaxy spider with stars on its back
      Bosses: 🧑‍🚀 astronaut (wave 5, throws moon rocks), 🪱 moon worm
-     (10), 🌌 galaxy titan (15, throws strong plasma balls), 🐉 magma
+     (10), 🦍 space gorilla (15, charges at you), 🐉 magma
      dragon (20). Every builder returns the same parts shape as
      buildEnemyMesh, plus parts.animate(e, dt, moving, lungeAmt). */
   var SPACE_TYPES = { magma: 1, scorpion: 1, gspider: 1, bubble: 1,
-    bossAstro: 1, bossWorm: 1, bossTitan: 1, bossDragon: 1, bossBoaz: 1 };
+    bossAstro: 1, bossWorm: 1, bossDragon: 1, bossBoaz: 1 };
   function buildSpaceEnemyMesh(type) {
     var def = ENEMY_TYPES[type];
     var grp = new THREE.Group(); // origin at the floor
@@ -3985,105 +4048,6 @@
         head.rotation.y = Math.sin(e.t * 1.5) * 0.2;
         maw.scale.setScalar(1 + lungeAmt * 0.35 + Math.sin(time * 4 + e.t * 3) * 0.05);
         throat.material.emissiveIntensity = 2 + Math.sin(time * 6 + e.t * 4) * 0.8;
-      };
-    } else if (type === "bossTitan") {
-      /* 🌌 wave-15 boss: a galaxy titan hurling strong plasma balls */
-      var titanMat = std(0x2e1065, 0.65, 0.15);
-      var titanDark = std(0x1c0a3d, 0.75);
-      var titanTrim = glow(0xa855f7, 2.1);
-      hullMat = titanMat;
-      bodyBaseY = 0;
-      function makeTitanLeg(side) {
-        var hip = new THREE.Group();
-        hip.position.set(side * 0.52, 2.15, 0);
-        part(hip, new THREE.CylinderGeometry(0.4, 0.32, 1.15, 14), titanMat, 0, -0.55, 0).castShadow = true;
-        part(hip, new THREE.CylinderGeometry(0.3, 0.26, 1.05, 14), titanDark, 0, -1.55, 0.03);
-        part(hip, new THREE.TorusGeometry(0.33, 0.06, 8, 18), titanTrim, 0, -1.1, 0, Math.PI / 2);
-        var foot = part(hip, new THREE.BoxGeometry(0.58, 0.3, 0.95), titanDark, 0, -2.12, 0.18);
-        foot.castShadow = true;
-        body.add(hip);
-        return hip;
-      }
-      legL = makeTitanLeg(-1); legR = makeTitanLeg(1);
-      var torsoT = part(body, new THREE.SphereGeometry(1.05, 24, 18), titanMat, 0, 3.15, 0);
-      torsoT.scale.set(1.08, 1.15, 0.85); torsoT.castShadow = true;
-      // galaxy core burning in its chest
-      var coreT = part(body, new THREE.SphereGeometry(0.42, 18, 14), glow(0xec4899, 3), 0, 3.3, 0.72);
-      coreT.scale.set(1, 1.2, 0.55);
-      var ringT = part(body, new THREE.TorusGeometry(0.58, 0.07, 10, 30), titanTrim, 0, 3.3, 0.78, 0.5, 0.3);
-      for (var st3 = 0; st3 < 30; st3++) {
-        var a3 = Math.random() * Math.PI * 2, e3 = rand(-0.5, 1.2);
-        part(body, new THREE.SphereGeometry(0.04, 7, 6),
-          glow(st3 % 4 === 0 ? 0xfde68a : 0xe0e7ff, 2.4),
-          Math.cos(a3) * Math.cos(e3) * 1.1, 3.15 + Math.sin(e3) * 1.15, Math.sin(a3) * Math.cos(e3) * 0.88);
-      }
-      part(body, new THREE.TorusGeometry(0.95, 0.13, 10, 26), titanDark, 0, 2.25, 0, Math.PI / 2);
-      function makeTitanArm(side) {
-        var shoulder = new THREE.Group();
-        shoulder.position.set(side * 1.22, 3.95, 0);
-        var pad = part(shoulder, new THREE.SphereGeometry(0.52, 16, 12), titanDark, side * 0.12, 0.12, 0);
-        pad.scale.set(1, 0.82, 1); pad.castShadow = true;
-        part(shoulder, new THREE.ConeGeometry(0.13, 0.62, 8), titanTrim, side * 0.34, 0.62, 0, 0, 0, side * -0.4);
-        part(shoulder, new THREE.CylinderGeometry(0.34, 0.27, 1.05, 14), titanMat, side * 0.24, -0.68, 0, 0, 0, side * 0.14).castShadow = true;
-        part(shoulder, new THREE.CylinderGeometry(0.26, 0.23, 0.95, 14), titanDark, side * 0.38, -1.62, 0.05, 0.1, 0, side * 0.1);
-        part(shoulder, new THREE.SphereGeometry(0.34, 14, 12), titanMat, side * 0.44, -2.2, 0.12);
-        for (var fg2 = -1; fg2 <= 1; fg2++) {
-          part(shoulder, new THREE.ConeGeometry(0.06, 0.4, 7), titanTrim,
-            side * 0.44 + fg2 * 0.17, -2.52, 0.2, Math.PI * 0.85, 0, fg2 * 0.3);
-        }
-        // a plasma ball crackling in the hand, ready to throw
-        var orb = part(shoulder, new THREE.SphereGeometry(0.3, 16, 12), glow(0xec4899, 3),
-          side * 0.44, -2.45, 0.35);
-        var orbGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: softSprite(), color: 0xec4899, transparent: true, opacity: 0.85,
-          blending: THREE.AdditiveBlending, depthWrite: false }));
-        orbGlow.scale.set(1.5, 1.5, 1);
-        orb.add(orbGlow);
-        body.add(shoulder);
-        return { g: shoulder, orb: orb };
-      }
-      var armLo = makeTitanArm(-1), armRo = makeTitanArm(1);
-      armL = armLo.g; armR = armRo.g;
-      head.position.set(0, 4.65, 0.05);
-      body.add(head);
-      var skullT = part(head, new THREE.SphereGeometry(0.55, 22, 18), titanMat, 0, 0.1, 0);
-      skullT.scale.set(0.94, 1.05, 0.98); skullT.castShadow = true;
-      part(head, new THREE.BoxGeometry(0.82, 0.16, 0.26), titanDark, 0, 0.42, 0.38, 0.25);
-      [-0.24, 0, 0.24].forEach(function (ex, ei) {
-        var eye = part(head, new THREE.SphereGeometry(ei === 1 ? 0.13 : 0.105, 12, 10), eyeMat,
-          ex, ei === 1 ? 0.52 : 0.26, ei === 1 ? 0.46 : 0.48);
-        eye.scale.set(1, 1.3, 0.6);
-      });
-      var mouthT = part(head, new THREE.SphereGeometry(0.26, 16, 12), glow(0xa855f7, 2.2), 0, -0.18, 0.44);
-      mouthT.scale.set(1.3, 0.55, 0.55);
-      for (var tw2 = 0; tw2 < 7; tw2++) {
-        var tx4 = -0.24 + tw2 * 0.08;
-        var len2 = (tw2 === 0 || tw2 === 6) ? 0.26 : 0.15;
-        part(head, new THREE.ConeGeometry(0.035, len2, 7), boneMat, tx4, -0.16 - len2 / 2, 0.56, Math.PI);
-      }
-      // crown of galaxy horns
-      for (var hi2 = 0; hi2 < 5; hi2++) {
-        var hx2 = (hi2 - 2) * 0.26;
-        part(head, new THREE.ConeGeometry(0.1, 0.72 - Math.abs(hi2 - 2) * 0.12, 8), titanTrim,
-          hx2, 0.78, -0.06, -0.25, 0, hx2 * -0.9);
-      }
-      animate = function (e, dt, moving, lungeAmt) {
-        var swing = Math.sin(e.walkPhase);
-        legL.rotation.x = -swing * (moving ? 0.5 : 0.04);
-        legR.rotation.x = swing * (moving ? 0.5 : 0.04);
-        armL.rotation.x = swing * (moving ? 0.42 : 0.1) - 0.3;
-        armR.rotation.x = -swing * (moving ? 0.42 : 0.1) - 0.3 - lungeAmt * 2.1;
-        armL.rotation.z = 0.2; armR.rotation.z = -0.2 - lungeAmt * 0.25;
-        body.position.y = Math.abs(Math.sin(e.walkPhase)) * (moving ? 0.08 : 0.03);
-        body.rotation.x = 0.06 + lungeAmt * 0.2;
-        body.rotation.z = swing * 0.035;
-        head.rotation.y = Math.sin(e.t * 1.3) * 0.15;
-        ringT.rotation.z += dt * 1.8;
-        coreT.material.emissiveIntensity = 2.9 + Math.sin(time * 5 + e.t * 3) * 0.8;
-        armRo.orb.visible = e.fireTimer > 0.3;
-        armLo.orb.visible = true;
-        armRo.orb.scale.setScalar(1 + Math.sin(time * 9 + e.t * 5) * 0.16);
-        armLo.orb.scale.setScalar(1 + Math.cos(time * 8 + e.t * 5) * 0.16);
       };
     } else if (type === "bossDragon" || type === "bossBoaz") {
       /* 🐉 wave-20 boss: a towering magma dragon standing on two legs,
@@ -4635,7 +4599,7 @@
       hullMat: skinMat, animate: animate, bodyBaseY: 0 };
   }
 
-  /* 🦍 גורילת חלל (space wave 15, after the galaxy titan): a giant
+  /* 🦍 גורילת חלל (space wave 15, after you meet Boaz): a giant
      black gorilla with a purple galaxy chest — glowing purple core,
      stars across its silverback, energy cracks down its huge arms,
      magenta eyes and fangs. It knuckle-walks, beats its chest
@@ -5364,10 +5328,16 @@
     // few seconds it darts up, left or right (see bossFlyDart), and it
     // never comes down to the floor.
     var flyingBoss = type === "boss" && wave >= 10;
-    // 🌊 From wave 16 the regular monsters are also EASIER: much less
-    // health, weaker hits and slower walking (bosses and waves 1–15
-    // are unchanged; the menu attract monsters keep their normal def)
-    var easier = wave >= 16 && !def.boss && !atPos;
+    // 🌊 Easier regular monsters: from wave 16 in both worlds much
+    // less health, weaker hits and slower walking; in the CINEMA
+    // that easing starts already at wave 9, a bit gentler (×0.8
+    // health and damage, ×0.9 speed). Bosses never change, waves
+    // 1–8 and the ship's waves 9–15 are unchanged, and the menu
+    // attract monsters keep their normal def.
+    var easier16 = wave >= 16 && !def.boss && !atPos;
+    var easier9 = !isSpace() && wave >= 9 && wave < 16 && !def.boss && !atPos;
+    var hpDmgMul = easier16 ? 0.65 : easier9 ? 0.8 : 1;
+    var speedMul = easier16 ? 0.8 : easier9 ? 0.9 : 1;
     // 📈 No new monsters — the same monsters get a little stronger
     // every wave: +1.5% damage per wave for every monster (melee,
     // shots and the bubble blast), boss health +1.5% per wave too.
@@ -5375,8 +5345,8 @@
     // speed +2% per wave, so each wave is a bit harder, not a lot.
     var waveBoost = atPos ? 1 : 1 + (wave - 1) * 0.015;
     var defUsed = Object.assign({}, def, {
-      dmg: def.dmg * waveBoost * (easier ? 0.65 : 1),
-      speed: def.speed * (easier ? 0.8 : 1)
+      dmg: def.dmg * waveBoost * hpDmgMul,
+      speed: def.speed * speedMul
     });
     if (flyingBoss) {
       defUsed.scale = def.scale * 0.85;
@@ -5385,7 +5355,7 @@
     }
     var built = buildEnemyMesh(type);
     built.group.scale.setScalar(defUsed.scale);
-    var hpScale = (1 + (wave - 1) * 0.08) * (easier ? 0.65 : 1); // monster health grows gently
+    var hpScale = (1 + (wave - 1) * 0.08) * hpDmgMul; // monster health grows gently
     var e = {
       type: type, def: defUsed, mesh: built.group, parts: built, isBoss: isBossType(type),
       waveBoost: waveBoost,
@@ -5393,7 +5363,7 @@
       // health, grows a little every wave, and the whole cycle comes
       // back stronger after wave 20
       hp: Math.round(def.hp * (type === "boss" ? 1 + (wave / 5 - 1) * 0.35
-        : type === "bossDino" ? 1 // 🦖 its 3000 health is already wave-20 sized
+        : type === "bossDino" ? 1 // 🦖 its 4500 health is already wave-20 sized
         : def.boss ? (1 + Math.floor(Math.max(0, wave - 1) / 20) * 0.6) * waveBoost : hpScale)),
       t: rand(0, Math.PI * 2),
       walkPhase: rand(0, Math.PI * 2),
@@ -5705,15 +5675,21 @@
                    +2/+3/+3 bullets a second, 3 levels each; the
                    price grows with how strong the weapon is.
        👷 פועלים — every worker type: +25 health a level, 3 levels;
-                   the price grows with the worker's price. */
+                   the price grows with the worker's price.
+       🎯 כוונת  — a telescopic sight for every weapon, twice the
+                   weapon's price; in game you zoom in through it
+                   and the shots fly much straighter. */
   var LIFE_UPGRADE_BONUS = [5, 10, 10];
   var LIFE_UPGRADE_PRICES = [600, 1200, 2400];
   var DMG_UPGRADE_BONUS = [2, 3, 5];
   var RATE_UPGRADE_BONUS = [2, 3, 3];
   function emptyUpgrades() {
-    var weapons = {};
-    WEAPONS.forEach(function (w) { weapons[w.id] = { dmg: 0, rate: 0 }; });
-    return { life: 0, weapons: weapons, workers: { weak: 0, mahmoud: 0, super: 0 } };
+    var weapons = {}, sights = {};
+    WEAPONS.forEach(function (w) {
+      weapons[w.id] = { dmg: 0, rate: 0 };
+      sights[w.id] = false;
+    });
+    return { life: 0, weapons: weapons, workers: { weak: 0, mahmoud: 0, super: 0 }, sights: sights };
   }
   function normalizeUpgrades(u) {
     var out = emptyUpgrades();
@@ -5723,6 +5699,7 @@
     WEAPONS.forEach(function (w) {
       var s = (u.weapons && u.weapons[w.id]) || {};
       out.weapons[w.id] = { dmg: lvl(s.dmg), rate: lvl(s.rate) };
+      out.sights[w.id] = !!(u.sights && u.sights[w.id] === true);
     });
     ["weak", "mahmoud", "super"].forEach(function (id) {
       out.workers[id] = lvl(u.workers && u.workers[id]);
@@ -5730,6 +5707,16 @@
     return out;
   }
   var upgrades = normalizeUpgrades(savedInventory && savedInventory.upgrades);
+  // 🎯 כוונת: is there a sight on this weapon? (bought in שידרוגים,
+  // twice the weapon's price, kept forever — see buySight)
+  function hasSight(idx) {
+    return !!(upgrades.sights && upgrades.sights[WEAPONS[idx].id]);
+  }
+  function refreshScopes() {
+    scopeGroups.forEach(function (grp, i) { grp.visible = hasSight(i); });
+  }
+  var aimOn = false, aimAmt = 0, sightHintShown = false;
+  function aimSpreadMul() { return 1 - 0.8 * aimAmt; } // 🎯 straighter through the sight
   function upgradeBonusTotal(bonuses, level) {
     var sum = 0;
     for (var i = 0; i < level; i++) sum += bonuses[i];
@@ -5756,6 +5743,7 @@
   var maxHp = 100; // ❤️ the red bar (100 + the ❤️ חיים upgrades, up to 125)
   var hp = 100;
   applyUpgrades(); // bought שידרוגים are on from the first moment
+  refreshScopes(); // 🎯 and so are the bought כוונות
   hp = maxHp;
   var shieldBarMax = 50; // 🛡️ מגן — the light-blue bar, absorbs hits first
   var shieldBarHp = 50;
@@ -5768,7 +5756,6 @@
   var ammo = WEAPONS[0].mag, reloading = 0, reloadTotal = 1, fireCooldown = 0, rapidTimer = 0;
   var spawnQueue = 0, spawnTimer = 0, waveState = "spawning", intermission = 0;
   var bubbleQueue = 0; // 🫧 bubble monsters still to come this wave (space, wave 9+)
-  var gorilla15Pending = false; // 🦍 space wave 15: the gorilla comes after the titan
   var time = 0, shake = 0, dmgFlash = 0, healFlash = 0, lastGrowlTime = -9;
   var firing = false;
   var yaw = 0, pitch = -0.02;
@@ -5799,7 +5786,7 @@
     $("weaponName").textContent = (currentWeapon === 0 ? "🍿 "
       : curWeapon().id === "laser" ? "🔆 "
       : curWeapon().id === "plasma" ? "🟣 "
-      : curWeapon().id === "sun" ? "☀️ " : "") + curWeapon().name;
+      : curWeapon().id === "sun" ? "☀️ " : "") + curWeapon().name + (hasSight(currentWeapon) ? " 🎯" : "");
     $("fireBtn").textContent = currentWeapon === 0 ? "זרוק 🍿" : "ירי";
     ammoVal.innerHTML = curWeapon().infinite ? "∞" : ammo + "<small> / ∞</small>";
     reloadHint.textContent = curWeapon().infinite ? "בלי סוף ∞"
@@ -5871,6 +5858,9 @@
       hideHud || (powerTotal <= 0 && activePowers.length === 0) ? "none" : "";
     $("workerBtn").style.display =
       hideHud || (waitingWorkers.length + workers.length) <= 0 ? "none" : "";
+    // 🎯 the aim button only exists while the weapon in hand has a sight
+    $("aimBtn").style.display = hasSight(currentWeapon) ? "" : "none";
+    $("aimBtn").classList.toggle("aiming", aimOn);
     var stats = document.querySelectorAll("#topBar .stat");
     for (var si = 0; si < stats.length; si++) stats[si].style.display = hudDisplay;
     // 🏠 No pause / sound button on the home screen — 🏆 הישגים
@@ -5978,7 +5968,6 @@
   }
   function startWave(n) {
     wave = n;
-    gorilla15Pending = false;
     restoreSeats(); // 🦖 the dinosaur's wrecked chairs are repaired
     if (n > achStats.bestWave) achStats.bestWave = n;
     // 🚀 reaching wave 25 in the cinema opens קובי בחלל forever
@@ -6000,12 +5989,12 @@
       // 👑 BOSS WAVE — first at wave 5, then every 5 waves, stronger each
       // time. The boss comes ALONE: no other monsters in a boss wave.
       // 🚀 In the ship each boss wave has its own boss: astronaut (5),
-      // moon worm (10), galaxy titan (15), magma dragon (20).
+      // moon worm (10), space gorilla (15), magma dragon (20).
       spawnQueue = 0;
       bubbleQueue = 0;
       if (isSpace() && n === 15) {
         // 🧑‍🚀 wave 15: the doors open and Boaz the astronaut comes out.
-        // The titan only arrives after you talk to him (see Boaz below).
+        // The gorilla only arrives after you talk to him (see Boaz below).
         startBoazIntro();
       } else if (isSpace() && n === 25) {
         // 👽 wave 25: Boaz reveals he was an alien all along and becomes
@@ -6038,9 +6027,12 @@
       bubbleQueue = n < 9 ? 0 : n >= 16 ? 1 : 2;
       showBanner(n === 1 ? "המפלצות פורצות לחללית! 🚀" : "גל " + n);
     } else {
-      // 🌊 from wave 16: MANY fewer monsters — wave 16 drops from 29 to 8
-      // and the count grows only slowly after that (boss waves untouched)
+      // 🌊 Easier cinema waves from wave 9: far fewer monsters than
+      // before (wave 9: 13 instead of 19, wave 14: 16 instead of 26),
+      // and from wave 16 MANY fewer still — wave 16 drops to 8 and
+      // the count grows only slowly after that (boss waves untouched)
       spawnQueue = n >= 16 ? 8 + Math.ceil((n - 16) * 0.5)
+        : n >= 9 ? 13 + Math.ceil((n - 9) * 0.5)
         : 5 + Math.ceil(n * 1.5); // fewer monsters per wave
       bubbleQueue = 0;
       showBanner(n === 1 ? "המפלצות באות!" : "גל " + n);
@@ -6050,7 +6042,6 @@
   }
   function clearEntities() {
     removeBoaz();
-    gorilla15Pending = false;
     restoreSeats(); // 🦖 repair the dinosaur's smashed chairs
     clearHealPillars();
     clearMagmaTrail();
@@ -6397,9 +6388,9 @@
      monster it hasn't touched yet, up to 3 more, weaker every jump. */
   function shootLightning(w) {
     camera.getWorldDirection(_rayDir);
-    _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
-    _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
-    _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
+    _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
+    _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
+    _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
     _rayDir.normalize();
     var hits = raycastEnemies(camera.position, _rayDir);
     if (!hits.length) {
@@ -6446,7 +6437,7 @@
     for (var i = 0; i < 9; i++) {
       var dist = rand(0.8, w.range * 0.92);
       var p = _muzzleWorld.clone().addScaledVector(_rayDir, dist);
-      var spreadAmt = dist * 0.16;
+      var spreadAmt = dist * 0.16 * (1 - 0.55 * aimAmt); // 🎯 tighter through the sight
       p.x += rand(-spreadAmt, spreadAmt);
       p.y += rand(-spreadAmt, spreadAmt) * 0.8 + dist * 0.045; // flames rise
       p.z += rand(-spreadAmt, spreadAmt);
@@ -6609,7 +6600,7 @@
     var shotInterval = w.interval * (rapidTimer > 0 ? 0.68 : 1);
     fireCooldown = (fireCooldown < -0.06 ? 0 : fireCooldown) + shotInterval;
     gunKick = Math.min(1.15, gunKick + w.kick);
-    if (!reducedMotion) pitch = clamp(pitch + w.recoil, -1.35, 1.35);
+    if (!reducedMotion) pitch = clamp(pitch + w.recoil * (1 - 0.5 * aimAmt), -1.35, 1.35);
     if (w.id === "popcorn") {
       muzzleFlash.material.opacity = 0;
       muzzleLight.intensity = 0;
@@ -6638,9 +6629,9 @@
     if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" || w.id === "plasma") {
       if (w.id === "popcornCannon" || w.id === "rpg" || w.id === "plasma") {
         camera.getWorldDirection(_rayDir);
-        _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
-        _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
-        _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
+        _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
+        _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
+        _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
         _rayDir.normalize();
         if (w.id === "rpg") launchRocket(_rayDir.clone(), w);
         else if (w.id === "plasma") launchPlasma(_rayDir.clone(), w);
@@ -6656,9 +6647,9 @@
     }
     for (var pellet = 0; pellet < w.pellets; pellet++) {
       camera.getWorldDirection(_rayDir);
-      _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
-      _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
-      _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread;
+      _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
+      _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
+      _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
       _rayDir.normalize();
       // collect every monster this pellet passes through (AK pierces);
       // a pellet through the head sphere is a 🎯 headshot (crit)
@@ -7695,11 +7686,10 @@
     requestLock();
     showWeaponToast("🧑‍🚀 בועז הצטרף אליך! הוא יעזור לך להילחם בחייזרים!", 3200);
     sfx.fanfare();
-    // …and now the wave-15 boss arrives, with Boaz at your side.
-    // 🦍 After the titan, the giant space gorilla comes too (wave 15).
-    gorilla15Pending = true;
-    spawnEnemy("bossTitan");
-    showBanner(SPACE_BOSS_BANNER.bossTitan);
+    // …and now the wave-15 boss arrives, with Boaz at your side:
+    // 🦍 the giant black & purple space gorilla.
+    spawnEnemy("bossGorilla");
+    showBanner(SPACE_BOSS_BANNER.bossGorilla);
     sfx.alarm();
   }
   function boazSaysAlien() {
@@ -8172,6 +8162,8 @@
     workersUnlocked = !!inv.workersUnlocked;
     upgrades = normalizeUpgrades(inv.upgrades);
     applyUpgrades();
+    refreshScopes();
+    aimOn = false;
     if (state === "menu") hp = maxHp;
     setWaitingWorkers(inv.workers || []);
     if (!owned[currentWeapon] || weaponWorld(curWeapon()) !== world) {
@@ -8429,17 +8421,39 @@
       playerPos.z - bobX * sinY
     );
     camera.rotation.set(pitch, yaw, reducedMotion ? 0 : -strafe * 0.012 + Math.sin(bobPhase) * 0.0035 * clamp(hSpeed / 5, 0, 1));
+    // 🎯 כוונת: zooming in through the sight — the camera zooms, the
+    // gun rises so the scope sits in the middle of the screen, and
+    // the bob / sway / recoil all calm down
+    var aimTarget = aimOn && hasSight(currentWeapon) && !boazCutsceneActive() ? 1 : 0;
+    aimAmt = clamp(aimAmt + clamp(aimTarget - aimAmt, -dt * 6.5, dt * 6.5), 0, 1);
+    var aimEase = aimAmt * aimAmt * (3 - 2 * aimAmt);
+    var wantFov = baseFov + (36 - baseFov) * aimEase;
+    if (Math.abs(camera.fov - wantFov) > 0.01) {
+      camera.fov = wantFov;
+      camera.updateProjectionMatrix();
+    }
+    crosshair.classList.toggle("scoped", aimEase > 0.55);
     // gun bob / sway / recoil
     gunKick = Math.max(0, gunKick - dt * 7.5);
     lookSwayX *= Math.pow(0.0001, dt);
     lookSwayY *= Math.pow(0.0001, dt);
     var reloadDip = reloading > 0 ? Math.sin(clamp(1 - reloading / reloadTotal, 0, 1) * Math.PI) : 0;
+    var steady = 1 - aimEase * 0.75;
+    var hipX = GUN_BASE.x + (Math.cos(bobPhase) * 0.012 * clamp(hSpeed / 5, 0, 1) - lookSwayX) * steady;
+    var hipY = GUN_BASE.y + (Math.abs(Math.sin(bobPhase)) * 0.014 * clamp(hSpeed / 5, 0, 1) - lookSwayY) * steady - reloadDip * 0.13;
+    var grpNow = weaponGroups[currentWeapon];
+    var adsX = -(grpNow.position.x + SCOPE_POS[currentWeapon][0] * grpNow.scale.x);
+    var adsY = -(grpNow.position.y + SCOPE_POS[currentWeapon][1] * grpNow.scale.y) - reloadDip * 0.13;
     gun.position.set(
-      GUN_BASE.x + Math.cos(bobPhase) * 0.012 * clamp(hSpeed / 5, 0, 1) - lookSwayX,
-      GUN_BASE.y + Math.abs(Math.sin(bobPhase)) * 0.014 * clamp(hSpeed / 5, 0, 1) - reloadDip * 0.13 - lookSwayY,
-      GUN_BASE.z + gunKick * 0.075
+      hipX + (adsX - hipX) * aimEase,
+      hipY + (adsY - hipY) * aimEase,
+      GUN_BASE.z + gunKick * 0.075 * (1 - aimEase * 0.6) + aimEase * 0.1
     );
-    gun.rotation.set(gunKick * 0.11 - reloadDip * 0.55, 0.035 - lookSwayX * 1.6, reloadDip * 0.24);
+    gun.rotation.set(
+      gunKick * 0.11 * (1 - aimEase * 0.6) - reloadDip * 0.55,
+      (0.035 - lookSwayX * 1.6) * (1 - aimEase),
+      reloadDip * 0.24
+    );
     muzzleFlash.material.opacity = Math.max(0, muzzleFlash.material.opacity - dt * 11);
     muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 320);
   }
@@ -9140,32 +9154,19 @@
 
       /* attacks */
       e.attackTimer -= dt;
-      if (e.type === "bossAstro" || e.type === "bossTitan") {
-        /* 🧑‍🚀 the astronaut throws moon rocks · 🌌 the titan hurls
-           strong plasma balls — both also swat you if you get close */
+      if (e.type === "bossAstro") {
+        /* 🧑‍🚀 the astronaut throws moon rocks — and swats you if
+           you get close */
         e.fireTimer -= dt;
         if (e.fireTimer <= 0 && distXZ < 24 && distXZ > 2.2) {
           e.lunge = 1;
-          if (e.type === "bossAstro") {
-            enemyShoot(e, 0, 0.92, targetWorker,
+          enemyShoot(e, 0, 0.92, targetWorker,
+            { kind: "rock", dmg: 22, gravity: 7.5, fromFrac: 0.82 });
+          if (e.hp < e.maxHp * 0.5) {
+            enemyShoot(e, rand(-0.14, 0.14), 0.88, targetWorker,
               { kind: "rock", dmg: 22, gravity: 7.5, fromFrac: 0.82 });
-            if (e.hp < e.maxHp * 0.5) {
-              enemyShoot(e, rand(-0.14, 0.14), 0.88, targetWorker,
-                { kind: "rock", dmg: 22, gravity: 7.5, fromFrac: 0.82 });
-            }
-            e.fireTimer = e.hp < e.maxHp * 0.5 ? rand(1.7, 2.2) : rand(2.2, 2.9);
-          } else {
-            // strong plasma balls: big, crackling, heavy damage
-            enemyShoot(e, 0, 0.8, targetWorker,
-              { kind: "plasma", dmg: 34, size: 2.6, color: 0xec4899, fromFrac: 0.62 });
-            if (e.hp < e.maxHp * 0.45) {
-              enemyShoot(e, -0.13, 0.78, targetWorker,
-                { kind: "plasma", dmg: 34, size: 2.6, color: 0xa855f7, fromFrac: 0.62 });
-              enemyShoot(e, 0.13, 0.78, targetWorker,
-                { kind: "plasma", dmg: 34, size: 2.6, color: 0xa855f7, fromFrac: 0.62 });
-            }
-            e.fireTimer = e.hp < e.maxHp * 0.45 ? rand(2.0, 2.6) : rand(2.6, 3.3);
           }
+          e.fireTimer = e.hp < e.maxHp * 0.5 ? rand(1.7, 2.2) : rand(2.2, 2.9);
         }
         if (distXZ <= 2.9 && e.attackTimer <= 0 && knockSpeed <= 6) {
           e.attackTimer = 1.15;
@@ -9406,6 +9407,10 @@
         camera.rotation.set(-0.03 + Math.sin(time * 0.13) * 0.035, panYaw, 0);
       }
       gun.visible = false;
+      // 🎯 never stay zoomed in behind the title / game-over screen
+      aimOn = false; aimAmt = 0;
+      if (camera.fov !== baseFov) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
+      crosshair.classList.remove("scoped");
       // idle monsters swaying on the stage behind the title (no attacks)
       enemies.forEach(function (e) {
         e.t += dt;
@@ -9497,9 +9502,11 @@
     // wave flow
     if (waveState === "spawning") {
       // 🌊 wave 16+: at most 3 monsters on screen at once (was 6);
-      // 🚀 in the ship at most 4 at once — easier waves
+      // 🚀 in the ship at most 4 at once; 🎬 in the cinema from
+      // wave 9 at most 4 at once (was 6) — easier waves
       var aliveCap = wave >= 16 ? 3
         : isSpace() ? 4
+        : wave >= 9 ? 4
         : Math.min(6, 3 + Math.ceil(wave * 0.5)); // fewer at once
       if (spawnQueue > 0) {
         spawnTimer -= dt;
@@ -9516,23 +9523,20 @@
             spawnEnemy(pickType());
           }
           spawnQueue -= spawnedNow;
-          if (!isSpace() && wave >= 6 && wave < 16 && spawnQueue > 0 && Math.random() < 0.18 && enemies.length < aliveCap) {
+          // 🌊 cinema wave 9+: monsters arrive one at a time, never
+          // in pairs (the pair chance stays only in waves 6–8)
+          if (!isSpace() && wave >= 6 && wave < 9 && spawnQueue > 0 && Math.random() < 0.18 && enemies.length < aliveCap) {
             spawnEnemy(pickType());
             spawnQueue--;
           }
           // 🌊 wave 16+: new monsters also arrive much more slowly;
-          // 🚀 in the ship they always arrive a little slower
+          // 🚀 in the ship they always arrive a little slower;
+          // 🎬 in the cinema from wave 9 they arrive slower too
           spawnTimer = (wave >= 16 ? 1.7
             : isSpace() ? clamp(2.2 - wave * 0.08, 1.15, 2.2)
+            : wave >= 9 ? 1.5
             : clamp(1.9 - wave * 0.08, 0.85, 1.9)) * rand(0.75, 1.25);
         }
-      } else if (enemies.length === 0 && gorilla15Pending && isSpace() && wave === 15) {
-        // 🦍 the titan is down — but wave 15 is not over: the giant
-        // black & purple space gorilla bursts in, Boaz still with you
-        gorilla15Pending = false;
-        spawnEnemy("bossGorilla");
-        showBanner("🦍 ועכשיו — גורילת חלל ענקית סגולה־שחורה! 🦍");
-        sfx.alarm();
       } else if (enemies.length === 0) {
         waveState = "intermission";
         intermission = 2.4;
@@ -9578,6 +9582,7 @@
   /* ---------------- Controls ---------------- */
   var canvas = renderer.domElement;
   function look(dx, dy, sens) {
+    sens *= 1 - 0.45 * aimAmt; // 🎯 slower and steadier through the sight
     yaw -= dx * sens;
     pitch = clamp(pitch - dy * sens, -1.35, 1.35);
     lookSwayX = clamp(lookSwayX + dx * 0.00016, -0.03, 0.03);
@@ -9713,6 +9718,8 @@
         if (owned[idx]) equipWeapon(idx);
         else { sfx.deny(); showWeaponToast("עוד לא קנית " + WEAPONS[idx].name + " — הוא מחכה בחנות 🛒"); }
       }
+    } else if (ev.code === "KeyZ") {
+      if (state === "playing" && !ev.repeat) { ensureAudio(); toggleAim(); }
     } else if (ev.code === "KeyR") {
       if (state === "playing") startReload();
     } else if (ev.code === "KeyQ" || ev.code === "KeyF") {
@@ -9802,6 +9809,19 @@
   bindHoldButton("workerBtn", function () { pressWorkerButton(); });
   bindHoldButton("reloadBtn", function () { startReload(); });
   bindHoldButton("swapBtn", function () { cycleWeapon(1); });
+  // 🎯 כוונת: tap to zoom in through the sight, tap again to zoom out
+  function toggleAim() {
+    if (state !== "playing" || boazCutsceneActive()) return;
+    if (!hasSight(currentWeapon)) {
+      sfx.deny();
+      showWeaponToast("אין כוונת על " + curWeapon().name + " — קנה כוונת בשידרוגים 🎯");
+      return;
+    }
+    aimOn = !aimOn;
+    sfx.equip();
+    updateHUD();
+  }
+  bindHoldButton("aimBtn", function () { toggleAim(); });
 
   /* ---------------- Weapon switching ---------------- */
   var toastTimer = 0;
@@ -9817,6 +9837,7 @@
     if (weaponWorld(WEAPONS[idx]) !== world) return false; // 🌍 each world, its own weapons
     currentWeapon = idx;
     lastWeaponByWorld[world] = idx;
+    if (!hasSight(idx)) aimOn = false; // 🎯 no sight on this one — zoom out
     ammo = weaponAmmo[idx];
     reloading = 0;
     weaponGroups.forEach(function (grp, i) { grp.visible = i === idx; });
@@ -9825,7 +9846,14 @@
     muzzleLight.position.copy(MUZZLE_POS[idx]);
     if (!silent) {
       sfx.equip();
-      showWeaponToast(WEAPONS[idx].name + " · " + weaponStatsText(WEAPONS[idx]));
+      if (hasSight(idx) && !sightHintShown) {
+        sightHintShown = true;
+        showWeaponToast(isTouch
+          ? "🎯 יש כוונת על " + WEAPONS[idx].name + "! לחץ על כפתור 🎯 כדי לכוון ולזום"
+          : "🎯 יש כוונת על " + WEAPONS[idx].name + "! לחץ Z כדי לכוון ולזום", 2800);
+      } else {
+        showWeaponToast(WEAPONS[idx].name + (hasSight(idx) ? " 🎯" : "") + " · " + weaponStatsText(WEAPONS[idx]));
+      }
     }
     updateHUD();
     return true;
@@ -9954,8 +9982,8 @@
       : "🎬 סרט אימה · גוף ראשון · תלת־ממד";
     $("homeTitle").textContent = space ? "קובי בחלל" : "קובי בקולנוע";
     $("homeDesc").innerHTML = space
-      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — ב<b>חנות</b> מחכים <b>רובה לייזר</b> ב־5000 ₪ שיורה בלי סוף אבל לא חזק, ו<b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · טיטן גלקסיה וגורילת חלל ענקית בגל 15 · דרקון מגמה בגל 20 · בועז דרקון הפלזמה בגל 25!</b>"
-      : "אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים ופועלים לתמיד. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס, ובגל 20 🦖 דינוזאור קולנוע ענק שובר כיסאות!</b> ו<b>🚀 בגל 25 נפתח קובי בחלל!</b>";
+      ? "אתה בתוך <b>חללית אפורה ענקית</b>… ופתאום <b>המפלצות פורצות פנימה</b> ורצות לתקוף אותך: <b>🌋 מפלצת מגמה</b> שהרצפה לידה הופכת למגמה, <b>🦂 עקרב גלקסיה סגול</b> שזוחל על שש רגליים ו<b>🕷️ עכביש גלקסיה</b>! כאן אי אפשר להשתמש בנשקים של הקולנוע — ב<b>חנות</b> מחכים <b>רובה לייזר</b> ב־5000 ₪ שיורה בלי סוף אבל לא חזק, ו<b>רובה פלזמה</b> חזק אבל איטי. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בוסים: אסטרונאוט בגל 5 · תולעת ירח בגל 10 · גורילת חלל ענקית בגל 15 · דרקון מגמה בגל 20 · בועז דרקון הפלזמה בגל 25!</b>"
+      : "אתה יושב בבית הקולנוע וצופה בסרט אימה… ופתאום <b>המפלצות מטפסות החוצה מהמסך</b> ורצות לתקוף אותך! מתחילים עם <b>פופקורן</b> — זורקים אותו על המפלצות, מרוויחים מטבעות וקונים ב<b>חנות</b> נשקים, פצצות, כוחות־על ופועלים. ב<b>שידרוגים</b> משדרגים חיים, נשקים, פועלים וכוונות 🎯 לתמיד. יש לך <b>חיים אדומים (<span id=\"homeMaxHp\">" + maxHp + "</span>)</b> ו<b>מגן תכלת (50)</b> שסופג את המכות ראשון. <b>👑 בגל 5 מחכה הבוס, ובגל 20 🦖 דינוזאור קולנוע ענק שובר כיסאות!</b> ו<b>🚀 בגל 25 נפתח קובי בחלל!</b>";
     $("homeWeaponChip").innerHTML = (space ? "🚀" : "🍿") +
       " הנשק שלך: <b id=\"homeWeapon\"></b>";
     $("homeBossChip").textContent = space
@@ -10523,7 +10551,7 @@
 
   /* ---------------- ⬆️ שידרוגים: permanent upgrades, home screen only ----------------
      A second shop, opened only from the home screen, with three
-     categories: ❤️ חיים, 🔫 נשקים and 👷 פועלים. Everything bought
+     categories: ❤️ חיים, 🔫 נשקים, 🎯 כוונת and 👷 פועלים. Everything bought
      here stays forever (see `upgrades`). Weapon and worker upgrade
      prices grow with how strong / expensive the weapon or worker is. */
   var upgradesCategory = "life";
@@ -10583,7 +10611,7 @@
   function updateUpgradesUI() {
     if ($("upgradesOverlay").hidden) return;
     $("upgradesBalance").textContent = coins + " ₪";
-    var tabs = { life: $("upTabLife"), weapons: $("upTabWeapons"), workers: $("upTabWorkers") };
+    var tabs = { life: $("upTabLife"), weapons: $("upTabWeapons"), sights: $("upTabSights"), workers: $("upTabWorkers") };
     tabs.workers.textContent = workersUnlocked ? "👷 פועלים" : "👷 פועלים ❌";
     tabs.workers.classList.toggle("locked", !workersUnlocked);
     Object.keys(tabs).forEach(function (cat) {
@@ -10607,7 +10635,8 @@
         if (weaponWorld(w) !== world) return; // 🌍 this world's weapons only
         var u = upgrades.weapons[w.id];
         var card = shopItem(weaponIcon(idx), w.name, weaponStatsText(w),
-          owned[idx] ? "✓ יש לך את הנשק הזה" : "🔒 אין לך עדיין — קנה אותו בחנות");
+          owned[idx] ? "✓ יש לך את הנשק הזה" + (hasSight(idx) ? " · 🎯 עם כוונת" : "")
+            : "🔒 אין לך עדיין — קנה אותו בחנות");
         card.appendChild(upgradeRow("💥 נזק", u.dmg,
           u.dmg < 3 ? "+" + DMG_UPGRADE_BONUS[u.dmg] + " נזק" : "",
           u.dmg < 3 ? upgradePrice(weaponBasePrice(idx), u.dmg, DMG_UPGRADE_SHARES) : 0,
@@ -10616,6 +10645,33 @@
           u.rate < 3 ? "+" + RATE_UPGRADE_BONUS[u.rate] + " כדורים בשנייה" : "",
           u.rate < 3 ? upgradePrice(weaponBasePrice(idx), u.rate, RATE_UPGRADE_SHARES) : 0,
           !owned[idx], function () { buyWeaponUpgrade(idx, "rate"); }));
+        wrap.appendChild(card);
+      });
+    } else if (upgradesCategory === "sights") {
+      // 🎯 כוונת: one telescopic sight per weapon, twice the
+      // weapon's own price, on the weapon for good once bought.
+      WEAPONS.forEach(function (w, idx) {
+        if (weaponWorld(w) !== world) return; // 🌍 this world's weapons only
+        var price = weaponBasePrice(idx) * 2;
+        var card = shopItem(weaponIcon(idx), w.name,
+          "כוונת טלסקופית 🎯 — במשחק לוחצים על כפתור הכוונת, רואים מקרוב והירי מדויק הרבה יותר",
+          hasSight(idx) ? "✓ יש כוונת על הנשק הזה 🎯"
+            : owned[idx] ? "עוד אין כוונת על הנשק הזה"
+            : "🔒 אין לך עדיין את הנשק — קנה אותו בחנות");
+        var row = document.createElement("div");
+        row.className = "up-row";
+        var labelEl = document.createElement("span");
+        labelEl.className = "up-label";
+        labelEl.textContent = "🎯 כוונת";
+        var btn = document.createElement("button");
+        btn.className = "shop-buy up-buy" + (hasSight(idx) ? " owned" : "");
+        btn.textContent = hasSight(idx) ? "✓ מותקנת" : "שים כוונת · " + price + " ₪";
+        btn.disabled = hasSight(idx) || !owned[idx] || coins < price;
+        btn.setAttribute("aria-label", "כוונת ל" + w.name + " — " + btn.textContent);
+        btn.addEventListener("click", function () { buySight(idx); });
+        row.appendChild(labelEl);
+        row.appendChild(btn);
+        card.appendChild(row);
         wrap.appendChild(card);
       });
     } else if (upgradesCategory === "workers") {
@@ -10676,6 +10732,24 @@
     upgradeSay(kind === "dmg"
       ? "💥 הנזק של " + w.name + " עלה! " + weaponStatsText(w)
       : "⚡ מהירות הירי של " + w.name + " עלתה! " + weaponStatsText(w));
+    updateHUD();
+  }
+  function buySight(idx) {
+    ensureAudio();
+    var w = WEAPONS[idx];
+    if (!owned[idx] || hasSight(idx)) return;
+    var price = weaponBasePrice(idx) * 2; // 🎯 twice the weapon's price
+    if (coins < price) {
+      sfx.deny();
+      upgradeSay("חסרים לך " + (price - coins) + " ₪ לכוונת של " + w.name + " 😢");
+      return;
+    }
+    coins -= price;
+    upgrades.sights[w.id] = true;
+    refreshScopes(); // the scope appears on the weapon right away
+    sfx.fanfare();
+    coinBurst(false, $("upgradeItems"));
+    upgradeSay("🎯 שמת כוונת על " + w.name + "! במשחק לחץ על כפתור 🎯 כדי לכוון ולזום");
     updateHUD();
   }
   function buyWorkerUpgrade(def) {
@@ -11045,6 +11119,7 @@
   $("upgradesClose").addEventListener("click", closeUpgrades);
   $("upTabLife").addEventListener("click", function () { upgradesCategory = "life"; updateUpgradesUI(); });
   $("upTabWeapons").addEventListener("click", function () { upgradesCategory = "weapons"; updateUpgradesUI(); });
+  $("upTabSights").addEventListener("click", function () { upgradesCategory = "sights"; updateUpgradesUI(); });
   $("upTabWorkers").addEventListener("click", function () { upgradesCategory = "workers"; updateUpgradesUI(); });
   $("soundBtn").addEventListener("click", toggleSound);
   $("homeAchBtn").addEventListener("click", openAchievements);
