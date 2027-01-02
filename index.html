@@ -3234,18 +3234,25 @@
 
     // 🎯 כוונת: a telescopic scope for every weapon, hidden until it
     // is bought in שידרוגים (twice the weapon's price) — then it sits
-    // on top of the weapon for good (see refreshScopes).
+    // on top of the weapon for good (see refreshScopes). The tube,
+    // bell and eyepiece are OPEN-ENDED (no end caps) with double-sided
+    // walls and see-through glass at both ends, so aiming really does
+    // look through the scope — a capped tube just showed a dark disc.
+    var scopeDark = darkMat.clone(); scopeDark.side = THREE.DoubleSide;
+    var scopeBody = bodyMat.clone(); scopeBody.side = THREE.DoubleSide;
+    var frontGlass = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8,
+      emissiveIntensity: 0.35, transparent: true, opacity: 0.16, roughness: 0.15, depthWrite: false });
     weaponGroups.forEach(function (grp, i) {
       var p = SCOPE_POS[i];
       var scope = new THREE.Group();
-      part(scope, new THREE.CylinderGeometry(0.027, 0.027, 0.19, 16), darkMat, 0, 0, 0, Math.PI / 2);       // tube
-      part(scope, new THREE.CylinderGeometry(0.04, 0.031, 0.055, 16), bodyMat, 0, 0, -0.11, Math.PI / 2);    // front bell
-      part(scope, new THREE.CylinderGeometry(0.034, 0.034, 0.008, 16), accent(0x38bdf8), 0, 0, -0.138, Math.PI / 2); // front lens
+      part(scope, new THREE.CylinderGeometry(0.027, 0.027, 0.19, 16, 1, true), scopeDark, 0, 0, 0, Math.PI / 2);       // tube (hollow)
+      part(scope, new THREE.CylinderGeometry(0.04, 0.031, 0.055, 16, 1, true), scopeBody, 0, 0, -0.11, Math.PI / 2);    // front bell (hollow)
+      part(scope, new THREE.CylinderGeometry(0.034, 0.034, 0.008, 16), frontGlass, 0, 0, -0.138, Math.PI / 2); // front lens (see-through)
       part(scope, new THREE.TorusGeometry(0.04, 0.008, 8, 20), accent(0xef4444), 0, 0, -0.125);               // red ring
-      part(scope, new THREE.CylinderGeometry(0.033, 0.028, 0.045, 16), darkMat, 0, 0, 0.105, Math.PI / 2);   // eyepiece
+      part(scope, new THREE.CylinderGeometry(0.033, 0.028, 0.045, 16, 1, true), scopeDark, 0, 0, 0.105, Math.PI / 2);   // eyepiece (hollow)
       var rearLens = part(scope, new THREE.CylinderGeometry(0.025, 0.025, 0.008, 16),
         new THREE.MeshStandardMaterial({ color: 0x2a0505, emissive: 0xef4444, emissiveIntensity: 0.55,
-          transparent: true, opacity: 0.32, roughness: 0.2 }), 0, 0, 0.128, Math.PI / 2); // rear lens (see-through)
+          transparent: true, opacity: 0.14, roughness: 0.2, depthWrite: false }), 0, 0, 0.128, Math.PI / 2); // rear lens (see-through)
       part(scope, new THREE.CylinderGeometry(0.016, 0.016, 0.032, 12), bodyMat, 0, 0.038, -0.01);             // top turret
       part(scope, new THREE.CylinderGeometry(0.014, 0.014, 0.03, 12), bodyMat, 0.038, 0, -0.01, 0, 0, Math.PI / 2); // side knob
       part(scope, new THREE.BoxGeometry(0.02, p[3], 0.03), darkMat, 0, -(p[3] / 2 + 0.012), -0.055);          // mount legs
