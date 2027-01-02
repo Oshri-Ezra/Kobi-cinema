@@ -1496,7 +1496,7 @@
   "use strict";
   var KEY = "kobi-cinema-save-v1";
   var OLD_USERS_KEY = "kobi-cinema-users-v1";
-  var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg","laser","plasma","sun"];
+  var WEAPONS = ["pistol","uzi","shotgun","minigun","ak47","popcornCannon","freeze","lightning","flamethrower","rpg","laser","plasma","sun","missileRifle"];
   function num(v, max) { v = Math.floor(Number(v)); return isFinite(v) ? Math.min(max, Math.max(0, v)) : 0; }
   function clean(s) {
     if (!s || typeof s !== "object") return null;
@@ -1871,6 +1871,13 @@
         tone(1500, 0.24, "sawtooth", 0.05, 420);
         tone(2300, 0.18, "triangle", 0.04, 900, 0.02);
         noiseBurst(0.28, 0.09, 4200);
+      } else if (kind === "missileRifle") {
+        // three little rockets whooshing out one after another
+        for (var mr = 0; mr < 3; mr++) {
+          noiseBurst(0.34, 0.13, 800, mr * 0.07);
+          tone(180 + mr * 60, 0.32, "sawtooth", 0.045, 620, mr * 0.07);
+        }
+        tone(90, 0.3, "sine", 0.13, 42);
       } else if (kind === "rpg") {
         // a whooshing rocket launch
         noiseBurst(0.5, 0.2, 650);
@@ -1980,6 +1987,11 @@
   var spaceUnlocked = false;
   function isSpace() { return world === "space"; }
   function weaponWorld(w) { return w.world || "cinema"; }
+  // 🚀 רובה טילים works in BOTH worlds; every other weapon stays home
+  function weaponInWorld(w) {
+    var ww = weaponWorld(w);
+    return ww === "both" || ww === world;
+  }
 
   function resize() {
     var w = stage.clientWidth || window.innerWidth;
@@ -3283,7 +3295,8 @@
     [0, 0.185, -0.06, 0.06, 1.3], // RPG (a big scope over its optic)
     [0, 0.14, 0, 0.06, 1],        // laser rifle
     [0, 0.15, 0.1, 0.065, 1],     // plasma rifle (behind the chamber)
-    [0, 0.15, 0.1, 0.065, 1]      // sun rifle
+    [0, 0.15, 0.1, 0.065, 1],     // sun rifle
+    [0, 0.215, -0.02, 0.055, 1]   // missile rifle (over the 3 tubes)
   ];
   var MUZZLE_POS = [
     new THREE.Vector3(0, 0.1, -0.3),     // popcorn bucket
@@ -3299,7 +3312,8 @@
     new THREE.Vector3(0, 0.05, -0.88),   // RPG
     new THREE.Vector3(0, 0.045, -0.74),  // laser rifle (קובי בחלל)
     new THREE.Vector3(0, 0.05, -0.78),   // plasma rifle (קובי בחלל)
-    new THREE.Vector3(0, 0.05, -0.8)     // sun rifle (קובי בחלל)
+    new THREE.Vector3(0, 0.05, -0.8),    // sun rifle (קובי בחלל)
+    new THREE.Vector3(0, 0.02, -0.78)    // missile rifle (both worlds)
   ];
   (function buildWeapons() {
     var bodyMat = std(0x23262e, 0.38, 0.8);
@@ -3646,6 +3660,38 @@
     hand(sunGun, 0, -0.06, -0.36);
     sunGun.position.set(0, 0, 0.1);
     weaponGroups.push(sunGun);
+
+    /* 14 — רובה טילים (missile rifle, 7,500 ₪, BOTH worlds): a chunky
+       triple-tube launcher with three little orange rockets peeking
+       out — every shot sends all three chasing the monsters */
+    var missileGun = new THREE.Group();
+    var missileOrange = std(0xea580c, 0.42, 0.45);
+    var missileWhite = std(0xf1f5f9, 0.35, 0.3);
+    part(missileGun, new THREE.BoxGeometry(0.11, 0.17, 0.44), bodyMat, 0, -0.01, 0.04);       // receiver
+    part(missileGun, new THREE.BoxGeometry(0.13, 0.05, 0.3), missileOrange, 0, -0.115, -0.02); // orange belly plate
+    [[0, 0.095], [-0.088, -0.05], [0.088, -0.05]].forEach(function (tube) {
+      part(missileGun, new THREE.CylinderGeometry(0.054, 0.058, 0.54, 16), darkMat,
+        tube[0], tube[1], -0.36, Math.PI / 2);                                                // launch tube
+      part(missileGun, new THREE.TorusGeometry(0.056, 0.015, 8, 20), accent(0xfb923c),
+        tube[0], tube[1], -0.63);                                                             // glowing muzzle ring
+      part(missileGun, new THREE.CylinderGeometry(0.042, 0.042, 0.16, 12), missileWhite,
+        tube[0], tube[1], -0.66, Math.PI / 2);                                                // rocket body peeking out
+      part(missileGun, new THREE.ConeGeometry(0.042, 0.15, 12), missileOrange,
+        tube[0], tube[1], -0.8, -Math.PI / 2);                                                // orange rocket nose
+    });
+    part(missileGun, new THREE.BoxGeometry(0.04, 0.045, 0.24), darkMat, 0, 0.165, 0.02);      // carry handle
+    part(missileGun, new THREE.BoxGeometry(0.012, 0.018, 0.3), accent(0xfb923c), 0.062, 0.0, 0.02);
+    part(missileGun, new THREE.BoxGeometry(0.012, 0.018, 0.3), accent(0xfb923c), -0.062, 0.0, 0.02);
+    part(missileGun, new THREE.CylinderGeometry(0.07, 0.07, 0.1, 16), missileOrange,
+      0, -0.19, -0.08, 0, 0, Math.PI / 2);                                                   // rocket drum underneath
+    part(missileGun, new THREE.TorusGeometry(0.07, 0.012, 8, 20), accent(0xfde047),
+      0.052, -0.19, -0.08, 0, Math.PI / 2);
+    part(missileGun, new THREE.BoxGeometry(0.065, 0.17, 0.085), gripMat, 0, -0.15, 0.17, 0.3); // grip
+    part(missileGun, new THREE.BoxGeometry(0.075, 0.13, 0.24), missileOrange, 0, -0.02, 0.34, 0.08); // stock
+    hand(missileGun, 0, -0.16, 0.18);
+    hand(missileGun, 0, -0.14, -0.3);
+    missileGun.position.set(0, 0, 0.1);
+    weaponGroups.push(missileGun);
 
     // 🎯 כוונת: a telescopic scope for every weapon, hidden until it
     // is bought in שידרוגים (twice the weapon's price) — then it sits
@@ -6198,7 +6244,11 @@
     { id: "plasma",  name: "רובה פלזמה",  dmg: 55, interval: 0.85, mag: 6,   reload: 1.8, pellets: 1, spread: 0.004, kick: 0.8,  recoil: 0.02,   tracer: 0xec4899, knock: 1.6, splash: 2.2, world: "space" },
     // ☀️ רובה שמש: a searing sun beam that sets monsters on fire —
     // they keep burning after the hit (and nearby ones catch fire too)
-    { id: "sun",     name: "רובה שמש",    dmg: 26, interval: 0.42, mag: 8,   reload: 1.9, pellets: 1, spread: 0.002, kick: 0.45, recoil: 0.01,   tracer: 0xf59e0b, world: "space" }
+    { id: "sun",     name: "רובה שמש",    dmg: 26, interval: 0.42, mag: 8,   reload: 1.9, pellets: 1, spread: 0.002, kick: 0.45, recoil: 0.01,   tracer: 0xf59e0b, world: "space" },
+    // 🚀 רובה טילים (7,500 ₪ in the shop): every shot launches 3 small
+    // homing rockets that chase the monsters and explode on them.
+    // It is the one weapon that works in BOTH worlds.
+    { id: "missileRifle", name: "רובה טילים", dmg: 55, interval: 1.35, mag: 4, reload: 2.4, pellets: 1, spread: 0.004, kick: 1.0, recoil: 0.02, tracer: 0xfb923c, knock: 1.8, splash: 2.1, world: "both" }
   ];
   // Base stats, so permanent weapon upgrades (שידרוגים) can be applied
   // on top: damage +2/+3/+5 and fire rate +2/+3/+3 bullets a second,
@@ -6221,6 +6271,7 @@
     else if (w.id === "laser") dmgText = "נזק " + w.dmg + " לכל קרן לייזר · יורה בלי סוף ∞";
     else if (w.id === "plasma") dmgText = "נזק " + w.dmg + " בכדור פלזמה · ירי איטי";
     else if (w.id === "sun") dmgText = "נזק " + w.dmg + " בקרן שמש + שורף את המפלצות";
+    else if (w.id === "missileRifle") dmgText = "3 טילים רודפים · נזק " + w.dmg + " לכל טיל בפיצוץ";
     return dmgText + " · " + rateText + " יריות בשנייה";
   }
 
@@ -6652,7 +6703,7 @@
     }
     var weapons = $("lgWeapons");
     if (weapons)
-      weapons.textContent = isSpace() ? "1–2 — החלפת נשק" : "1–0 — החלפת נשק";
+      weapons.textContent = isSpace() ? "1–4 — החלפת נשק" : "1–0 — החלפת נשק";
     var spans = document.querySelectorAll("[data-lg]");
     for (var i = 0; i < spans.length; i++) {
       var id = spans[i].getAttribute("data-lg");
@@ -6681,7 +6732,8 @@
     $("weaponName").textContent = (currentWeapon === 0 ? "🍿 "
       : curWeapon().id === "laser" ? "🔆 "
       : curWeapon().id === "plasma" ? "🟣 "
-      : curWeapon().id === "sun" ? "☀️ " : "") + curWeapon().name + (hasSight(currentWeapon) ? " 🎯" : "");
+      : curWeapon().id === "sun" ? "☀️ "
+      : curWeapon().id === "missileRifle" ? "🚀 " : "") + curWeapon().name + (hasSight(currentWeapon) ? " 🎯" : "");
     $("fireBtn").textContent = currentWeapon === 0 ? "זרוק 🍿" : "ירי";
     ammoVal.innerHTML = curWeapon().infinite ? "∞" : ammo + "<small> / ∞</small>";
     reloadHint.textContent = curWeapon().infinite ? "בלי סוף ∞"
@@ -7104,13 +7156,14 @@
   var playerProjectiles = [];
   function explodeSplash(pos, w) {
     var rocket = w.id === "rpg";
+    var missile = w.id === "missileRifle"; // 🚀 smaller blast, three at a time
     var plasma = w.id === "plasma";
     sfx.boom(rocket);
     if (plasma) sfx.zap();
-    spawnBurst(pos, plasma ? 0xec4899 : rocket ? 0xfb923c : 0xfde9b8, rocket ? 62 : 46, rocket ? 6.4 : 5.2, 0.95, 6.5, 0.55);
-    spawnBurst(pos, plasma ? 0xa855f7 : rocket ? 0xdc2626 : 0xf6c453, rocket ? 44 : 34, rocket ? 5.2 : 4.2, 0.85, 5.5, 0.45);
-    spawnBurst(pos, plasma ? 0x818cf8 : rocket ? 0x9ca3af : 0xffffff, rocket ? 22 : 14, 3.2, 0.55, 4, 0.4);
-    if (!reducedMotion && !w.worker) shake = Math.max(shake, rocket ? 0.3 : plasma ? 0.14 : 0.16);
+    spawnBurst(pos, plasma ? 0xec4899 : (rocket || missile) ? 0xfb923c : 0xfde9b8, rocket ? 62 : missile ? 34 : 46, rocket ? 6.4 : missile ? 4.6 : 5.2, 0.95, 6.5, 0.55);
+    spawnBurst(pos, plasma ? 0xa855f7 : (rocket || missile) ? 0xdc2626 : 0xf6c453, rocket ? 44 : missile ? 24 : 34, rocket ? 5.2 : missile ? 3.8 : 4.2, 0.85, 5.5, 0.45);
+    spawnBurst(pos, plasma ? 0x818cf8 : (rocket || missile) ? 0x9ca3af : 0xffffff, rocket ? 22 : 14, 3.2, 0.55, 4, 0.4);
+    if (!reducedMotion && !w.worker) shake = Math.max(shake, rocket ? 0.3 : missile ? 0.16 : plasma ? 0.14 : 0.16);
     var snapshot = enemies.slice();
     snapshot.forEach(function (e) {
       if (e.dead || e.emerge < 0.55) return;
@@ -7192,6 +7245,68 @@
     spawnBurst(_muzzleWorld.clone(), 0x9ca3af, 10, 2.6, 0.6, 1.5, 0.4);
     spawnBurst(_muzzleWorld.clone(), 0xfb923c, 6, 3, 0.35, 3, 0.3);
   }
+  /* 🚀 רובה טילים: three small rockets burst out together, fan apart,
+     then each one chases its own monster (or piles onto the same one
+     when there is only one) and explodes on it. */
+  function launchMissiles(dir, w) {
+    // pick targets: monsters in front of you first, nearest first
+    var targets = enemies.filter(function (e) {
+      return !e.dead && e.emerge >= 0.55;
+    }).map(function (e) {
+      var to = enemyCenter(e).sub(camera.position);
+      var dist = to.length();
+      var dot = dist > 0.01 ? to.normalize().dot(dir) : 1;
+      return { e: e, score: dist + (1 - dot) * 12 };
+    }).sort(function (a, b) { return a.score - b.score; })
+      .map(function (t) { return t.e; });
+    var right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
+    if (right.lengthSq() < 0.001) right.set(1, 0, 0);
+    right.normalize();
+    var up = new THREE.Vector3().crossVectors(right, dir).normalize();
+    // [start right, start up, aim right, aim up] for the left/centre/right rocket
+    [[-0.36, 0.08, -0.26, 0.24], [0, 0.24, 0, 0.34], [0.36, 0.08, 0.26, 0.24]]
+      .forEach(function (off, k) {
+        var grp = new THREE.Group();
+        var bodyM = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.34, 12),
+          std(0xf1f5f9, 0.35, 0.3));
+        bodyM.rotation.x = Math.PI / 2;
+        grp.add(bodyM);
+        var nose = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.18, 12),
+          std(0xea580c, 0.42, 0.45));
+        nose.rotation.x = Math.PI / 2; // tip toward +Z (the flight direction)
+        nose.position.z = 0.26;
+        grp.add(nose);
+        for (var fin = 0; fin < 4; fin++) {
+          var finMesh = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.15, 0.13),
+            std(0xdc2626, 0.5, 0.3));
+          var fa = fin * Math.PI / 2 + Math.PI / 4;
+          finMesh.position.set(Math.cos(fa) * 0.07, Math.sin(fa) * 0.07, -0.16);
+          finMesh.rotation.z = fa;
+          grp.add(finMesh);
+        }
+        var flame = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: softSprite(), color: 0xfb923c, transparent: true, opacity: 0.95,
+          blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+        }));
+        flame.scale.set(0.5, 0.5, 1);
+        flame.position.z = -0.26;
+        grp.add(flame);
+        var start = camera.position.clone().addScaledVector(dir, 0.85)
+          .addScaledVector(right, off[0]).addScaledVector(up, off[1] - 0.12);
+        var aim = dir.clone().addScaledVector(right, off[2])
+          .addScaledVector(up, off[3]).normalize();
+        grp.position.copy(start);
+        grp.lookAt(start.clone().add(aim));
+        scene.add(grp);
+        playerProjectiles.push({
+          mesh: grp, vel: aim.multiplyScalar(15), life: 4.2, w: w,
+          kind: "missile", spinX: 0, spinZ: 0, age: 0, speed: 15,
+          target: targets.length ? targets[k % targets.length] : null
+        });
+      });
+    spawnBurst(_muzzleWorld.clone(), 0x9ca3af, 12, 2.6, 0.6, 1.5, 0.4);
+    spawnBurst(_muzzleWorld.clone(), 0xfb923c, 10, 3.2, 0.4, 3, 0.3);
+  }
   /* 🟣 רובה פלזמה: a crackling plasma ball like the photo — pink core,
      purple filaments reaching out — flying straight and strong, but
      the rifle fires it slowly (see WEAPONS). */
@@ -7240,8 +7355,32 @@
       var p = playerProjectiles[i];
       p.life -= dt;
       if (p.kind === "popcorn") p.vel.y -= 5.5 * dt; // popcorn arcs; rocket + plasma fly straight
+      if (p.kind === "missile") {
+        // 🚀 homing: steer toward the target monster, speeding up;
+        // if it died, grab the nearest monster still standing
+        p.age += dt;
+        if ((!p.target || p.target.dead) && p.age > 0.12) {
+          p.target = null;
+          var bestD = 1e9;
+          enemies.forEach(function (e) {
+            if (e.dead || e.emerge < 0.55) return;
+            var d = enemyCenter(e).distanceTo(p.mesh.position);
+            if (d < bestD) { bestD = d; p.target = e; }
+          });
+        }
+        p.speed = Math.min(26, p.speed + 20 * dt);
+        var steer = p.vel.clone().normalize();
+        if (p.target) {
+          var want = enemyCenter(p.target).sub(p.mesh.position);
+          if (want.lengthSq() > 0.001) {
+            want.normalize();
+            steer.addScaledVector(want, dt * 3.4).normalize();
+          }
+        }
+        p.vel.copy(steer.multiplyScalar(p.speed));
+      }
       p.mesh.position.addScaledVector(p.vel, dt);
-      if (p.kind === "rocket") {
+      if (p.kind === "rocket" || p.kind === "missile") {
         p.mesh.lookAt(p.mesh.position.clone().add(p.vel));
       } else {
         p.mesh.rotation.x += p.spinX * dt;
@@ -7266,12 +7405,12 @@
         for (var j = 0; j < enemies.length; j++) {
           var e = enemies[j];
           if (e.dead || e.emerge < 0.55) continue;
-          if (pos.distanceTo(enemyCenter(e)) < e.def.radius + (p.kind === "rocket" ? 0.3 : p.kind === "plasma" ? 0.45 : 0.38)) { hit = true; break; }
+          if (pos.distanceTo(enemyCenter(e)) < e.def.radius + (p.kind === "rocket" ? 0.3 : p.kind === "missile" ? 0.38 : p.kind === "plasma" ? 0.45 : 0.38)) { hit = true; break; }
         }
       }
       // a trail behind it: loose kernels, rocket smoke, or plasma sparks
       if (Math.random() < 0.8) {
-        if (p.kind === "rocket") {
+        if (p.kind === "rocket" || p.kind === "missile") {
           spawnBurst(pos, Math.random() < 0.6 ? 0x9ca3af : 0xfb923c, 2, 0.8, 0.5, 1, 0.3);
         } else if (p.kind === "plasma") {
           spawnBurst(pos, Math.random() < 0.5 ? 0xec4899 : 0xa855f7, 3, 1.1, 0.45, 0.4, 0.2);
@@ -7513,12 +7652,13 @@
       // keep the original warm flash
       var special = w.id === "popcornCannon" || w.id === "freeze" ||
         w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" ||
-        w.id === "laser" || w.id === "plasma" || w.id === "sun";
+        w.id === "laser" || w.id === "plasma" || w.id === "sun" ||
+        w.id === "missileRifle";
       muzzleFlash.material.color.setHex(special ? w.tracer : 0xffd27a);
       var fs = rand(0.34, 0.5) * (w.id === "shotgun" ? 1.5 : w.id === "ak47" ? 1.2
         : w.id === "popcornCannon" ? 1.7 : w.id === "flamethrower" ? 1.35 : w.id === "rpg" ? 1.9
         : w.id === "plasma" ? 1.6 : w.id === "laser" ? 0.8
-        : w.id === "sun" ? 1.4
+        : w.id === "sun" ? 1.4 : w.id === "missileRifle" ? 1.7
         : 1);
       muzzleFlash.scale.set(fs, fs, 1);
       muzzleLight.intensity = w.id === "shotgun" ? 40 : 26;
@@ -7528,14 +7668,15 @@
     muzzle.getWorldPosition(_muzzleWorld);
     var origin = camera.position;
     // the special weapons don't fire pellets like the regular guns
-    if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" || w.id === "plasma") {
-      if (w.id === "popcornCannon" || w.id === "rpg" || w.id === "plasma") {
+    if (w.id === "popcornCannon" || w.id === "lightning" || w.id === "flamethrower" || w.id === "rpg" || w.id === "plasma" || w.id === "missileRifle") {
+      if (w.id === "popcornCannon" || w.id === "rpg" || w.id === "plasma" || w.id === "missileRifle") {
         camera.getWorldDirection(_rayDir);
         _rayDir.x += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
         _rayDir.y += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
         _rayDir.z += (rand(-1, 1) + rand(-1, 1)) * 0.5 * w.spread * aimSpreadMul();
         _rayDir.normalize();
         if (w.id === "rpg") launchRocket(_rayDir.clone(), w);
+        else if (w.id === "missileRifle") launchMissiles(_rayDir.clone(), w);
         else if (w.id === "plasma") launchPlasma(_rayDir.clone(), w);
         else launchPopcorn(_rayDir.clone(), w);
       } else if (w.id === "lightning") {
@@ -9070,11 +9211,11 @@
     aimOn = false;
     if (state === "menu") hp = maxHp;
     setWaitingWorkers(inv.workers || []);
-    if (!owned[currentWeapon] || weaponWorld(curWeapon()) !== world) {
+    if (!owned[currentWeapon] || !weaponInWorld(curWeapon())) {
       var want = worldStarterIdx();
       if (!owned[want]) {
         for (var wi = 0; wi < WEAPONS.length; wi++)
-          if (owned[wi] && weaponWorld(WEAPONS[wi]) === world) { want = wi; break; }
+          if (owned[wi] && weaponInWorld(WEAPONS[wi])) { want = wi; break; }
       }
       if (!equipWeapon(want, true)) {
         currentWeapon = want;
@@ -10841,8 +10982,8 @@
     if (ev.code.indexOf("Digit") === 0) {
       var digit = Number(ev.code.slice(5));
       // cinema: 1–9, then 0 for the tenth weapon;
-      // ship: 1 = laser, 2 = plasma, 3 = sun
-      var idx = isSpace() ? (digit === 1 ? 11 : digit === 2 ? 12 : digit === 3 ? 13 : -1)
+      // ship: 1 = laser, 2 = plasma, 3 = sun, 4 = missile rifle
+      var idx = isSpace() ? (digit === 1 ? 11 : digit === 2 ? 12 : digit === 3 ? 13 : digit === 4 ? 14 : -1)
         : (digit === 0 ? 9 : digit - 1);
       if (idx >= 0 && idx < WEAPONS.length && state === "playing") {
         ensureAudio();
@@ -10961,7 +11102,7 @@
   }
   function equipWeapon(idx, silent) {
     if (!owned[idx]) return false;
-    if (weaponWorld(WEAPONS[idx]) !== world) return false; // 🌍 each world, its own weapons
+    if (!weaponInWorld(WEAPONS[idx])) return false; // 🌍 each world, its own weapons (רובה טילים: both)
     currentWeapon = idx;
     lastWeaponByWorld[world] = idx;
     if (!hasSight(idx)) aimOn = false; // 🎯 no sight on this one — zoom out
@@ -10988,7 +11129,7 @@
   function cycleWeapon(dir) {
     var ownedIdx = [];
     owned.forEach(function (o, i) {
-      if (o && weaponWorld(WEAPONS[i]) === world) ownedIdx.push(i);
+      if (o && weaponInWorld(WEAPONS[i])) ownedIdx.push(i);
     });
     if (ownedIdx.length < 2) {
       if (ownedIdx.length === 1) showWeaponToast(
@@ -11133,11 +11274,11 @@
     }
     // hand back this world's weapon (never the other world's)
     var want = lastWeaponByWorld[world];
-    if (!owned[want] || weaponWorld(WEAPONS[want]) !== world) {
+    if (!owned[want] || !weaponInWorld(WEAPONS[want])) {
       want = worldStarterIdx();
       if (!owned[want]) { // e.g. laser not bought yet — take any owned ship weapon
         for (var wi = 0; wi < WEAPONS.length; wi++)
-          if (owned[wi] && weaponWorld(WEAPONS[wi]) === world) { want = wi; break; }
+          if (owned[wi] && weaponInWorld(WEAPONS[wi])) { want = wi; break; }
       }
     }
     if (!equipWeapon(want, true)) { // no weapon in this world yet
@@ -11461,7 +11602,9 @@
     // 🚀 קובי בחלל weapons (shown only in the ship)
     { idx: 11, icon: "🔆", price: 5000, desc: "קרן לייזר בלי סוף — לא חזקה, אבל אף פעם לא נגמרת ולא צריך לטעון" },
     { idx: 12, icon: "🟣", price: 1200, desc: "כדורי פלזמה ורודים וחזקים שמתפוצצים על המפלצות — אבל מהירות הירי לא גבוהה" },
-    { idx: 13, icon: "☀️", price: 1600, desc: "קרן שמש לוהטת ששורפת את המפלצות — הן ממשיכות לבעור גם אחרי הפגיעה!" }
+    { idx: 13, icon: "☀️", price: 1600, desc: "קרן שמש לוהטת ששורפת את המפלצות — הן ממשיכות לבעור גם אחרי הפגיעה!" },
+    // 🚀 רובה טילים — in the shop in BOTH worlds, works in both
+    { idx: 14, icon: "🚀", price: 7500, desc: "יורה 3 טילים קטנים שרודפים אחרי המפלצות ומתפוצצים עליהן — עובד בקולנוע וגם בחלל!" }
   ];
   var shopCategory = "weapons", shopReturn = null;
   function shopSay(text) {
@@ -11506,7 +11649,7 @@
     wrap.innerHTML = "";
     if (shopCategory === "weapons") {
       SHOP_WEAPONS.filter(function (item) {
-        return weaponWorld(WEAPONS[item.idx]) === world;
+        return weaponInWorld(WEAPONS[item.idx]);
       }).forEach(function (item) {
         var w = WEAPONS[item.idx];
         var card = shopItem(item.icon, w.name,
@@ -11766,7 +11909,7 @@
       wrap.appendChild(card);
     } else if (upgradesCategory === "weapons") {
       WEAPONS.forEach(function (w, idx) {
-        if (weaponWorld(w) !== world) return; // 🌍 this world's weapons only
+        if (!weaponInWorld(w)) return; // 🌍 this world's weapons only (רובה טילים: both)
         var u = upgrades.weapons[w.id];
         var card = shopItem(weaponIcon(idx), w.name, weaponStatsText(w),
           owned[idx] ? "✓ יש לך את הנשק הזה" + (hasSight(idx) ? " · 🎯 עם כוונת" : "")
@@ -11785,7 +11928,7 @@
       // 🎯 כוונת: one telescopic sight per weapon, twice the
       // weapon's own price, on the weapon for good once bought.
       WEAPONS.forEach(function (w, idx) {
-        if (weaponWorld(w) !== world) return; // 🌍 this world's weapons only
+        if (!weaponInWorld(w)) return; // 🌍 this world's weapons only (רובה טילים: both)
         var price = weaponBasePrice(idx) * 2;
         var card = shopItem(weaponIcon(idx), w.name,
           "כוונת טלסקופית 🎯 — במשחק לוחצים על כפתור הכוונת, רואים מקרוב והירי מדויק הרבה יותר",
@@ -12631,6 +12774,7 @@
       : curWeapon().id === "laser" ? "🔆 רובה לייזר — יורה בלי סוף!"
       : curWeapon().id === "plasma" ? "🟣 רובה פלזמה — חזק, אבל יורה לאט!"
       : curWeapon().id === "sun" ? "☀️ רובה שמש — שורף את המפלצות!"
+      : curWeapon().id === "missileRifle" ? "🚀 רובה טילים — 3 טילים רודפים אחרי המפלצות!"
       : "🔫 " + curWeapon().name + " — בהצלחה!");
   }
   function togglePause(fromLockLoss) {
