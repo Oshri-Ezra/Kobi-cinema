@@ -128,12 +128,15 @@
   @keyframes hitmark { 0% { opacity: 1; scale: 1.35; } 100% { opacity: 0; scale: .9; } }
 
   /* ---------- HUD boxes ---------- */
-  /* ❤️ חיים / 🛡️ מגן rectangle: raised to the top row, with the
-     ⏸️ pause button right beside it on its left (the pause button
-     sits at the left end of the top bar; the rectangle starts
-     8px after it). The 🔊 רעש button is not here any more — it
-     lives in the ⚙️ הגדרות panel. */
-  #hpBox { position: absolute; left: 66px; top: 10px; z-index: 6; padding: 8px 14px 10px; width: 218px; pointer-events: none; }
+  /* ❤️ חיים / 🛡️ מגן rectangle and the ⏸️ pause square swapped
+     places: the rectangle now sits in the top-left corner where
+     the pause button was, and the pause button sits right beside
+     it on its right (8px after the rectangle ends). The pause
+     button is positioned against the top bar, whose left edge is
+     the same corner the rectangle starts from. The 🔊 רעש button
+     is not here any more — it lives in the ⚙️ הגדרות panel. */
+  #hpBox { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); top: 10px; z-index: 6; padding: 8px 14px 10px; width: 218px; pointer-events: none; }
+  #pauseBtn { position: absolute; left: 226px; top: 0; }
   #hpBox .row { display: flex; justify-content: space-between; align-items: baseline; }
   #hpBox .label { font-size: 12px; font-weight: 800; color: #e8c37a; letter-spacing: .05em; }
   #hpVal, #shieldVal { font-size: 22px; font-weight: 900; direction: ltr; font-variant-numeric: tabular-nums; color: #fff7e8; }
@@ -174,8 +177,10 @@
   #powerBtn:active, #powerBtn.held { transform: scale(.95); }
   #powerBtn.active-shield { color: #082f3a; background: linear-gradient(180deg, #a5f3fc, #22d3ee); border-color: #a5f3fc; }
   #powerBtn.active-invisible { color: #2e1065; background: linear-gradient(180deg, #ddd6fe, #a78bfa); border-color: #ddd6fe; }
+  /* ⚡ / 👷 / החלף נשק circles sit around the joystick: swap and
+     superpower arc over its top, the worker at its lower right */
   body.touch #powerBtn {
-    left: 108px; bottom: 260px; width: 62px; height: 62px; padding: 2px;
+    left: 107px; bottom: 248px; width: 62px; height: 62px; padding: 2px;
     border-radius: 50%; font-size: 12px;
     background: rgba(12,7,12,.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
@@ -194,7 +199,7 @@
   }
   .power-opt:active { transform: scale(.95); }
   .power-opt:disabled { opacity: .45; cursor: default; }
-  body.touch #powerMenu { left: 72px; bottom: 332px; }
+  body.touch #powerMenu { left: 72px; bottom: 318px; }
   /* 👷 Worker summon button: bought workers wait off-stage and only
      come into the cinema when you press this (a chooser pops up when
      more than one kind is waiting, like the superpower button). */
@@ -210,13 +215,13 @@
     display: none; flex-direction: column; gap: 8px; align-items: flex-start;
   }
   #workerMenu.show { display: flex; }
-  /* 👷 in the white circle: low, right of the joystick */
+  /* 👷 around the joystick, at its lower right */
   body.touch #workerBtn {
-    left: 178px; right: auto; bottom: 28px; width: 62px; height: 62px; padding: 2px;
+    left: 124px; right: auto; bottom: 54px; width: 62px; height: 62px; padding: 2px;
     border-radius: 50%; font-size: 12px;
     background: rgba(12,7,12,.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
-  body.touch #workerMenu { left: 178px; right: auto; bottom: 98px; align-items: flex-start; }
+  body.touch #workerMenu { left: 60px; right: auto; bottom: 124px; align-items: flex-start; }
 
   #waveBanner { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; pointer-events: none; opacity: 0; }
   #waveBanner span {
@@ -326,10 +331,10 @@
   #reloadBtn { right: 150px; bottom: 182px; width: 56px; height: 56px; font-size: 12px; }
   #aimBtn { right: 40px; bottom: 304px; width: 62px; height: 62px; font-size: 13px; }
   /* portrait: the stats fill the top row, so the חיים/מגן
-     rectangle sits raised just under them and the ⏸️ pause
-     button drops down beside it, on its left */
-  body.touch #hpBox { bottom: auto; top: 58px; left: 66px; width: 168px; }
-  body.touch #pauseBtn { position: absolute; left: 0; top: 48px; }
+     rectangle sits raised just under them in the left corner
+     and the ⏸️ pause button drops down beside it, on its right */
+  body.touch #hpBox { bottom: auto; top: 58px; left: max(8px, env(safe-area-inset-left, 0px)); width: 168px; }
+  body.touch #pauseBtn { left: 176px; top: 48px; }
   body.touch #bombChip { bottom: auto; top: 162px; left: 12px; }
   body.touch #ammoBox { bottom: 16px; }
   body.touch #rapidChip { bottom: 226px; right: 118px; }
@@ -456,6 +461,9 @@
   }
   #weaponToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #swapBtn { left: 34px; bottom: 260px; width: 62px; height: 62px; font-size: 13px; }
+  /* on touch the החלף נשק circle arcs over the joystick's top left,
+     with ⚡ כוח־על over its top right and 👷 פועל at its lower right */
+  body.touch #swapBtn { left: 13px; bottom: 248px; }
 
   /* ---------- Coins + lucky wheel ---------- */
   button.stat { font-family: inherit; color: inherit; pointer-events: auto; cursor: pointer; }
@@ -651,8 +659,9 @@
     .stat .label { font-size: 10px; }
     .icon-btn { width: 40px; height: 40px; min-height: 40px; }
     #topBar { right: 8px; left: 8px; gap: 5px; }
-    #hpBox { width: 168px; left: 56px; }
-    body.touch #hpBox { left: 56px; }
+    #hpBox { width: 168px; left: max(8px, env(safe-area-inset-left, 0px)); }
+    body.touch #hpBox { left: max(8px, env(safe-area-inset-left, 0px)); }
+    #pauseBtn { left: 176px; }
     #bossBar { top: 118px; left: 18px; }
     .overlay p { font-size: 15px; }
     .home-panels { gap: 9px; }
@@ -742,11 +751,18 @@
     .panel-note { font-size: 12px; }
     .board-list li { font-size: 12.5px; padding: 2px 9px; }
     .board-list li:nth-child(n+4) { display: none; }
-    /* touch controls hug the corners so thumbs reach them lying down */
+    /* touch controls hug the corners so thumbs reach them lying down.
+       The ⚡ כוח־על / 👷 פועל / החלף נשק circles anchor to the same
+       joystick corner (--joy-l/--joy-b) so they stay around the
+       joystick whatever the notch inset is. */
+    #stage {
+      --joy-l: max(16px, env(safe-area-inset-left, 0px));
+      --joy-b: max(14px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    }
     #joyBase {
       width: 120px; height: 120px;
-      left: max(16px, env(safe-area-inset-left, 0px));
-      bottom: max(14px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      left: var(--joy-l);
+      bottom: var(--joy-b);
     }
     #joyKnob { width: 54px; height: 54px; }
     /* The whole right thumb cluster anchors to the same safe-area corner:
@@ -766,18 +782,19 @@
     #jumpBtn { width: 62px; height: 62px; font-size: 13px; right: calc(var(--cluster-r) + 114px); bottom: calc(var(--cluster-b) + 2px); }
     #bombBtn { width: 54px; height: 54px; font-size: 12px; right: calc(var(--cluster-r) + 10px); bottom: calc(var(--cluster-b) + 106px); }
     #reloadBtn { width: 60px; height: 60px; font-size: 12.5px; right: calc(var(--cluster-r) + 106px); bottom: calc(var(--cluster-b) + 88px); }
-    #swapBtn { width: 54px; height: 54px; font-size: 11.5px; left: 36px; bottom: 124px; }
+    /* ⚡ / 👷 / החלף נשק around the joystick: החלף נשק over its top
+       left, כוח־על over its top right, פועל at its right side */
+    #swapBtn { width: 54px; height: 54px; font-size: 11.5px; left: var(--joy-l); bottom: calc(var(--joy-b) + 122px); }
+    body.touch #swapBtn { left: var(--joy-l); bottom: calc(var(--joy-b) + 122px); }
     #aimBtn { width: 54px; height: 54px; font-size: 11.5px; right: calc(var(--cluster-r) + 10px); bottom: calc(var(--cluster-b) + 168px); }
-    body.touch #powerBtn { width: 54px; height: 54px; font-size: 11px; left: 104px; bottom: 124px; }
-    body.touch #powerMenu { left: 168px; bottom: 118px; }
-    /* 👷 down in the white circle, right of the joystick and
-       below the החלף נשק / כוח־על row */
-    body.touch #workerBtn { width: 54px; height: 54px; font-size: 11px; left: 212px; right: auto; bottom: 62px; }
-    body.touch #workerMenu { left: 212px; right: auto; bottom: 124px; align-items: flex-start; }
-    /* ❤️🛡️ raised to the top row; ⏸️ pause back in the top bar,
-       right beside the rectangle on its left */
-    body.touch #pauseBtn { position: static; }
-    body.touch #hpBox { top: 6px; left: calc(max(12px, env(safe-area-inset-left, 0px)) + 48px); width: 152px; padding: 5px 11px 7px; }
+    body.touch #powerBtn { width: 54px; height: 54px; font-size: 11px; left: calc(var(--joy-l) + 88px); bottom: calc(var(--joy-b) + 111px); }
+    body.touch #powerMenu { left: calc(var(--joy-l) + 152px); bottom: calc(var(--joy-b) + 104px); }
+    body.touch #workerBtn { width: 54px; height: 54px; font-size: 11px; left: calc(var(--joy-l) + 128px); right: auto; bottom: calc(var(--joy-b) + 41px); }
+    body.touch #workerMenu { left: calc(var(--joy-l) + 128px); right: auto; bottom: calc(var(--joy-b) + 103px); align-items: flex-start; }
+    /* ❤️🛡️ in the top-left corner where ⏸️ pause was; the pause
+       square right beside the rectangle, on its right */
+    body.touch #pauseBtn { left: 160px; top: 0; }
+    body.touch #hpBox { top: 6px; left: max(12px, env(safe-area-inset-left, 0px)); width: 152px; padding: 5px 11px 7px; }
     body.touch #hpVal { font-size: 18px; }
     body.touch #bombChip { top: 103px; left: max(12px, env(safe-area-inset-left, 0px)); font-size: 12.5px; padding: 4px 10px; }
     body.touch #ammoBox {
