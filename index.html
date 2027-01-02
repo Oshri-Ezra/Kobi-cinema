@@ -871,6 +871,77 @@
     .world-card .world-name { font-size: 18px; }
   }
 
+  /* ---------- ⚙️ הגדרות: corner button + panel ----------
+     The ⚙️ button lives in the top corner of the screen (the same
+     corner as the sound / pause buttons, which it covers while a
+     menu is open) and hides while actually playing — pause first,
+     then settings, like the shop. The panel holds the camera-speed
+     slider (the normal speed is 50%, from 0% to 100%) and the key
+     editing list (עריכת מקשים). */
+  #settingsBtn {
+    position: absolute; z-index: 11; top: 10px;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    font-size: 24px; line-height: 1;
+  }
+  body.playing #settingsBtn { display: none; }
+  @media (max-width: 560px) {
+    #settingsBtn { left: max(8px, env(safe-area-inset-left, 0px)); }
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    #settingsBtn { top: 6px; }
+  }
+  #settingsOverlay {
+    z-index: 12;
+    background: radial-gradient(ellipse at 50% 40%, rgba(120, 53, 15, .32), rgba(5, 3, 8, .78) 80%);
+  }
+  .settings-panel { width: min(560px, 96vw); text-align: start; }
+  .settings-panel h2 { text-align: center; }
+  .set-section {
+    margin-top: 16px; padding: 14px; border-radius: 14px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.11);
+  }
+  .set-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 19px; font-weight: 900; color: #fff7e8;
+  }
+  .set-head b { color: #fde047; font-size: 24px; direction: ltr; font-variant-numeric: tabular-nums; }
+  .cam-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 8px;
+    font-weight: 900; color: #c9b18a; font-size: 14px;
+  }
+  #camSpeedRange { flex: 1; min-width: 0; height: 36px; accent-color: #f59e0b; cursor: pointer; }
+  .set-note { font-size: 13.5px; font-weight: 700; color: #c9b18a; line-height: 1.5; margin-top: 6px; }
+  .key-group { margin-top: 14px; }
+  .key-group-title { font-size: 15px; font-weight: 900; color: #e8c37a; margin-bottom: 7px; }
+  .key-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 7px 10px; border-radius: 11px; margin-bottom: 6px;
+    background: rgba(12,7,12,.45); border: 1px solid rgba(255,255,255,.08);
+  }
+  .key-name { font-size: 16px; font-weight: 800; color: #f5ead9; }
+  .key-chip {
+    min-width: 72px; min-height: 42px; padding: 7px 14px; border-radius: 9px; cursor: pointer;
+    font-family: inherit; font-size: 16px; font-weight: 900; color: #fde68a; direction: ltr;
+    background: rgba(12,7,12,.8); border: 1.5px solid rgba(216,164,65,.6);
+  }
+  .key-chip:active { transform: scale(.95); }
+  .key-chip.listening {
+    color: #2a0a0a; direction: rtl; border-color: #fde68a;
+    background: linear-gradient(180deg, #fde68a, #f59e0b);
+    animation: keyPulse .8s ease infinite alternate;
+  }
+  @keyframes keyPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  #settingsMsg { min-height: 26px; margin-top: 12px; text-align: center; font-size: 16px; font-weight: 900; color: #fff7e8; }
+  #settingsResetBtn { width: 100%; margin-top: 4px; }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .set-section { margin-top: 10px; padding: 10px 12px; }
+    .key-row { padding: 5px 10px; }
+    .key-chip { min-height: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .key-chip.listening { animation: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #waveBanner.show { animation-duration: .01s; }
     #comboStat.hot { animation: none; }
@@ -909,6 +980,7 @@
       <svg viewBox="0 0 24 24" id="pauseIcon"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
     </button>
   </header>
+  <button class="icon-btn" id="settingsBtn" aria-label="הגדרות" title="הגדרות">⚙️</button>
 
   <div id="bossBar"><div class="name" id="bossName">👑 הבוס — מפלצת־הענק יצאה מהמסך 👑</div><div class="track"><div id="bossFill"></div></div></div>
   <div id="waveBanner"><span id="waveBannerText">גל 1</span></div>
@@ -1004,8 +1076,8 @@
       <button class="big-btn ghost" id="homeAchBtn">🏆 הישגים</button>
     </div>
     <div class="legend" id="legendDesktop">
-      <span>WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span>R — טעינה</span>
-      <span>1–0 — החלפת נשק</span><span>Q — פצצה</span><span>C — החלפת פצצה</span><span>E — 🛡️ מגן כוח</span><span>V — 👻 בלתי נראה</span><span>H — 💙 +חיים</span><span>T — 🌀 טלפורטציה</span><span>X — 💨 תותח רוח</span><span>Y — 👷 זימון פועל</span><span>Z — 🎯 כוונת</span><span>רווח — קפיצה</span><span>B — חנות</span><span>U — שידרוגים</span><span>G — גלגל מזל</span>
+      <span id="lgMove">WASD — תנועה בין הכיסאות</span><span>עכבר — מבט וזריקה/ירי</span><span data-lg="reload">R — טעינה</span>
+      <span id="lgWeapons">1–0 — החלפת נשק</span><span data-lg="bomb">Q — פצצה</span><span data-lg="cycleBomb">C — החלפת פצצה</span><span data-lg="shield">E — 🛡️ מגן כוח</span><span data-lg="invisible">V — 👻 בלתי נראה</span><span data-lg="plusLife">H — 💙 +חיים</span><span data-lg="teleport">T — 🌀 טלפורטציה</span><span data-lg="wind">X — 💨 תותח רוח</span><span data-lg="worker">Y — 👷 זימון פועל</span><span data-lg="aim">Z — 🎯 כוונת</span><span data-lg="jump">רווח — קפיצה</span><span data-lg="shop">B — חנות</span><span data-lg="upgrades">U — שידרוגים</span><span data-lg="wheel">G — גלגל מזל</span>
     </div>
     <div class="legend" id="legendTouch" hidden>
       <span>ג׳ויסטיק שמאלי — תנועה בין הכיסאות</span><span>גרירה — מבט</span><span>כפתור זרוק/ירי — לתקוף</span><span>החלף נשק — לעבור נשק</span><span>⚡ כוח־על — מגן כוח / בלתי נראה / +חיים / טלפורטציה / תותח רוח</span><span>👷 פועל — לזמן פועל שמחכה</span><span>לחיצה על המטבעות — גלגל מזל</span>
@@ -1135,6 +1207,28 @@
     </div>
   </div>
 
+  <div class="overlay" id="settingsOverlay" hidden>
+    <div class="shop-panel settings-panel" role="dialog" aria-label="הגדרות">
+      <button class="wheel-close" id="settingsClose" aria-label="סגור את ההגדרות">✕</button>
+      <h2>⚙️ הגדרות</h2>
+      <section class="set-section" aria-label="מהירות הזזת המצלמה">
+        <div class="set-head"><span>🎥 מהירות הזזת המצלמה</span><b id="camSpeedVal">50%</b></div>
+        <div class="cam-row" dir="ltr">
+          <span>0%</span>
+          <input type="range" id="camSpeedRange" min="0" max="100" step="1" value="50" aria-label="מהירות הזזת המצלמה באחוזים" />
+          <span>100%</span>
+        </div>
+        <div class="set-note">המהירות הרגילה היא <span dir="ltr">50%</span> — אפשר להוריד עד <span dir="ltr">0%</span> ולהעלות עד <span dir="ltr">100%</span>.</div>
+      </section>
+      <section class="set-section" aria-label="עריכת מקשים">
+        <div class="set-head"><span>⌨️ עריכת מקשים</span></div>
+        <div class="set-note">לחץ על מקש כדי לשנות אותו, ואז לחץ על המקש החדש במקלדת. אם המקש כבר תפוס, שני המקשים יתחלפו. החלפת נשק נשארת <span dir="ltr">1–0</span>, החצים תמיד מזיזים, ו־<span dir="ltr">F</span> תמיד גם פצצה.</div>
+        <div id="keyList"></div>
+      </section>
+      <div id="settingsMsg" aria-live="polite"></div>
+      <button class="big-btn ghost" id="settingsResetBtn">↩️ איפוס הגדרות</button>
+    </div>
+  </div>
 
   <div id="errBox"></div>
 </div>
@@ -1154,7 +1248,8 @@
 /* קובי בקולנוע — static GitHub Pages copy.
    💾 No user accounts: there is ONE progress save on this device
    (coins / best / leaderboard / daily reward / shop inventory /
-   workers / permanent upgrades / achievements / world), kept in
+   workers / permanent upgrades / achievements / world / settings:
+   camera speed + edited keys), kept in
    this browser under a key that never changes — so leaving and
    coming back, and opening a newer version of the game (a new
    ?v= link), always keeps the same progress. The first time this
@@ -1225,6 +1320,24 @@
         brute: tierOf(stTiers && stTiers.brute, kills.brute)
       }
     };
+    // ⚙️ הגדרות: camera speed (the normal speed is 50%, 0–100) and
+    // the edited keys (עריכת מקשים), one keyboard code per action.
+    // The game validates/repairs the key map itself; here we only
+    // keep well-formed codes for known actions.
+    var setIn = (s.settings && typeof s.settings === "object") ? s.settings : {};
+    var setKeysIn = (setIn.keys && typeof setIn.keys === "object") ? setIn.keys : {};
+    var setKeys = {};
+    ["up","down","left","right","sprint","jump","reload","aim","bomb","cycleBomb",
+     "shield","invisible","plusLife","teleport","wind","worker",
+     "shop","upgrades","wheel","pause","sound"].forEach(function (id) {
+      var c = setKeysIn[id];
+      if (typeof c === "string" && /^[A-Za-z][A-Za-z0-9]{0,23}$/.test(c)) setKeys[id] = c;
+    });
+    var settings = {
+      camSpeed: isFinite(Number(setIn.camSpeed))
+        ? Math.min(100, Math.max(0, Math.round(Number(setIn.camSpeed)))) : 50,
+      keys: setKeys
+    };
     var hadWindCannon = Array.isArray(inv.weapons) && inv.weapons.indexOf("windCannon") !== -1;
     // 🚀 קובי בחלל opens forever once wave 25 is reached in the cinema
     // (bestWave remembers it even for saves from before worlds existed).
@@ -1237,6 +1350,7 @@
       dailyClaimedOn: typeof s.dailyClaimedOn === "string" ? s.dailyClaimedOn : null,
       leaderboard: board,
       stats: stats,
+      settings: settings,
       inventory: {
         weapons: Array.isArray(inv.weapons) ? inv.weapons.filter(function (w) { return WEAPONS.indexOf(w) !== -1; }) : [],
         bombs: { small: num(bombs.small, 9999), medium: num(bombs.medium, 9999), big: num(bombs.big, 9999) },
@@ -5804,6 +5918,164 @@
   var keys = {};
   var joyVec = { x: 0, y: 0 };
 
+  /* ⚙️ הגדרות — opened with the ⚙️ button in the corner of the screen:
+       🎥 מהירות הזזת המצלמה — a slider from 0% to 100%; the normal
+          camera speed (what the game always had) is 50%, so 100%
+          turns twice as fast and 0% does not turn at all.
+       ⌨️ עריכת מקשים — every keyboard action can move to another
+          key; binding a key that is already taken swaps the two.
+          Weapon digits 1–0, the arrow keys (always move) and F
+          (always also a bomb) stay fixed.
+     Both are saved with the one progress save on this device. */
+  var KEY_ACTIONS = [
+    { id: "up",        code: "KeyW",      name: "קדימה",          group: "🏃 תנועה",      held: true },
+    { id: "down",      code: "KeyS",      name: "אחורה",          group: "🏃 תנועה",      held: true },
+    { id: "left",      code: "KeyA",      name: "שמאלה",          group: "🏃 תנועה",      held: true },
+    { id: "right",     code: "KeyD",      name: "ימינה",          group: "🏃 תנועה",      held: true },
+    { id: "sprint",    code: "ShiftLeft", name: "ריצה מהירה",     group: "🏃 תנועה",      held: true },
+    { id: "jump",      code: "Space",     name: "קפיצה",          group: "🏃 תנועה" },
+    { id: "reload",    code: "KeyR",      name: "טעינה",          group: "🔫 פעולות" },
+    { id: "aim",       code: "KeyZ",      name: "🎯 כוונת",       group: "🔫 פעולות" },
+    { id: "bomb",      code: "KeyQ",      name: "פצצה",           group: "🔫 פעולות" },
+    { id: "cycleBomb", code: "KeyC",      name: "החלפת פצצה",     group: "🔫 פעולות" },
+    { id: "worker",    code: "KeyY",      name: "👷 זימון פועל",  group: "🔫 פעולות" },
+    { id: "shield",    code: "KeyE",      name: "🛡️ מגן כוח",    group: "⚡ כוחות־על" },
+    { id: "invisible", code: "KeyV",      name: "👻 בלתי נראה",   group: "⚡ כוחות־על" },
+    { id: "plusLife",  code: "KeyH",      name: "💙 +חיים",       group: "⚡ כוחות־על" },
+    { id: "teleport",  code: "KeyT",      name: "🌀 טלפורטציה",   group: "⚡ כוחות־על" },
+    { id: "wind",      code: "KeyX",      name: "💨 תותח רוח",    group: "⚡ כוחות־על" },
+    { id: "shop",      code: "KeyB",      name: "🛒 חנות",        group: "🖥️ מסכים" },
+    { id: "upgrades",  code: "KeyU",      name: "⬆️ שידרוגים",   group: "🖥️ מסכים" },
+    { id: "wheel",     code: "KeyG",      name: "🎡 גלגל מזל",    group: "🖥️ מסכים" },
+    { id: "pause",     code: "KeyP",      name: "השהיה",          group: "🖥️ מסכים" },
+    { id: "sound",     code: "KeyM",      name: "צליל",           group: "🖥️ מסכים" }
+  ];
+  var KEY_HELD = {};
+  KEY_ACTIONS.forEach(function (def) { if (def.held) KEY_HELD[def.id] = true; });
+  // Keys that can never be bound: Esc closes panels, Tab moves focus,
+  // the arrows always move, 1–0 switch weapons, F-keys are the
+  // browser's (F5 reloads the page!) and so is the Meta/Windows key.
+  function isReservedCode(code) {
+    return code === "Escape" || code === "Tab" ||
+      code === "MetaLeft" || code === "MetaRight" ||
+      code === "OSLeft" || code === "OSRight" || code === "ContextMenu" ||
+      code.indexOf("Arrow") === 0 || code.indexOf("Digit") === 0 ||
+      /^F\d+$/.test(code);
+  }
+  function defaultKeyBindings() {
+    var out = {};
+    KEY_ACTIONS.forEach(function (def) { out[def.id] = def.code; });
+    return out;
+  }
+  // Repair a saved key map into a complete one: every action ends up
+  // with its own key, whatever an old or edited save contained.
+  function normalizeSettings(s) {
+    var out = { camSpeed: 50, keys: {} };
+    if (s && isFinite(Number(s.camSpeed)))
+      out.camSpeed = clamp(Math.round(Number(s.camSpeed)), 0, 100);
+    var saved = (s && s.keys && typeof s.keys === "object") ? s.keys : {};
+    var used = {};
+    KEY_ACTIONS.forEach(function (def) {
+      var c = saved[def.id];
+      if (c === "ShiftRight") c = "ShiftLeft"; // both Shifts are one key
+      if (typeof c === "string" && /^[A-Za-z][A-Za-z0-9]{0,23}$/.test(c) &&
+          !isReservedCode(c) && !used[c]) {
+        out.keys[def.id] = c;
+        used[c] = true;
+      }
+    });
+    KEY_ACTIONS.forEach(function (def) {
+      if (!out.keys[def.id] && !used[def.code]) {
+        out.keys[def.id] = def.code;
+        used[def.code] = true;
+      }
+    });
+    var spare = KEY_ACTIONS.map(function (def) { return def.code; })
+      .filter(function (c) { return !used[c]; });
+    KEY_ACTIONS.forEach(function (def) {
+      if (!out.keys[def.id]) out.keys[def.id] = spare.shift();
+    });
+    return out;
+  }
+  var savedSettings = normalizeSettings(savedProfile && savedProfile.settings);
+  var camSpeedPct = savedSettings.camSpeed; // 🎥 50 = the normal speed
+  var keyBindings = savedSettings.keys;     // ⌨️ action id -> keyboard code
+  function settingsSnapshot() {
+    var ks = {};
+    KEY_ACTIONS.forEach(function (def) { ks[def.id] = keyBindings[def.id]; });
+    return { camSpeed: camSpeedPct, keys: ks };
+  }
+  function keyLabel(code) {
+    var special = {
+      Space: "רווח", ShiftLeft: "Shift", ShiftRight: "Shift",
+      ControlLeft: "Ctrl", ControlRight: "Ctrl",
+      AltLeft: "Alt", AltRight: "Alt", Enter: "Enter",
+      Backspace: "Backspace", CapsLock: "Caps", Minus: "-", Equal: "=",
+      BracketLeft: "[", BracketRight: "]", Semicolon: ";", Quote: "'",
+      Comma: ",", Period: ".", Slash: "/", Backslash: "\\", Backquote: "`",
+      ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→",
+      NumpadAdd: "Num +", NumpadSubtract: "Num -",
+      NumpadMultiply: "Num *", NumpadDivide: "Num /",
+      NumpadDecimal: "Num .", NumpadEnter: "Num Enter"
+    };
+    if (special[code]) return special[code];
+    if (code.indexOf("Key") === 0) return code.slice(3);
+    if (code.indexOf("Digit") === 0) return code.slice(5);
+    if (code.indexOf("Numpad") === 0) return "Num " + code.slice(6);
+    return code;
+  }
+  function keyActionName(id) {
+    for (var i = 0; i < KEY_ACTIONS.length; i++)
+      if (KEY_ACTIONS[i].id === id) return KEY_ACTIONS[i].name;
+    return id;
+  }
+  // Which action a pressed key means right now (edited keys included).
+  function actionForCode(code) {
+    if (code === "ArrowLeft") return "left"; // the arrows always move
+    if (code === "ArrowRight") return "right";
+    if (code === "ArrowUp") return "up";
+    if (code === "ArrowDown") return "down";
+    if (code === "ShiftRight") code = "ShiftLeft"; // both Shifts count
+    for (var i = 0; i < KEY_ACTIONS.length; i++) {
+      var id = KEY_ACTIONS[i].id;
+      if (keyBindings[id] === code) return id;
+    }
+    if (code === "KeyF") return "bomb"; // F is always also a bomb
+    return null;
+  }
+  // The home-screen key legend follows the edited keys.
+  var LEGEND_SUFFIX = {
+    reload: "טעינה", bomb: "פצצה", cycleBomb: "החלפת פצצה",
+    shield: "🛡️ מגן כוח", invisible: "👻 בלתי נראה", plusLife: "💙 +חיים",
+    teleport: "🌀 טלפורטציה", wind: "💨 תותח רוח", worker: "👷 זימון פועל",
+    aim: "🎯 כוונת", jump: "קפיצה", shop: "חנות",
+    upgrades: "שידרוגים", wheel: "גלגל מזל"
+  };
+  function updateKeyLegend() {
+    var move = $("lgMove");
+    if (move) {
+      var defaults = defaultKeyBindings();
+      var isDefaultMove = ["up", "left", "down", "right"].every(function (id) {
+        return keyBindings[id] === defaults[id];
+      });
+      var moveKeys = isDefaultMove ? "WASD"
+        : ["up", "left", "down", "right"].map(function (id) {
+            return keyLabel(keyBindings[id]);
+          }).join(" ");
+      move.textContent = moveKeys +
+        (isSpace() ? " — תנועה בחללית" : " — תנועה בין הכיסאות");
+    }
+    var weapons = $("lgWeapons");
+    if (weapons)
+      weapons.textContent = isSpace() ? "1–2 — החלפת נשק" : "1–0 — החלפת נשק";
+    var spans = document.querySelectorAll("[data-lg]");
+    for (var i = 0; i < spans.length; i++) {
+      var id = spans[i].getAttribute("data-lg");
+      if (LEGEND_SUFFIX[id])
+        spans[i].textContent = keyLabel(keyBindings[id]) + " — " + LEGEND_SUFFIX[id];
+    }
+  }
+
   var scoreVal = $("scoreVal"), waveVal = $("waveVal"), comboVal = $("comboVal"), comboStat = $("comboStat");
   var hpBox = $("hpBox"), hpVal = $("hpVal"), hpFill = $("hpFill");
   var shieldVal = $("shieldVal"), shieldFill = $("shieldFill");
@@ -5828,7 +6100,7 @@
     $("fireBtn").textContent = currentWeapon === 0 ? "זרוק 🍿" : "ירי";
     ammoVal.innerHTML = curWeapon().infinite ? "∞" : ammo + "<small> / ∞</small>";
     reloadHint.textContent = curWeapon().infinite ? "בלי סוף ∞"
-      : reloading > 0 ? (currentWeapon === 0 ? "ממלא פופקורן…" : "טוען…") : (ammo === 0 ? (isTouch ? "לחץ טעינה" : "R לטעינה") : (ammo <= Math.max(2, curWeapon().mag * 0.2) ? "מחסנית כמעט ריקה" : ""));
+      : reloading > 0 ? (currentWeapon === 0 ? "ממלא פופקורן…" : "טוען…") : (ammo === 0 ? (isTouch ? "לחץ טעינה" : keyLabel(keyBindings.reload) + " לטעינה") : (ammo <= Math.max(2, curWeapon().mag * 0.2) ? "מחסנית כמעט ריקה" : ""));
     rapidChip.style.display = rapidTimer > 0 && state === "playing" ? "block" : "none";
     if (rapidTimer > 0) rapidChip.textContent = "★ ירי מהיר " + Math.ceil(rapidTimer);
     var bombTotal = bombs.small + bombs.medium + bombs.big;
@@ -9631,11 +9903,14 @@
   /* ---------------- Controls ---------------- */
   var canvas = renderer.domElement;
   function look(dx, dy, sens) {
-    sens *= 1 - 0.45 * aimAmt; // 🎯 slower and steadier through the sight
+    // ⚙️ 🎥 camera speed from the settings: 50% is the normal speed,
+    // 100% turns twice as fast, 0% does not turn at all.
+    var camMul = camSpeedPct / 50;
+    sens *= camMul * (1 - 0.45 * aimAmt); // 🎯 slower and steadier through the sight
     yaw -= dx * sens;
     pitch = clamp(pitch - dy * sens, -1.35, 1.35);
-    lookSwayX = clamp(lookSwayX + dx * 0.00016, -0.03, 0.03);
-    lookSwayY = clamp(lookSwayY + dy * 0.00016, -0.03, 0.03);
+    lookSwayX = clamp(lookSwayX + dx * 0.00016 * camMul, -0.03, 0.03);
+    lookSwayY = clamp(lookSwayY + dy * 0.00016 * camMul, -0.03, 0.03);
   }
 
   var pointerLocked = false;
@@ -9711,52 +9986,84 @@
     cycleWeapon(ev.deltaY > 0 ? 1 : -1);
   }, { passive: false });
 
-  var KEYMAP = {
-    ArrowLeft: "left", KeyA: "left",
-    ArrowRight: "right", KeyD: "right",
-    ArrowUp: "up", KeyW: "up",
-    ArrowDown: "down", KeyS: "down",
-    ShiftLeft: "sprint", ShiftRight: "sprint"
-  };
+  // ⌨️ One action, whatever key it is bound to (עריכת מקשים in the
+  // ⚙️ settings). With the default keys this is exactly the original
+  // WASD / Space / R / Q / E… layout.
+  function runKeyAction(action, ev) {
+    if (KEY_HELD[action]) { keys[action] = true; ev.preventDefault(); return; }
+    if (ev.code === "Space") ev.preventDefault();
+    switch (action) {
+      case "jump":
+        ev.preventDefault();
+        ensureAudio();
+        if (state === "menu" || state === "over") startGame();
+        else if (state === "playing") tryJump();
+        break;
+      case "reload":
+        if (state === "playing") startReload();
+        break;
+      case "aim":
+        if (state === "playing" && !ev.repeat) { ensureAudio(); toggleAim(); }
+        break;
+      case "bomb":
+        ensureAudio();
+        useBomb();
+        break;
+      case "cycleBomb":
+        if (state === "playing") { ensureAudio(); cycleBomb(); }
+        break;
+      case "shield":
+      case "invisible":
+      case "plusLife":
+      case "teleport":
+      case "wind":
+        if (state === "playing") { ensureAudio(); usePower(action); }
+        break;
+      case "worker":
+        if (state === "playing") { ensureAudio(); pressWorkerButton(); }
+        break;
+      case "shop": openShop(); break;
+      case "upgrades": openUpgrades(); break;
+      case "wheel": openWheel(); break;
+      case "pause": togglePause(); break;
+      case "sound": toggleSound(); break;
+    }
+  }
   window.addEventListener("keydown", function (ev) {
+    // ⌨️ עריכת מקשים: while the settings wait for a new key, the
+    // next key pressed becomes that action's key (Esc cancels).
+    if (listeningAction) { captureKeyBinding(ev); return; }
+    if (!$("settingsOverlay").hidden) {
+      if (ev.code === "Escape") closeSettings();
+      return;
+    }
     if (!$("worldsOverlay").hidden) {
       if (ev.code === "Escape") closeWorlds();
       return;
     }
     if (!$("shopOverlay").hidden) {
-      if (ev.code === "Escape" || ev.code === "KeyB") closeShop();
+      if (ev.code === "Escape" || ev.code === keyBindings.shop) closeShop();
       return;
     }
     if (!$("wheelOverlay").hidden) {
-      if (ev.code === "Escape" || ev.code === "KeyG") closeWheel();
+      if (ev.code === "Escape" || ev.code === keyBindings.wheel) closeWheel();
       else if ((ev.code === "Space" || ev.code === "Enter") && !ev.repeat) { ev.preventDefault(); spinWheel(); }
       return;
     }
     if (!$("upgradesOverlay").hidden) {
-      if (ev.code === "Escape" || ev.code === "KeyU") closeUpgrades();
+      if (ev.code === "Escape" || ev.code === keyBindings.upgrades) closeUpgrades();
       return;
     }
     if (!$("achievementsOverlay").hidden) {
       if (ev.code === "Escape") closeAchievements();
       return;
     }
-    if (ev.code === "KeyG") { openWheel(); return; }
-    if (ev.code === "KeyB") { openShop(); return; }
-    if (ev.code === "KeyU") { openUpgrades(); return; }
-    if (ev.code === "KeyC" && state === "playing") { ensureAudio(); cycleBomb(); return; }
-    if (ev.code === "KeyE" && state === "playing") { ensureAudio(); usePower("shield"); return; }
-    if (ev.code === "KeyV" && state === "playing") { ensureAudio(); usePower("invisible"); return; }
-    if (ev.code === "KeyH" && state === "playing") { ensureAudio(); usePower("plusLife"); return; }
-    if (ev.code === "KeyT" && state === "playing") { ensureAudio(); usePower("teleport"); return; }
-    if (ev.code === "KeyX" && state === "playing") { ensureAudio(); usePower("wind"); return; }
-    if (ev.code === "KeyY" && state === "playing") { ensureAudio(); pressWorkerButton(); return; }
-    if (KEYMAP[ev.code]) { keys[KEYMAP[ev.code]] = true; ev.preventDefault(); }
-    else if (ev.code === "Space") {
-      ev.preventDefault();
-      ensureAudio();
-      if (state === "menu" || state === "over") startGame();
-      else if (state === "playing") tryJump();
-    } else if (ev.code.indexOf("Digit") === 0) {
+    // Browser shortcuts (Ctrl+R and friends) stay the browser's.
+    if ((ev.ctrlKey || ev.metaKey) &&
+        ev.code !== "ControlLeft" && ev.code !== "ControlRight") return;
+    var action = actionForCode(ev.code);
+    if (action) { runKeyAction(action, ev); return; }
+    if (ev.code.indexOf("Digit") === 0) {
       var digit = Number(ev.code.slice(5));
       // cinema: 1–9, then 0 for the tenth weapon;
       // ship: 1 = laser, 2 = plasma, 3 = sun
@@ -9767,25 +10074,17 @@
         if (owned[idx]) equipWeapon(idx);
         else { sfx.deny(); showWeaponToast("עוד לא קנית " + WEAPONS[idx].name + " — הוא מחכה בחנות 🛒"); }
       }
-    } else if (ev.code === "KeyZ") {
-      if (state === "playing" && !ev.repeat) { ensureAudio(); toggleAim(); }
-    } else if (ev.code === "KeyR") {
-      if (state === "playing") startReload();
-    } else if (ev.code === "KeyQ" || ev.code === "KeyF") {
-      ensureAudio();
-      useBomb();
-    } else if (ev.code === "KeyP") {
-      togglePause();
     } else if (ev.code === "Escape") {
       if (state === "paused") togglePause();
-    } else if (ev.code === "KeyM") {
-      toggleSound();
-    } else if (ev.code === "Enter" && (state === "menu" || state === "over")) {
-      startGame();
+    } else if (ev.code === "Space" || ev.code === "Enter") {
+      // unbound Space/Enter still starts the game from home / game over
+      if (ev.code === "Space") ev.preventDefault();
+      if (state === "menu" || state === "over") startGame();
     }
   });
   window.addEventListener("keyup", function (ev) {
-    if (KEYMAP[ev.code]) keys[KEYMAP[ev.code]] = false;
+    var action = actionForCode(ev.code);
+    if (action && KEY_HELD[action]) keys[action] = false;
   });
   window.addEventListener("blur", function () {
     keys = {};
@@ -9899,7 +10198,7 @@
         sightHintShown = true;
         showWeaponToast(isTouch
           ? "🎯 יש כוונת על " + WEAPONS[idx].name + "! לחץ על כפתור 🎯 כדי לכוון ולזום"
-          : "🎯 יש כוונת על " + WEAPONS[idx].name + "! לחץ Z כדי לכוון ולזום", 2800);
+          : "🎯 יש כוונת על " + WEAPONS[idx].name + "! לחץ " + keyLabel(keyBindings.aim) + " כדי לכוון ולזום", 2800);
       } else {
         showWeaponToast(WEAPONS[idx].name + (hasSight(idx) ? " 🎯" : "") + " · " + weaponStatsText(WEAPONS[idx]));
       }
@@ -9952,6 +10251,9 @@
     $("upgradesOverlay").hidden = true;
     $("achievementsOverlay").hidden = true;
     $("worldsOverlay").hidden = true;
+    $("settingsOverlay").hidden = true;
+    settingsReturn = null;
+    listeningAction = null;
     cancelResumeCountdown(false);
     $("startOverlay").hidden = false;
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
@@ -9995,7 +10297,7 @@
     if (state !== "menu") return;
     if (!$("worldsOverlay").hidden || !$("shopOverlay").hidden ||
         !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden ||
-        !$("achievementsOverlay").hidden) return;
+        !$("achievementsOverlay").hidden || !$("settingsOverlay").hidden) return;
     ensureAudio();
     updateWorldsUI();
     $("worldsOverlay").hidden = false;
@@ -10037,11 +10339,7 @@
       " הנשק שלך: <b id=\"homeWeapon\"></b>";
     $("homeBossChip").textContent = space
       ? "🚀 אתה בחללית · 👑 בוסים בגלים 5·10·15·20" : "👑 בוס בגל 5 · 🦖 דינוזאור בגל 20";
-    var legendD = document.querySelectorAll("#legendDesktop span");
-    if (legendD.length > 3) {
-      legendD[0].textContent = space ? "WASD — תנועה בחללית" : "WASD — תנועה בין הכיסאות";
-      legendD[3].textContent = space ? "1–2 — החלפת נשק" : "1–0 — החלפת נשק";
-    }
+    updateKeyLegend(); // ⌨️ the legend follows the edited keys + world
     var legendT = document.querySelectorAll("#legendTouch span");
     if (legendT.length) {
       legendT[0].textContent = space ? "ג׳ויסטיק שמאלי — תנועה בחללית" : "ג׳ויסטיק שמאלי — תנועה בין הכיסאות";
@@ -10242,7 +10540,7 @@
   }
   function openWheel() {
     if (countingDown) return;
-    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
+    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden || !$("settingsOverlay").hidden) return;
     ensureAudio();
     if (state === "playing") {
       // freeze the monsters while the wheel is open
@@ -10573,7 +10871,7 @@
   function openShop() {
     // No shop in the middle of a game — only from home, pause or game over.
     if (state === "playing" || countingDown) return;
-    if (!$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
+    if (!$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden || !$("settingsOverlay").hidden) return;
     ensureAudio();
     if (state === "paused") {
       shopReturn = "paused";
@@ -10838,7 +11136,7 @@
   function openUpgrades() {
     // ⬆️ שידרוגים lives on the home screen only — not in pause/game over.
     if (state !== "menu") return;
-    if (!$("upgradesOverlay").hidden || !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
+    if (!$("upgradesOverlay").hidden || !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden || !$("settingsOverlay").hidden) return;
     ensureAudio();
     $("upgradeMsg").textContent = "";
     $("upgradesOverlay").hidden = false;
@@ -10864,7 +11162,8 @@
         world: world, spaceUnlocked: spaceUnlocked,
         coins: coins, best: best, dailyClaimedOn: dailyClaimedOn,
         leaderboard: leaderboard.slice(), inventory: inventorySnapshot(),
-        stats: JSON.parse(JSON.stringify(achStats))
+        stats: JSON.parse(JSON.stringify(achStats)),
+        settings: settingsSnapshot()
       });
     }
   }
@@ -11009,7 +11308,7 @@
     // 🏆 הישגים lives on the home screen, like שידרוגים.
     if (state !== "menu") return;
     if (!$("achievementsOverlay").hidden ||
-        !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden || !$("worldsOverlay").hidden) return;
+        !$("shopOverlay").hidden || !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden || !$("worldsOverlay").hidden || !$("settingsOverlay").hidden) return;
     ensureAudio();
     renderAchievements();
     $("achievementsOverlay").hidden = false;
@@ -11020,7 +11319,161 @@
     updateHUD();
   }
 
-
+  /* ⚙️ הגדרות panel: 🎥 camera speed + ⌨️ עריכת מקשים.
+     Opened with the ⚙️ button in the corner of the screen (home,
+     pause or game over — it hides while playing). Changes apply
+     right away and are saved with the progress save. */
+  var settingsReturn = null;   // where closing the panel goes back to
+  var listeningAction = null;  // action waiting for its new key
+  var settingsResetArmed = false;
+  function settingsSay(text) {
+    $("settingsMsg").textContent = text;
+  }
+  function renderKeyList() {
+    var list = $("keyList");
+    list.innerHTML = "";
+    var groupEl = null, groupName = null;
+    KEY_ACTIONS.forEach(function (def) {
+      if (def.group !== groupName) {
+        groupName = def.group;
+        groupEl = document.createElement("div");
+        groupEl.className = "key-group";
+        var title = document.createElement("div");
+        title.className = "key-group-title";
+        title.textContent = def.group;
+        groupEl.appendChild(title);
+        list.appendChild(groupEl);
+      }
+      var row = document.createElement("div");
+      row.className = "key-row";
+      var name = document.createElement("span");
+      name.className = "key-name";
+      name.textContent = def.name;
+      var chip = document.createElement("button");
+      chip.className = "key-chip" + (listeningAction === def.id ? " listening" : "");
+      chip.textContent = listeningAction === def.id
+        ? "לחץ על מקש…" : keyLabel(keyBindings[def.id]);
+      chip.setAttribute("aria-label",
+        "שנה את המקש של " + def.name + " (עכשיו " + keyLabel(keyBindings[def.id]) + ")");
+      chip.addEventListener("click", function () {
+        ensureAudio();
+        settingsResetArmed = false;
+        $("settingsResetBtn").textContent = "↩️ איפוס הגדרות";
+        listeningAction = listeningAction === def.id ? null : def.id;
+        settingsSay(listeningAction
+          ? "⌨️ לחץ עכשיו על המקש החדש בשביל " + def.name + " (Esc לביטול)"
+          : "");
+        renderKeyList();
+      });
+      row.appendChild(name);
+      row.appendChild(chip);
+      groupEl.appendChild(row);
+    });
+  }
+  function renderSettingsUI() {
+    $("camSpeedRange").value = camSpeedPct;
+    $("camSpeedVal").textContent = camSpeedPct + "%";
+    renderKeyList();
+  }
+  // The next key pressed while עריכת מקשים is listening.
+  function captureKeyBinding(ev) {
+    ev.preventDefault();
+    var code = ev.code;
+    if (code === "Escape") {
+      listeningAction = null;
+      settingsSay("בוטל — המקש לא השתנה");
+      renderKeyList();
+      return;
+    }
+    if (isReservedCode(code)) {
+      sfx.deny();
+      settingsSay("אי אפשר להשתמש במקש הזה — נסה מקש אחר ⌨️");
+      return; // still listening
+    }
+    if (code === "ShiftRight") code = "ShiftLeft"; // both Shifts are one key
+    var action = listeningAction;
+    listeningAction = null;
+    if (keyBindings[action] === code) {
+      settingsSay(keyActionName(action) + " כבר על המקש " + keyLabel(code));
+      renderKeyList();
+      return;
+    }
+    // A taken key swaps: the other action gets this action's old key.
+    var other = null;
+    KEY_ACTIONS.forEach(function (def) {
+      if (def.id !== action && keyBindings[def.id] === code) other = def.id;
+    });
+    if (other) keyBindings[other] = keyBindings[action];
+    keyBindings[action] = code;
+    keys = {}; // nothing stays stuck down after a swap
+    sfx.equip();
+    settingsSay(other
+      ? "🔀 המקשים התחלפו: " + keyActionName(action) + " = " + keyLabel(code) +
+        " · " + keyActionName(other) + " = " + keyLabel(keyBindings[other])
+      : "✓ עכשיו " + keyActionName(action) + " = " + keyLabel(code));
+    renderKeyList();
+    updateKeyLegend();
+    queueSave();
+  }
+  function openSettings() {
+    if (countingDown) return;
+    if (!$("settingsOverlay").hidden || !$("shopOverlay").hidden ||
+        !$("wheelOverlay").hidden || !$("upgradesOverlay").hidden ||
+        !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
+    ensureAudio();
+    if (state === "playing") {
+      // freeze the monsters while the settings are open
+      settingsReturn = "playing";
+      state = "paused";
+      firing = false;
+      lockWanted = false;
+      if (document.pointerLockElement) document.exitPointerLock();
+    } else if (state === "paused") {
+      settingsReturn = "paused";
+      $("pauseOverlay").hidden = true;
+    } else {
+      settingsReturn = state;
+    }
+    listeningAction = null;
+    settingsResetArmed = false;
+    $("settingsResetBtn").textContent = "↩️ איפוס הגדרות";
+    settingsSay("");
+    renderSettingsUI();
+    $("settingsOverlay").hidden = false;
+    updateHUD();
+  }
+  function closeSettings() {
+    listeningAction = null;
+    settingsResetArmed = false;
+    $("settingsOverlay").hidden = true;
+    if (settingsReturn === "playing") {
+      state = "playing";
+      requestLock();
+    } else if (settingsReturn === "paused") {
+      $("pauseOverlay").hidden = false;
+    }
+    settingsReturn = null;
+    updateHUD();
+  }
+  function resetSettings() {
+    if (!settingsResetArmed) {
+      settingsResetArmed = true;
+      $("settingsResetBtn").textContent = "בטוח? לחץ שוב לאיפוס ↩️";
+      settingsSay("זה יחזיר את מהירות המצלמה ל־50% ואת כל המקשים לרגיל");
+      return;
+    }
+    settingsResetArmed = false;
+    $("settingsResetBtn").textContent = "↩️ איפוס הגדרות";
+    listeningAction = null;
+    camSpeedPct = 50;
+    keyBindings = defaultKeyBindings();
+    keys = {};
+    sfx.equip();
+    settingsSay("✓ ההגדרות אופסו — מצלמה 50% ומקשים רגילים");
+    renderSettingsUI();
+    updateKeyLegend();
+    queueSave();
+  }
 
   /* ⏱️ Resume countdown: 3… 2… 1… then the monsters move again.
      The game stays frozen (state "paused") while it counts; pressing
@@ -11077,6 +11530,9 @@
     $("upgradesOverlay").hidden = true;
     $("achievementsOverlay").hidden = true;
     $("worldsOverlay").hidden = true;
+    $("settingsOverlay").hidden = true;
+    settingsReturn = null;
+    listeningAction = null;
     cancelResumeCountdown(false);
     $("pauseIcon").innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
     state = "playing";
@@ -11095,7 +11551,7 @@
   }
   function togglePause(fromLockLoss) {
     if (countingDown) { cancelResumeCountdown(true); updateHUD(); return; }
-    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden) return;
+    if (!$("wheelOverlay").hidden || !$("shopOverlay").hidden || !$("upgradesOverlay").hidden || !$("achievementsOverlay").hidden || !$("worldsOverlay").hidden || !$("settingsOverlay").hidden) return;
     if (state === "playing") {
       state = "paused";
       firing = false;
@@ -11177,6 +11633,14 @@
   $("worldCinemaCard").addEventListener("click", function () { chooseWorld("cinema"); });
   $("worldSpaceCard").addEventListener("click", function () { chooseWorld("space"); });
   $("achClose").addEventListener("click", closeAchievements);
+  $("settingsBtn").addEventListener("click", openSettings);
+  $("settingsClose").addEventListener("click", function () { ensureAudio(); closeSettings(); });
+  $("settingsResetBtn").addEventListener("click", function () { ensureAudio(); resetSettings(); });
+  $("camSpeedRange").addEventListener("input", function (ev) {
+    camSpeedPct = clamp(Math.round(Number(ev.target.value) || 0), 0, 100);
+    $("camSpeedVal").textContent = camSpeedPct + "%";
+    queueSave(); // 🎥 saved with the progress, like everything else
+  });
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && countingDown) cancelResumeCountdown(true);
     else if (document.hidden && state === "playing") togglePause(true);
@@ -11192,6 +11656,13 @@
     if (s.leaderboard) leaderboard = s.leaderboard.slice();
     if (s.inventory) applyInventory(s.inventory);
     if (s.stats) achStats = s.stats;
+    if (s.settings) {
+      var appliedSettings = normalizeSettings(s.settings);
+      camSpeedPct = appliedSettings.camSpeed;
+      keyBindings = appliedSettings.keys;
+      updateKeyLegend();
+      if (!$("settingsOverlay").hidden) renderSettingsUI();
+    }
     // 🌍 the world you left off in: קובי בחלל if you opened it and left off there
     spaceUnlocked = !!s.spaceUnlocked || (achStats && achStats.bestWave >= 25);
     updateBoardUI();
