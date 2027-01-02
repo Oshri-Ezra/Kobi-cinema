@@ -56,7 +56,7 @@
   .icon-btn:active { transform: scale(.93); }
   .icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
 
-  #bossBar { position: absolute; top: 76px; right: 18px; left: 18px; z-index: 6; display: none; pointer-events: none; }
+  #bossBar { position: absolute; top: 76px; right: 18px; left: 296px; z-index: 6; display: none; pointer-events: none; }
   #bossBar .name { text-align: center; font-weight: 900; font-size: 15px; color: #fca5a5; text-shadow: 0 2px 8px #000; margin-bottom: 5px; }
   #bossBar .track { height: 12px; border-radius: 99px; background: rgba(0,0,0,.6); border: 1px solid rgba(248,113,113,.65); overflow: hidden; }
   #bossFill { height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(90deg, #dc2626, #f97316); transition: width .15s linear; }
@@ -127,8 +127,13 @@
   #hitmarker.kill i { background: #f87171; }
   @keyframes hitmark { 0% { opacity: 1; scale: 1.35; } 100% { opacity: 0; scale: .9; } }
 
-  /* ---------- Bottom HUD ---------- */
-  #hpBox { position: absolute; left: 14px; bottom: 16px; z-index: 6; padding: 8px 14px 10px; width: 218px; pointer-events: none; }
+  /* ---------- HUD boxes ---------- */
+  /* ❤️ חיים / 🛡️ מגן rectangle: raised to the top row, with the
+     ⏸️ pause button right beside it on its left (the pause button
+     sits at the left end of the top bar; the rectangle starts
+     8px after it). The 🔊 רעש button is not here any more — it
+     lives in the ⚙️ הגדרות panel. */
+  #hpBox { position: absolute; left: 66px; top: 10px; z-index: 6; padding: 8px 14px 10px; width: 218px; pointer-events: none; }
   #hpBox .row { display: flex; justify-content: space-between; align-items: baseline; }
   #hpBox .label { font-size: 12px; font-weight: 800; color: #e8c37a; letter-spacing: .05em; }
   #hpVal, #shieldVal { font-size: 22px; font-weight: 900; direction: ltr; font-variant-numeric: tabular-nums; color: #fff7e8; }
@@ -194,23 +199,24 @@
      come into the cinema when you press this (a chooser pops up when
      more than one kind is waiting, like the superpower button). */
   #workerBtn {
-    position: absolute; right: 14px; bottom: 160px; z-index: 8; padding: 5px 13px;
+    position: absolute; left: 236px; bottom: 56px; z-index: 8; padding: 5px 13px;
     font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer;
     color: #dcfce7; border-color: rgba(134,239,172,.75); touch-action: none;
     text-align: center; line-height: 1.2;
   }
   #workerBtn:active, #workerBtn.held { transform: scale(.95); }
   #workerMenu {
-    position: absolute; right: 14px; bottom: 204px; z-index: 9;
-    display: none; flex-direction: column; gap: 8px; align-items: flex-end;
+    position: absolute; left: 236px; bottom: 100px; z-index: 9;
+    display: none; flex-direction: column; gap: 8px; align-items: flex-start;
   }
   #workerMenu.show { display: flex; }
+  /* 👷 in the white circle: low, right of the joystick */
   body.touch #workerBtn {
-    right: 40px; bottom: 302px; width: 62px; height: 62px; padding: 2px;
+    left: 178px; right: auto; bottom: 28px; width: 62px; height: 62px; padding: 2px;
     border-radius: 50%; font-size: 12px;
     background: rgba(12,7,12,.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
-  body.touch #workerMenu { right: 40px; bottom: 374px; }
+  body.touch #workerMenu { left: 178px; right: auto; bottom: 98px; align-items: flex-start; }
 
   #waveBanner { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; pointer-events: none; opacity: 0; }
   #waveBanner span {
@@ -319,8 +325,12 @@
   #bombBtn { right: 40px; bottom: 230px; width: 62px; height: 62px; font-size: 13px; }
   #reloadBtn { right: 150px; bottom: 182px; width: 56px; height: 56px; font-size: 12px; }
   #aimBtn { right: 40px; bottom: 304px; width: 62px; height: 62px; font-size: 13px; }
-  body.touch #hpBox { bottom: auto; top: 76px; left: 12px; width: 168px; }
-  body.touch #bombChip { bottom: auto; top: 184px; left: 12px; }
+  /* portrait: the stats fill the top row, so the חיים/מגן
+     rectangle sits raised just under them and the ⏸️ pause
+     button drops down beside it, on its left */
+  body.touch #hpBox { bottom: auto; top: 58px; left: 66px; width: 168px; }
+  body.touch #pauseBtn { position: absolute; left: 0; top: 48px; }
+  body.touch #bombChip { bottom: auto; top: 162px; left: 12px; }
   body.touch #ammoBox { bottom: 16px; }
   body.touch #rapidChip { bottom: 226px; right: 118px; }
   body.touch #bossBar { top: 242px; }
@@ -641,7 +651,9 @@
     .stat .label { font-size: 10px; }
     .icon-btn { width: 40px; height: 40px; min-height: 40px; }
     #topBar { right: 8px; left: 8px; gap: 5px; }
-    #hpBox { width: 168px; }
+    #hpBox { width: 168px; left: 56px; }
+    body.touch #hpBox { left: 56px; }
+    #bossBar { top: 118px; left: 18px; }
     .overlay p { font-size: 15px; }
     .home-panels { gap: 9px; }
     .home-panel { padding: 10px 11px 11px; border-radius: 14px; }
@@ -677,7 +689,7 @@
     .stat .label { font-size: 10px; }
     .stat .value { font-size: 17px; }
     .icon-btn { width: 40px; height: 40px; min-height: 40px; }
-    #bossBar { top: 52px; right: 27%; left: 27%; }
+    #bossBar { top: 52px; right: 27%; left: max(27%, 224px); }
     #bossBar .name { font-size: 13px; margin-bottom: 3px; }
     #bossBar .track { height: 9px; }
     #waveBanner span { font-size: clamp(30px, 9vh, 44px); }
@@ -758,11 +770,16 @@
     #aimBtn { width: 54px; height: 54px; font-size: 11.5px; right: calc(var(--cluster-r) + 10px); bottom: calc(var(--cluster-b) + 168px); }
     body.touch #powerBtn { width: 54px; height: 54px; font-size: 11px; left: 104px; bottom: 124px; }
     body.touch #powerMenu { left: 168px; bottom: 118px; }
-    body.touch #workerBtn { width: 54px; height: 54px; font-size: 11px; left: 172px; right: auto; bottom: 124px; }
-    body.touch #workerMenu { left: 172px; right: auto; bottom: 186px; align-items: flex-start; }
-    body.touch #hpBox { top: 54px; left: max(12px, env(safe-area-inset-left, 0px)); width: 152px; padding: 5px 11px 7px; }
+    /* 👷 down in the white circle, right of the joystick and
+       below the החלף נשק / כוח־על row */
+    body.touch #workerBtn { width: 54px; height: 54px; font-size: 11px; left: 212px; right: auto; bottom: 62px; }
+    body.touch #workerMenu { left: 212px; right: auto; bottom: 124px; align-items: flex-start; }
+    /* ❤️🛡️ raised to the top row; ⏸️ pause back in the top bar,
+       right beside the rectangle on its left */
+    body.touch #pauseBtn { position: static; }
+    body.touch #hpBox { top: 6px; left: calc(max(12px, env(safe-area-inset-left, 0px)) + 48px); width: 152px; padding: 5px 11px 7px; }
     body.touch #hpVal { font-size: 18px; }
-    body.touch #bombChip { top: 152px; left: max(12px, env(safe-area-inset-left, 0px)); font-size: 12.5px; padding: 4px 10px; }
+    body.touch #bombChip { top: 103px; left: max(12px, env(safe-area-inset-left, 0px)); font-size: 12.5px; padding: 4px 10px; }
     body.touch #ammoBox {
       top: 54px; bottom: auto;
       right: max(12px, env(safe-area-inset-right, 0px));
@@ -873,11 +890,11 @@
 
   /* ---------- ⚙️ הגדרות: corner button + panel ----------
      The ⚙️ button lives in the top corner of the screen (the same
-     corner as the sound / pause buttons, which it covers while a
-     menu is open) and hides while actually playing — pause first,
-     then settings, like the shop. The panel holds the camera-speed
-     slider (the normal speed is 50%, from 0% to 100%) and the key
-     editing list (עריכת מקשים). */
+     corner as the pause button, which it covers while a menu is
+     open) and hides while actually playing — pause first, then
+     settings, like the shop. The panel holds the 🔊 רעש on/off
+     button, the camera-speed slider (the normal speed is 50%,
+     from 0% to 100%) and the key editing list (עריכת מקשים). */
   #settingsBtn {
     position: absolute; z-index: 11; top: 10px;
     left: max(12px, env(safe-area-inset-left, 0px));
@@ -931,6 +948,17 @@
     animation: keyPulse .8s ease infinite alternate;
   }
   @keyframes keyPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .sound-toggle-btn {
+    min-width: 150px; min-height: 48px; padding: 8px 20px; border-radius: 99px; cursor: pointer;
+    font-family: inherit; font-size: 18px; font-weight: 900; color: #2a0a0a;
+    background: linear-gradient(180deg, #fde68a, #f59e0b 58%, #d97706);
+    border: 1.5px solid #fde68a; box-shadow: 0 6px 18px rgba(245,158,11,.35);
+  }
+  .sound-toggle-btn:active { transform: scale(.95); }
+  .sound-toggle-btn.off {
+    color: #f5ead9; background: rgba(12,7,12,.8);
+    border-color: rgba(216,164,65,.6); box-shadow: none;
+  }
   #settingsMsg { min-height: 26px; margin-top: 12px; text-align: center; font-size: 16px; font-weight: 900; color: #fff7e8; }
   #settingsResetBtn { width: 100%; margin-top: 4px; }
   .layout-open-btn { width: 100%; margin-top: 10px; min-height: 52px; font-size: 19px; }
@@ -1139,9 +1167,6 @@
     <div class="stat plate" id="comboStat"><div class="label">קומבו</div><div class="value" id="comboVal">×1</div></div>
     <button class="stat plate" id="coinBtn" aria-label="פתח את גלגל המזל"><div class="label">מטבעות 🎡</div><div class="value" id="coinVal">🪙150</div></button>
     <div class="spacer"></div>
-    <button class="icon-btn" id="soundBtn" aria-label="צליל">
-      <svg viewBox="0 0 24 24" id="soundIcon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-    </button>
     <button class="icon-btn" id="pauseBtn" aria-label="השהיה">
       <svg viewBox="0 0 24 24" id="pauseIcon"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
     </button>
@@ -1377,6 +1402,10 @@
     <div class="shop-panel settings-panel" role="dialog" aria-label="הגדרות">
       <button class="wheel-close" id="settingsClose" aria-label="סגור את ההגדרות">✕</button>
       <h2>⚙️ הגדרות</h2>
+      <section class="set-section" aria-label="רעש">
+        <div class="set-head"><span>🔊 רעש</span><button class="sound-toggle-btn" id="soundBtn" aria-label="הדלק או כבה את הרעש" aria-pressed="true">🔊 דלוק</button></div>
+        <div class="set-note">כאן מדליקים ומכבים את הרעש של המשחק.</div>
+      </section>
       <section class="set-section" aria-label="מהירות הזזת המצלמה">
         <div class="set-head"><span>🎥 מהירות הזזת המצלמה</span><b id="camSpeedVal">50%</b></div>
         <div class="cam-row" dir="ltr">
@@ -6516,9 +6545,8 @@
     $("aimBtn").classList.toggle("aiming", aimOn);
     var stats = document.querySelectorAll("#topBar .stat");
     for (var si = 0; si < stats.length; si++) stats[si].style.display = hudDisplay;
-    // 🏠 No pause / sound button on the home screen — 🏆 הישגים
-    // is there instead.
-    $("soundBtn").style.display = hudDisplay;
+    // 🏠 No pause button on the home screen — 🏆 הישגים is there
+    // instead. (The 🔊 רעש button lives in the ⚙️ הגדרות panel.)
     $("pauseBtn").style.display = hudDisplay;
     updateAchButton();
     document.body.classList.toggle("playing", state === "playing");
@@ -11707,7 +11735,7 @@
     updateHUD();
   }
 
-  /* ⚙️ הגדרות panel: 🎥 camera speed + ⌨️ עריכת מקשים.
+  /* ⚙️ הגדרות panel: 🔊 רעש on/off + 🎥 camera speed + ⌨️ עריכת מקשים.
      Opened with the ⚙️ button in the corner of the screen (home,
      pause or game over — it hides while playing). Changes apply
      right away and are saved with the progress save. */
@@ -11759,6 +11787,7 @@
     });
   }
   function renderSettingsUI() {
+    renderSoundBtn();
     $("camSpeedRange").value = camSpeedPct;
     $("camSpeedVal").textContent = camSpeedPct + "%";
     renderKeyList();
@@ -11847,19 +11876,21 @@
     if (!settingsResetArmed) {
       settingsResetArmed = true;
       $("settingsResetBtn").textContent = "בטוח? לחץ שוב לאיפוס ↩️";
-      settingsSay("זה יחזיר את מהירות המצלמה ל־50%, את כל המקשים לרגיל ואת מיקומי וגדלי הכפתורים לרגיל");
+      settingsSay("זה ידליק את הרעש, יחזיר את מהירות המצלמה ל־50%, את כל המקשים לרגיל ואת מיקומי וגדלי הכפתורים לרגיל");
       return;
     }
     settingsResetArmed = false;
     $("settingsResetBtn").textContent = "↩️ איפוס הגדרות";
     listeningAction = null;
+    muted = false; // 🔊 the רעש comes back on with the reset
+    renderSoundBtn();
     camSpeedPct = 50;
     keyBindings = defaultKeyBindings();
     buttonLayout = {}; // ✋ every button back to its normal place and size
     applyLayout();
     keys = {};
     sfx.equip();
-    settingsSay("✓ ההגדרות אופסו — מצלמה 50%, מקשים רגילים וכפתורים במקום ובגודל הרגיל");
+    settingsSay("✓ ההגדרות אופסו — רעש דלוק, מצלמה 50%, מקשים רגילים וכפתורים במקום ובגודל הרגיל");
     renderSettingsUI();
     updateKeyLegend();
     queueSave();
@@ -12242,12 +12273,18 @@
     }
     updateHUD();
   }
+  // 🔊 The רעש button lives in the ⚙️ הגדרות panel now (the M key
+  // still toggles it too); its label always shows the real state.
+  function renderSoundBtn() {
+    var btn = $("soundBtn");
+    btn.textContent = muted ? "🔇 כבוי" : "🔊 דלוק";
+    btn.classList.toggle("off", muted);
+    btn.setAttribute("aria-pressed", muted ? "false" : "true");
+  }
   function toggleSound() {
     muted = !muted;
-    $("soundIcon").innerHTML = muted
-      ? '<path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3l2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/>'
-      : '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>';
-    if (!muted) ensureAudio();
+    renderSoundBtn();
+    if (!muted) { ensureAudio(); sfx.equip(); } // hear it come back
   }
   $("dailyBtn").addEventListener("click", claimDaily);
   $("startBtn").addEventListener("click", startGame);
